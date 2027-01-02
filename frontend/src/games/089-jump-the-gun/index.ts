@@ -150,7 +150,7 @@ class JumpTheGun implements MiniGame {
       t.members.forEach((id,k)=>{
         const p=this.ctx.player(id);if(!p)return
         const mark=this.marks.get(id),label=mark?.kind==='false-start'?'偷跑':mark?.kind==='on-time'?'準時':mark?'太慢':'等待'
-        draw.text(g,p.name.slice(0,6),x+(k+0.5)*900/t.members.length,y+92,26,'#fff')
+        draw.text(g,p.name,x+(k+0.5)*900/t.members.length,y+92,26,'#fff','center',800,900/t.members.length-14)
         draw.text(g,label,x+(k+0.5)*900/t.members.length,y+132,24,mark?.kind==='on-time'?'#7dffb0':mark?.kind==='false-start'?'#ff8a8a':'#fff')
       })
     })
@@ -223,7 +223,7 @@ class JumpTheGun implements MiniGame {
           const icon = m.kind === 'false-start' ? '❌' : m.kind === 'on-time' ? '✅' : '🐢'
           draw.text(g, icon, px + r * 0.8, py - r * 0.8, r * 0.8)
         }
-        draw.text(g, p.name, px, py + r + 14, Math.max(16, r * 0.5), '#fff')
+        draw.text(g, p.name, px, py + r + 14, Math.max(16, r * 0.5), '#fff', 'center', 800, r * 2.5)
       })
       const o = this.outcomes.find((x) => x.teamId === t.id)
       if (o && this.phase === 'result') {

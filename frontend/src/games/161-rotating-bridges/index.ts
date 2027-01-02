@@ -1,3 +1,4 @@
+import { raceLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,cylinder} from '@/sdk/expansion-round'
@@ -10,6 +11,9 @@ class Game extends ExpansionRound{
  protected play(i:PlayerInput){if(i.inputType==='axis'&&this.logic.move(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y),this.now)){this.ctx.audio.tick();this.prompt(i.playerId,'第 '+this.logic.players[i.playerId].row+' / 8 關')}}
  protected simulate(_dt:number,_now:number){}
  protected renderGame(dt:number,now:number){for(const [id,gates] of this.gates){const p=this.logic.players[id];gates.forEach((row,j)=>row.forEach((g,l)=>g.rotation.y=this.logic.angle(j,l,now)));const c=this.chars.get(id)!;c.root.position.lerp(new THREE.Vector3((p.lane-.5)*1.55,.33,Z(p.row)),Math.min(1,dt*16));c.setFacing(Math.PI);c.setAnimation(p.finishAt!==null?'victory':now-p.last<.18?'run':'idle')}this.engine.canvas.dataset.previewBridges=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
+ protected details() {
+  return raceLabels(this.logic.players, p => `通過 ${p.row}/8 關`)
+ }
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.logic.over(this.now)}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'藍色全轉｜紅色往返｜出口對齊才能走')}

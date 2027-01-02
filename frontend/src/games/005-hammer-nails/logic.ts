@@ -127,7 +127,7 @@ export class HammerNailsLogic {
   details(): Record<string, string> {
     const out: Record<string, string> = {}
     this.boards.forEach((b, id) => {
-      out[id] = `釘平 ${b.flush} 根（完美 ${b.perfect}）`
+      out[id] = `釘平 ${b.flush} 根（完美 ${b.perfect}）・敲 ${b.hits} 下`
     })
     return out
   }

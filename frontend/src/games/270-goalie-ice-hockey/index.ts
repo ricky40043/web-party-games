@@ -12,6 +12,7 @@ private goalFx=[0,0]
  protected renderGame(_dt:number,now:number){for(let s=0;s<2;s++){if(this.started&&this.logic.points[s]>this.goalFx[s]){const v=this.puckMesh.getWorldPosition(new THREE.Vector3());this.particles.spawnConfetti(v.x,1.5,v.z,20);this.particles.spawnSparks(v.x,.3,v.z,0xccefff,8)}this.goalFx[s]=this.logic.points[s]}const b=this.logic.puck;this.puckMesh.position.set(b.x,.12,b.z);this.guards.forEach((g,s)=>g.position.set(this.logic.goalies[s],.04,s===0?-5.45:5.45));for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,.06,p.z,now);this.sticks.get(id)!.rotation.y=now-p.last<.23?-.8*Math.sin(Math.max(0,now-p.last)/.23*Math.PI):0}this.snapshot(now,{puck:b,owner:this.logic.owner,goalies:this.logic.goalies,points:this.logic.points,teamOf:this.logic.teamOf})}
 protected status(id:string){return this.logic.owner===id?'持球｜朝球門強射、橫推傳球':'靠近冰球或敵方持球者'}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅 '+this.logic.points[0]+' ： '+this.logic.points[1]+' 藍｜守門員會移動攔截')}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
-export default defineGame({gameId:"270-goalie-ice-hockey",thumbnail:"🏒",instructions:["搖桿溜冰，靠近冰球自動控球。","按鍵射門或搶球，橫推傳球、上推強射。","避開AI守門員，進球最多勝。"],controller:{"type":"joystick","actionButton":"射門／搶球"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"270-goalie-ice-hockey",thumbnail:"🏒",instructions:["搖桿溜冰，靠近冰球自動控球。","按鍵射門或搶球，橫推傳球、朝對方球門推就能強射。","避開AI守門員，進球最多勝。"],controller:{"type":"joystick","actionButton":"射門／搶球"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

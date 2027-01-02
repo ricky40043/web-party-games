@@ -74,8 +74,19 @@ function patternPoints(index: number, strokeIdx: number): [number, number][] {
   ]
 }
 
+/** 代替主持人每隔一段時間按一位玩家的「判對」，才驗得到得分與名次 */
+async function hostAward(page: Parameters<Bot>[0], host: Parameters<Bot>[2]) {
+  for (let k = 0; !(await roundOver(page)); k++) {
+    await sleep(18_000)
+    const awards = host.locator('[data-award]:visible')
+    const n = await awards.count().catch(() => 0)
+    if (n) await awards.nth(k % Math.min(n, 3)).click({ timeout: 1500 }).catch(() => {})
+  }
+}
+
 /** 你畫我猜：畫家在 dg-canvas 上連續拖曳作畫並定期送出猜題；描述者停頓等待 */
-const bot: Bot = async (page, index) => {
+const bot: Bot = async (page, index, host) => {
+  if (index === 0) void hostAward(page, host)
   let strokeIdx = 0
   let guessIdx = 0
 

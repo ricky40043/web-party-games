@@ -14,4 +14,4 @@ protected visual(id:string){return {kind:'text' as const,title:'上下調焦',te
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+(this.logic.round+1)+'/3 輪｜清晰後放開搖桿')}
 
 }
-export default defineGame({gameId:"216-lens-focus",thumbnail:"🔍",instructions:["上下搖桿調整鏡頭距離。","畫面清晰時放開搖桿，維持0.4秒。","三輪依對焦速度計分。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"216-lens-focus",thumbnail:"🔍",instructions:({lockMs})=>["上下搖桿調整鏡頭距離。","畫面清晰時放開搖桿，"+(lockMs?"維持 "+lockMs/1000+" 秒。":"保持清晰。"),"三輪依對焦速度計分。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

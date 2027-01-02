@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import view from './index.ts?raw'
 import type { RosterPlayer } from '@/sdk/types'
 import { BINGO_BONUS, LINE_POINTS, MARK_POINTS, PartyBingoEngine, countLines } from './logic'
 
@@ -138,7 +139,7 @@ describe('308-party-bingo logic', () => {
     expect(winRes.newLines).toBe(1)
     expect(winRes.won).toBe(true)
     expect(engine.phase).toBe('finished')
-    expect(engine.winnerId).toBe('p1')
+    expect(engine.winnerIds).toEqual(['p1'])
 
     const result = engine.getResult()
     expect(result.scores.p1).toBe(4 * MARK_POINTS + LINE_POINTS + BINGO_BONUS)
@@ -168,4 +169,29 @@ describe('308-party-bingo logic', () => {
     expect(engine.phase).toBe('finished')
     expect(Object.keys(engine.getResult().scores)).toEqual(['p1', 'p2'])
   })
+
+  it('逾時結算：同為最高分者並列冠軍，不依名字排序；0 分沒有冠軍', () => {
+    const engine = new PartyBingoEngine(makePlayers(3), { boardSize: 4, targetLines: 5, callSeconds: 5 }, seededRng(7))
+    engine.getPlayer('p2')!.score = 40
+    engine.getPlayer('p3')!.score = 40
+    engine.getPlayer('p1')!.score = 30
+    engine.getPlayer('p1')!.lines = 1
+    engine.forceFinish()
+    expect(engine.winnerIds).toEqual(['p2', 'p3'])
+    expect(engine.leaderboard().map((r) => [r.id, r.rank, r.isWinner])).toEqual([['p2', 1, true], ['p3', 1, true], ['p1', 3, false]])
+    expect(engine.playerView('p3')).toMatchObject({ isWinner: true, bingo: false, winnerName: '玩家2、玩家3' })
+    const { details } = engine.getResult()
+    expect([details!.p1, details!.p2, details!.p3].map((d) => d.includes('🏆'))).toEqual([false, true, true])
+
+    const none = new PartyBingoEngine(makePlayers(2), { boardSize: 4, targetLines: 5, callSeconds: 5 }, seededRng(7))
+    none.forceFinish()
+    expect(none.winnerIds).toEqual([])
+  })
+})
+
+it('排行標題列的計分說明靠左接著標題，不會被大螢幕右側的「加入房號」側標蓋住', () => {
+  const row = view.slice(0, view.indexOf('🏆 即時排行</span>')).split('<div').at(-1)!
+  expect(view.slice(view.indexOf('🏆 即時排行</span>'))).toContain('+10/格')
+  expect(row).toContain('justify-content:flex-start')
+  expect(row).not.toContain('space-between')
 })

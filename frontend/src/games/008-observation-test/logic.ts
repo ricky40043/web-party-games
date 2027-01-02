@@ -276,7 +276,7 @@ export class ObservationLogic {
 
   details(): Record<string, string> {
     const out: Record<string, string> = {}
-    this.players.forEach((p, id) => (out[id] = `答對 ${p.correct} 題`))
+    this.players.forEach((p, id) => (out[id] = `答對 ${p.correct} 題・${p.total} 分`))
     return out
   }
 }

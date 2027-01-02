@@ -173,7 +173,7 @@ func TestAnimeCharacterCatalog(t *testing.T) {
 		}
 		seen[id] = true
 		p, err := s.AddPlayerWithCharacter(r, "", id, id)
-		if err != nil || p.Character != id {
+		if err != nil || (p.Character != id) != HiddenCharacters[id] {
 			t.Fatalf("角色 %s 無法加入: %v", id, err)
 		}
 		r.Remove(p.ID)

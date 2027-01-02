@@ -9,7 +9,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { MAX_SPEED, RockDodgeLogic, SURVIVOR_BONUS, type Rock } from './logic'
+import { MAX_SPEED, RockDodgeLogic, type Rock } from './logic'
 import { buildRockDodgeScene, toWorldX, toWorldZ, type RockDodgeSceneRefs } from './scene3d'
 
 const PODIUM_SEC = 5.5
@@ -428,11 +428,11 @@ class RockDodge implements MiniGame {
 export default defineGame({
   gameId: '061-rock-dodge',
   thumbnail: '🪨',
-  instructions: [
+  instructions: ({ survivorBonus }) => [
     '推手機搖桿在峽谷裡自由閃避，別被別人擠進危險區！',
     '地面出現逐漸變紅的落點陰影時，岩石馬上就要從天上砸下來',
     '隨時間推移落石越來越密，還會有巨型落石從天而降',
-    `存活秒數即為分數，撐到最後或最後生還者額外 +${SURVIVOR_BONUS}（預設） 分！`,
+    `存活秒數即為分數，撐到最後或最後生還者${survivorBonus === undefined ? '另有加分' : survivorBonus ? `額外 +${survivorBonus} 分` : '沒有額外加分'}！`,
   ],
   controller: { type: 'joystick' },
   scoring: { unit: '分' },

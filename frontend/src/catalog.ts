@@ -16,6 +16,7 @@ export type ImplementationStatus = 'planned' | 'in-progress' | 'done'
 
 export interface CatalogEntry {
   gameId: string
+  integerTeamAverage?: boolean
   number: number
   tier: 'P0' | 'P1' | 'P2' | 'P3'
   name: string
@@ -23,8 +24,11 @@ export interface CatalogEntry {
   controllerType: ControllerType
   minPlayers: number
   maxPlayers: number
+  /** 預估一局的秒數，用於選單顯示 */
   duration: number
-  options?: { key: string; label: string; values: number[]; default: number }[]
+  /** 整局強制結算的秒數；可調題數或秒數的遊戲要容得下最大設定，未填時等於 duration */
+  timeLimit?: number
+  options?: GameOption[]
   supportedModes: string[]
   playStyle: string
   difficulty: 'easy' | 'normal' | 'hard'
@@ -32,6 +36,19 @@ export interface CatalogEntry {
   scaling: string
   implementationStatus: ImplementationStatus
 }
+
+export interface GameOption {
+  key: string
+  label: string
+  values: number[]
+  default: number
+  /** 人數達到 min 時改用這個預設值；主持人選過就以選的為準 */
+  crowdDefault?: { min: number; value: number }
+}
+
+/** 主持人沒選時實際採用的值 */
+export const optionDefault = (option: GameOption, players = 0): number =>
+  option.crowdDefault && players >= option.crowdDefault.min ? option.crowdDefault.value : option.default
 
 export const catalog: CatalogEntry[] = (data as { games: CatalogEntry[] }).games
 
@@ -70,4 +87,6 @@ export const controllerLabel: Record<ControllerType, string> = {
 export const difficultyLabel = { easy: '簡單', normal: '普通', hard: '困難' } as const
 
 /** 測試版已實作，仍待正式驗收；planned 不可遊玩。 */
+/** 一場自選最多幾款；伺服器只收前 50 款（backend/internal/ws/handlers_room.go） */
+export const MAX_PLAYLIST = 50
 export const isBetaGame = (id: string) => catalogById[id]?.implementationStatus === 'in-progress'

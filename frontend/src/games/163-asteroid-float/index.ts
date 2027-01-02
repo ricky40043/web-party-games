@@ -1,3 +1,4 @@
+import { raceLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,ball,mesh,mat} from '@/sdk/expansion-round'
@@ -11,6 +12,9 @@ class Game extends ExpansionRound{
  protected simulate(dt:number,now:number){this.logic.step(dt,now)}
  protected disconnect(id:string){this.logic.axis(id,0,0)}
  protected renderGame(_dt:number,now:number){for(const [id,r] of this.rigs){const p=this.logic.players[id],c=this.chars.get(id)!;r.rocks.forEach((m,i)=>{const o=p.rocks[i],z=2.9-(o.y-p.y)*S;m.position.set(o.x*S,.26,z);m.rotation.set(now*.4+i*.7,now*.6,i);m.visible=z>-4.2&&z<4.3&&Math.abs(o.x)<6&&(!o.hit||now-o.hitAt<.7)});r.goal.position.z=2.9-(45-p.y)*S;r.goal.visible=r.goal.position.z>=-4.1;c.root.position.set(p.x*S,.25+Math.sin(now*4)*.045,2.9);c.setFacing(Math.atan2(p.vx,-p.vy));c.setAnimation(p.finishAt!==null?'victory':now<p.stunUntil?'hit':'jump')}this.engine.canvas.dataset.previewAsteroid=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
+ protected details() {
+  return raceLabels(this.logic.players, p => `前進 ${(Math.round(p.y * 10) / 10).toFixed(1)} m`)
+ }
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.logic.over(this.now)}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'太空慣性｜撞到的石頭會飛離路徑')}

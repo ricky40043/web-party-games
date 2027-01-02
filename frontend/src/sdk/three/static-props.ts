@@ -13,6 +13,8 @@ export function fitStaticProp(model: THREE.Object3D, height: number): THREE.Grou
   const size = bounds.getSize(new THREE.Vector3())
   if (bounds.isEmpty() || !Number.isFinite(size.y) || size.y <= 0 || !Number.isFinite(height) || height <= 0) throw new Error('invalid prop bounds')
   const center = bounds.getCenter(new THREE.Vector3())
+  // 模型補了背面後，仍以原本正面那一片的中心對齊
+  if (typeof model.userData.anchorZ === 'number') center.z = model.position.z + model.userData.anchorZ
   model.position.sub(new THREE.Vector3(center.x, bounds.min.y, center.z))
   group.scale.setScalar(height / size.y)
   return group

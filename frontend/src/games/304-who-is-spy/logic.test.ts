@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { seededRandom } from '@/sdk/random'
 import type { RosterPlayer } from '@/sdk/types'
-import { SPY_WORDS, SpyEngine, clampRoleCounts } from './logic'
+import { NO_VOTE_REASON, SPY_WORDS, SpyEngine, clampRoleCounts } from './logic'
 
 function makePlayers(count: number): RosterPlayer[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -71,6 +72,14 @@ describe('304-who-is-spy logic', () => {
     const res = engine.getResult()
     expect(res.scores[civilians[0].id]).toBe(100)
     expect(res.scores[spy.id]).toBe(20)
+    expect(res.details![spy.id]).toContain('第 1 輪出局')
+    expect(res.details![civilians[0].id]).toContain('存活')
+    // 同陣營同勝負但存活與出局不同分，文字要分得出來
+    civilians[1].alive = false
+    civilians[1].eliminatedRound = 1
+    const split = engine.getResult()
+    expect(split.scores[civilians[1].id]).toBe(70)
+    expect(split.details![civilians[1].id]).not.toBe(split.details![civilians[0].id])
   })
 
   it('平票首輪無人淘汰，連兩輪平票則強制破冰淘汰', () => {
@@ -99,5 +108,107 @@ describe('304-who-is-spy logic', () => {
     const first = engine.currentSpeakerId()
     engine.setOnline(first, false)
     expect(engine.currentSpeakerId()).not.toBe(first)
+  })
+
+  const skipRound = (engine: SpyEngine) => {
+    engine.startVoting()
+    engine.tick(30)
+    expect(engine.phase).toBe('vote_result')
+  }
+
+  it.each([4, 5, 8])('%i 人連續兩輪完全沒人投票：提前平手，沒有人出局或得分', (n) => {
+    const engine = new SpyEngine(makePlayers(n), { spyCount: 1, blankCount: 0 }, fixedRng(0.1))
+    skipRound(engine)
+    expect(engine.lastVoteResult).toMatchObject({ noVotes: true, isTie: false, eliminatedId: null })
+    expect(engine.draw).toBe(false)
+    expect(engine.nextRoundOrFinish()).toBe(false)
+    skipRound(engine)
+    expect(engine.draw).toBe(true)
+    expect(engine.winner).toBeNull()
+    expect(engine.seats.every((s) => s.alive)).toBe(true)
+    expect(engine.playerView('p1').drawReason).toBe(NO_VOTE_REASON)
+    expect(engine.nextRoundOrFinish()).toBe(true)
+    engine.forceFinish() // 正式結算會再呼叫一次，不能改判臥底勝
+    expect(engine.winner).toBeNull()
+    const { scores, details } = engine.getResult()
+    expect(Object.values(scores).every((v) => v === 0)).toBe(true)
+    expect(Object.values(details!).every((d) => String(d).includes('平手'))).toBe(true)
+    expect(NO_VOTE_REASON).toContain('沒有人投票')
+    // 同分會並列第 1、照名次拿分，文字不能說「不計分」
+    expect(NO_VOTE_REASON).toContain('並列第 1')
+    expect(NO_VOTE_REASON).not.toContain('不計分')
+  })
+
+  it('中間只要有一個人投票就重新計算', () => {
+    const engine = new SpyEngine(makePlayers(6), { spyCount: 1, blankCount: 0 }, fixedRng(0.1))
+    const civilians = engine.seats.filter((s) => s.role === 'civilian')
+    skipRound(engine)
+    engine.nextRoundOrFinish()
+    engine.startVoting()
+    engine.castVote(civilians[0].id, civilians[1].id)
+    engine.tick(30)
+    expect(engine.lastVoteResult).toMatchObject({ noVotes: false, eliminatedId: civilians[1].id })
+    engine.nextRoundOrFinish()
+    skipRound(engine)
+    expect(engine.draw).toBe(false)
+    engine.nextRoundOrFinish()
+    skipRound(engine)
+    expect(engine.draw).toBe(true)
+  })
+
+  it('沒人投票的那一輪不算平票，下一輪第一次平票不會隨機淘汰', () => {
+    const engine = new SpyEngine(makePlayers(4), { spyCount: 1, blankCount: 0 }, fixedRng(0))
+    skipRound(engine)
+    engine.nextRoundOrFinish()
+    engine.startVoting()
+    const [a, b, c, d] = engine.seats
+    engine.castVote(a.id, b.id)
+    engine.castVote(b.id, a.id)
+    engine.castVote(c.id, b.id)
+    engine.castVote(d.id, a.id)
+    expect(engine.lastVoteResult).toMatchObject({ isTie: true, forcedBreakTie: false, eliminatedId: null })
+  })
+
+  it('兩次平票中間隔著無票輪，不算連續平票', () => {
+    const engine = new SpyEngine(makePlayers(4), { spyCount: 1, blankCount: 0 }, fixedRng(0))
+    const [a, b, c, d] = engine.seats
+    const tie = () => {
+      engine.startVoting()
+      engine.castVote(a.id, b.id)
+      engine.castVote(b.id, a.id)
+      engine.castVote(c.id, b.id)
+      engine.castVote(d.id, a.id)
+      expect(engine.lastVoteResult).toMatchObject({ isTie: true, forcedBreakTie: false, eliminatedId: null })
+    }
+    tie()
+    engine.nextRoundOrFinish()
+    skipRound(engine)
+    expect(engine.lastVoteResult?.noVotes).toBe(true)
+    engine.nextRoundOrFinish()
+    tie()
+    expect(engine.aliveSeats()).toHaveLength(4)
+  })
+
+  it('有電腦補位時，電腦的票不算有人投票；電腦投出勝負則照勝負算', () => {
+    let draws = 0
+    for (let seed = 0; seed < 60; seed++) {
+      const engine = new SpyEngine(makePlayers(2), { spyCount: 1, blankCount: 0 }, seededRandom(`ai-${seed}`))
+      for (let round = 0; round < 2 && !engine.winner; round++) {
+        skipRound(engine)
+        expect(engine.lastVoteResult!.noVotes).toBe(true)
+        if (!engine.winner && !engine.draw) engine.nextRoundOrFinish()
+      }
+      expect(engine.draw).toBe(!engine.winner)
+      if (engine.draw) draws++
+    }
+    expect(draws).toBeGreaterThan(0)
+  })
+
+  it('真人都出局、只剩電腦時照常投完，不會被當成無人投票', () => {
+    const engine = new SpyEngine(makePlayers(2), { spyCount: 1, blankCount: 0 }, seededRandom('only-ai'))
+    for (const s of engine.seats) if (!s.isAI) s.alive = false
+    engine.startVoting()
+    expect(engine.lastVoteResult!.noVotes).toBe(false)
+    expect(engine.draw).toBe(false)
   })
 })

@@ -421,7 +421,7 @@ class BeatDrummer implements MiniGame {
       const fs = Math.min(26, Math.max(15, L.h * 0.28))
       const ar = Math.min(26, Math.max(14, L.h * 0.3))
       draw.avatar(g, pl, 24 + ar, L.y, ar)
-      draw.text(g, pl.name.slice(0, 5), 62 + ar, L.y - fs * 0.56, fs, '#ffffff', 'left')
+      draw.text(g, pl.name, 62 + ar, L.y - fs * 0.56, fs, '#ffffff', 'left', 800, JUDGE_X - 108 - ar)
       draw.text(g, `${st.score}`, 62 + ar, L.y + fs * 0.58, fs, '#ffd23f', 'left')
       if (st.combo >= 2) {
         draw.text(
@@ -521,10 +521,10 @@ class BeatDrummer implements MiniGame {
 export default defineGame({
   gameId: '018-beat-drummer',
   thumbnail: '🥁',
-  instructions: [
+  instructions: ({ comboAt }) => [
     '手機左鍵＝大鼓「咚」（紅），右鍵＝小鼓「噠」（藍）',
     '鼓點移到左邊的判定圈時敲下去，越準分數越高',
-    'Perfect 300、Great 200、Good 100；連擊 10 下以上每拍再加 10%',
+    comboAt ? `Perfect 300、Great 200、Good 100；連擊第 ${comboAt + 1} 拍起多 10%` : 'Perfect 300、Great 200、Good 100；連擊有加分',
     '亂敲不扣分，但會中斷連擊',
   ],
   controller: { type: 'rhythm', lanes: 2, buttons: [{ id: '0', label: '咚' }, { id: '1', label: '噠' }] },

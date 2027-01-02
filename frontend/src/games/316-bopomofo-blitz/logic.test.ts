@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import type { GameContext, PlayerInput } from '@/sdk'
 import type { RosterPlayer } from '@/sdk/types'
 import {
   BOPOMOFO_INITIALS,
@@ -9,6 +10,7 @@ import {
   REVEAL_HOLD_SEC,
   type LetterCount,
 } from './logic'
+import game from './index'
 
 function makePlayers(count: number): RosterPlayer[] {
   const emojis = ['🐼', '🦊', '🐯', '🐸', '🐧', '🦁', '🐰', '🐻']
@@ -161,7 +163,7 @@ describe('316-bopomofo-blitz multiplayer buzz mode (inputMode 0)', () => {
 })
 
 describe('316-bopomofo-blitz multiplayer typing mode (inputMode 1)', () => {
-  it('檢查純中文與字數、防重複、首位合法提交 +100 並揭曉參考答案', () => {
+  it('檢查純中文與字數、防重複、命中參考詞自動 +100 並揭曉參考答案', () => {
     const players = makePlayers(3)
     const engine = new BopomofoEngine(players, { inputMode: 1, letterCount: 2, roundSeconds: 15, rounds: 3 }, makeSeededRng(5))
 
@@ -169,7 +171,7 @@ describe('316-bopomofo-blitz multiplayer typing mode (inputMode 1)', () => {
     expect(engine.submitWord('p1', 'ab').reason).toBe('not-chinese')
     expect(engine.submitWord('p1', '蘋果汁').reason).toBe('bad-length')
     expect(engine.wordWall.length).toBeGreaterThan(0)
-    expect(engine.wordWall.every((w) => !w.accepted)).toBe(true)
+    expect(engine.wordWall.every((w) => w.status === 'rejected')).toBe(true)
 
     // 找出本題其中一個參考答案測命中精選詞庫
     const bankEntry = getComboBank(2).find((c) => c.initials === engine.getCurrentComboInitials())!
@@ -193,6 +195,148 @@ describe('316-bopomofo-blitz multiplayer typing mode (inputMode 1)', () => {
     expect(engine.round).toBe(2)
     expect(engine.submitWord('p3', exactWord).reason).toBe('duplicate')
   })
+})
+
+describe('316 打字答案由主持人確認', () => {
+  // 參考詞裡不會有這些疊字，代表「不在參考詞裡」的答案
+  const OTHER = ['龘龘', '龜龜', '鱻鱻', '麤麤', '驫驫', '羴羴', '犇犇', '淼淼']
+  const start = (n: number, rounds = 3) =>
+    new BopomofoEngine(makePlayers(n), { inputMode: 1, letterCount: 2, roundSeconds: 15, rounds }, makeSeededRng(5))
+  const reference = (e: BopomofoEngine) => hintList(getComboBank(2).find((c) => c.initials === e.getCurrentComboInitials())!.hint)[0]
+  const head = (e: BopomofoEngine) => e.publicSnapshot().pendingAnswers[0]
+
+  it('不是參考詞的答案先不給分；主持人通過才 +100', () => {
+    const e = start(3)
+    expect(e.submitWord('p1', OTHER[0])).toMatchObject({ ok: true, pending: true })
+    expect(e.phase).toBe('playing')
+    expect(e.getResult().scores.p1).toBe(0)
+    expect(e.playerView('p1').myPending).toEqual({ text: OTHER[0], order: 1 })
+    expect(e.submitWord('p1', OTHER[1]).reason).toBe('pending') // 一人一次只能等一個
+    expect(e.hostCorrect('p1').ok).toBe(false) // 打字模式不能直接點人給分
+    expect(e.hostJudge(head(e).id, true)).toMatchObject({ ok: true, winnerId: 'p1', points: 100 })
+    expect(e.phase).toBe('reveal')
+    expect(e.getResult().scores).toEqual({ p1: 100, p2: 0, p3: 0 })
+    expect(e.hostJudge(1, true).ok).toBe(false) // 不會重複給分
+    expect(e.getResult().scores.p1).toBe(100)
+  })
+
+  it('8 人同時送出：依順序逐一處理，畫面換人後的舊點擊無效', () => {
+    const e = start(8)
+    e.players.forEach((p, i) => expect(e.submitWord(p.id, OTHER[i]).pending).toBe(true))
+    expect(e.publicSnapshot().pendingAnswers.map((w) => w.playerId)).toEqual(e.players.map((p) => p.id))
+    const first = head(e).id
+    expect(e.hostJudge(head(e).id + 1, true).reason).toBe('stale') // 不能跳過前面的人
+    expect(e.hostJudge(first, false).ok).toBe(true)
+    expect(e.hostJudge(first, false).reason).toBe('stale')
+    expect(e.publicSnapshot().pendingAnswers).toHaveLength(7)
+    expect(e.playerView('p1').lastError).toContain('沒有通過')
+    expect(e.playerView('p2').myPending?.order).toBe(1)
+    expect(e.submitWord('p1', OTHER[0]).reason).toBe('duplicate')
+    for (let i = 0; i < 2; i++) e.hostJudge(head(e).id, false)
+    expect(e.hostJudge(head(e).id, true).winnerId).toBe('p4')
+    expect(Object.values(e.getResult().scores).reduce((a, b) => a + b)).toBe(100)
+  })
+
+  it('後送的參考詞不會插隊：前面的人先判，不通過才輪到自動給分', () => {
+    const pass = start(3)
+    pass.submitWord('p1', OTHER[0])
+    expect(pass.submitWord('p2', reference(pass))).toMatchObject({ pending: true })
+    pass.hostJudge(head(pass).id, true)
+    expect(pass.getResult().scores).toEqual({ p1: 100, p2: 0, p3: 0 })
+
+    const reject = start(3)
+    reject.submitWord('p1', OTHER[0])
+    reject.submitWord('p2', reference(reject))
+    expect(reject.hostJudge(head(reject).id, false)).toMatchObject({ winnerId: 'p2', points: 100 })
+    expect(reject.getResult().scores).toEqual({ p1: 0, p2: 100, p3: 0 })
+  })
+
+  it('主持人完全沒處理：時間到不給分、說明原因，整局照常走完', () => {
+    const e = start(4, 5)
+    for (let round = 1; round <= 5; round++) {
+      e.players.forEach((p, i) => e.submitWord(p.id, OTHER[i]))
+      expect(e.tick(15.1)).toBe('timeout')
+      expect(e.publicSnapshot().currentReveal).toMatchObject({ winnerId: null, expiredCount: 4 })
+      expect(e.playerView('p1').reveal?.expiredCount).toBe(4)
+      expect(e.publicSnapshot().wordWall.every((w) => w.status === 'expired')).toBe(true)
+      expect(e.tick(REVEAL_HOLD_SEC + 0.1)).toBe(round === 5 ? 'finished' : 'next-round')
+    }
+    expect(Object.values(e.getResult().scores)).toEqual([0, 0, 0, 0])
+  })
+
+  it('時間到時，排隊中的參考詞不必主持人確認，照樣給分', () => {
+    const e = start(3)
+    e.submitWord('p1', OTHER[0])
+    e.submitWord('p2', reference(e))
+    expect(e.tick(15.1)).toBe('typed')
+    expect(e.publicSnapshot().wordWall.filter(w => w.status === 'expired')).toHaveLength(1)
+    expect(e.publicSnapshot().currentReveal).toMatchObject({ winnerId: 'p2', expiredCount: 1 })
+    expect(e.playerView('p1').reveal?.expiredCount).toBe(1)
+    expect(e.getResult().scores).toEqual({ p1: 0, p2: 100, p3: 0 })
+  })
+
+  it('換題與提早結算都不給未確認的答案計分', () => {
+    const e = start(2)
+    e.submitWord('p1', OTHER[0])
+    e.hostNext()
+    expect(e.lastSummary).toMatchObject({ reason: 'skipped', expiredCount: 1 })
+    expect(e.publicSnapshot().pendingAnswers).toEqual([])
+    e.submitWord('p1', OTHER[1])
+    e.forceFinish()
+    expect(e.getResult().scores).toEqual({ p1: 0, p2: 0 })
+  })
+
+  it('玩家送來的任何判定都不會給分，只有大螢幕的按鈕有效', () => {
+    let click: (e: unknown) => void = () => {}
+    let time = 0
+    const element = () => ({ dataset: {}, style: {}, classList: { add() {} }, appendChild() {}, remove() {}, querySelector: () => null, innerHTML: '' })
+    vi.stubGlobal('document', { createElement: element })
+    vi.stubGlobal('window', {})
+    const silent = new Proxy({}, { get: () => () => {} })
+    const ctx = {
+      players: makePlayers(2), options: { inputMode: 1, rounds: 5 }, random: makeSeededRng(5), duration: 300,
+      stage: { appendChild() {} }, audio: silent, sendToPlayers() {}, after() {}, end() {},
+      gameTime: () => (time += 1),
+      addListener: (_t: unknown, type: string, fn: (e: unknown) => void) => { if (type === 'click') click = fn },
+    }
+    const instance = game.create(ctx as unknown as GameContext)
+    instance.initialize()
+    const send = (inputType: string, inputData: Record<string, unknown>) =>
+      instance.onPlayerInput({ playerId: 'p1', inputType, inputData } as unknown as PlayerInput)
+    send('answer', { text: OTHER[0], accepted: true, status: 'accepted', matchedHint: true })
+    for (const type of ['pass', 'approve', 'judge', 'correct', 'press', 'host_action']) send(type, { id: 'pass', entry: 1, pass: true })
+    const press = (act: string, entry: string) => click({ target: { closest: (q: string) => (q === '[data-act]' ? { dataset: { act, entry } } : null) } })
+    press('finish', '')
+    expect(instance.getResult()!.scores.p1).toBe(0)
+
+    const again = game.create(ctx as unknown as GameContext)
+    again.initialize()
+    again.onPlayerInput({ playerId: 'p1', inputType: 'answer', inputData: { text: OTHER[0] } } as unknown as PlayerInput)
+    press('pass', '1')
+    press('finish', '')
+    expect(again.getResult()!.scores.p1).toBe(100)
+    vi.unstubAllGlobals()
+  })
+})
+
+it('計分板標題的「答對 +100」靠左接著標題，不會被大螢幕右側的「加入房號」側標蓋住', () => {
+  const made: { innerHTML: string }[] = []
+  const element = () => { const e = { dataset: {}, style: {}, classList: { add() {} }, appendChild() {}, remove() {}, querySelector: () => null, innerHTML: '' }; made.push(e); return e }
+  vi.stubGlobal('document', { createElement: element })
+  vi.stubGlobal('window', {})
+  try {
+    const ctx = {
+      players: makePlayers(4), options: { inputMode: 1, rounds: 5 }, random: makeSeededRng(5), duration: 300,
+      stage: { appendChild() {} }, audio: new Proxy({}, { get: () => () => {} }), sendToPlayers() {}, after() {}, end() {},
+      gameTime: () => 1, addListener() {},
+    }
+    game.create(ctx as unknown as GameContext).initialize()
+    const html = made.map(e => e.innerHTML).find(h => h.includes('玩家計分板'))!
+    expect(html).toBeTruthy()
+    const row = html.slice(0, html.indexOf('玩家計分板')).split('<div').at(-1)!
+    expect(row).toContain('justify-content:flex-start')
+    expect(row).not.toContain('space-between')
+  } finally { vi.unstubAllGlobals() }
 })
 
 describe('316-bopomofo-blitz timer, 8-player scaling & disconnect', () => {

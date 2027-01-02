@@ -148,6 +148,29 @@ describe('GameRuntime', () => {
     }
   })
 
+  it('手機接回時補送目前完整狀態，舊連線還沒斷就換新連線也一樣，但不重播判定特效', async () => {
+    const { def, ctx } = fakeGame(() => ({}))
+    const { rt, sendToPlayers } = makeRuntime(def)
+    await rt.init()
+    rt.start()
+    ctx().sendToPlayers({ prompt: '你是鬼', locked: true })
+    ctx().sendToPlayers({ locked: false, feedback: { seq: 1, text: '好', color: '#fff' } }, ['p1'])
+    const full = [{ prompt: '你是鬼', locked: false }, ['p1']]
+    sendToPlayers.mockClear()
+    rt.playerConnection('p1', true) // 伺服器只通知接回，沒有先通知斷線
+    expect(sendToPlayers.mock.calls).toEqual([full])
+    sendToPlayers.mockClear()
+    rt.playerConnection('p1', false)
+    rt.playerConnection('p1', true)
+    expect(sendToPlayers.mock.calls).toEqual([full])
+    sendToPlayers.mockClear()
+    rt.resyncPhones() // 主畫面自己斷線後接回
+    expect(sendToPlayers.mock.calls).toEqual([full])
+    rt.playerConnection('stranger', true)
+    expect(sendToPlayers).toHaveBeenCalledTimes(1)
+    rt.destroy()
+  })
+
   it('依序呼叫生命週期，start 前的輸入被忽略', async () => {
     const { def, calls } = fakeGame(() => ({}))
     const { rt } = makeRuntime(def)

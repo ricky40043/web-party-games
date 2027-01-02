@@ -76,7 +76,7 @@ class StarVoyage implements MiniGame {
   this.ctx.players.forEach((p,i)=>{
    const ok=this.ready.has(p.id)
    const busy=!ok&&this.calibrating.has(p.id)
-   draw.text(g,(ok?'✓ ':busy?'♪ ':'… ')+p.name+(busy?'（校正中）':''),w/2,h*.5+i*44,30,ok?'#8dffb8':'#ffcf8a')
+   draw.text(g,(ok?'✓ ':busy?'♪ ':'… ')+p.name+(busy?'（校正中）':''),w/2,h*.5+i*44,30,ok?'#8dffb8':'#ffcf8a','center',800,w*0.85)
   })
  }
  start(){
@@ -113,7 +113,7 @@ class StarVoyage implements MiniGame {
   this.flight.begin(w,h)
   draw.text(g,'星際節奏航行',w/2,91,42,'#c9f4ff')
   draw.timerBar(g,Math.max(0,40-now),40)
-  const tiles=draw.grid(this.ctx.players.length,127,h-28,18,w-18)
+  const tiles=draw.grid(this.ctx.players.length,127,h-28,18,draw.safeRight(127,h-28))
   this.ctx.players.forEach((p,i)=>{
    const tile=tiles[i],s=this.judged.get(p.id)!
    const inset=6,x=tile.x+inset,y=tile.y+inset,ww=tile.w-2*inset,hh=tile.h-2*inset
@@ -128,7 +128,7 @@ class StarVoyage implements MiniGame {
   if(this.flight.canvas.dataset.assetStatus==='failed')draw.text(g,'部分美術載入失敗',w-24,91,22,'#f5ce91','right')
  }
  pause(){} resume(){} onPlayerDisconnected(){}
- getResult(){if(!this.done||this.now<43)return null;const scores:Record<string,number>={},details:Record<string,string>={};for(const [id,map] of this.judged){const s=stats(this.chart.notes,map);scores[id]=s.score;details[id]='準度 '+s.accuracy+'%・接住 '+s.caught+'・最高連擊 '+s.maxCombo}return {scores,details}}
+ getResult(){if(!this.done||this.now<43)return null;const scores:Record<string,number>={},details:Record<string,string>={};for(const [id,map] of this.judged){const s=stats(this.chart.notes,map);scores[id]=s.score;details[id]='準度 '+s.accuracy+'%・接住 '+s.caught+'・最高連擊 '+s.maxCombo+'・'+s.score+' 分'}return {scores,details}}
  destroy(){this.ctx.music?.stopMetronome();this.ctx.audio.setRhythmTrack?.([]);this.flight?.dispose()}
 }
 export default defineGame({

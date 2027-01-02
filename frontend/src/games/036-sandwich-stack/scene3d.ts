@@ -509,7 +509,7 @@ function buildAwning(width: number, y: number, z: number): THREE.Group {
 export function buildBakeryScene(players: RosterPlayer[]): BakerySceneRefs {
   const root = new THREE.Group()
   const n = Math.max(1, players.length)
-  const spacing = n <= 2 ? 4.4 : n <= 4 ? 3.8 : n <= 6 ? 3.2 : 2.75
+  const spacing = n <= 2 ? 4.4 : n <= 4 ? 3.8 : n <= 6 ? 3.25 : 3.05
   const totalSpan = (n - 1) * spacing
   const stageWidth = Math.max(18, totalSpan + 11)
 

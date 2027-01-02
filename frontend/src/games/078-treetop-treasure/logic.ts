@@ -1,3 +1,4 @@
+import { nearest } from '@/sdk/nearest'
 import { physics } from '@/sdk'
 
 /** 畫布內的樹冠遊戲區域（1920×1080，頂部留給計分板與倒數條） */
@@ -478,17 +479,11 @@ export class TreetopTreasureLogic {
     const remaining: Treasure[] = []
     const collectedAvoid: { kind: TreasureKind; x: number; y: number }[] = []
     for (const tr of this.treasures) {
-      let winner: Climber | null = null
-      let bestDistSq = Infinity
-      for (const p of list) {
+      const winner = nearest(list, p => {
         if (physics.circlesOverlap(p.x, p.y, p.r, tr.x, tr.y, tr.r)) {
-          const dSq = (p.x - tr.x) ** 2 + (p.y - tr.y) ** 2
-          if (dSq < bestDistSq) {
-            bestDistSq = dSq
-            winner = p
-          }
+          return (p.x - tr.x) ** 2 + (p.y - tr.y) ** 2
         }
-      }
+      }, this.rng)
       if (winner) {
         winner.score += tr.value
         if (tr.kind === 'wood') winner.woodCount++

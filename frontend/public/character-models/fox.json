@@ -1,0 +1,73 @@
+{
+  "id": "fox",
+  "name": "楓葉（小狐）",
+  "creator": "Web Party Games",
+  "license": "CC0-1.0",
+  "source": "Web Party Games original 3D character authored locally in Blender 5.3.1 with procedural 1024x1024 hand-painted style atlas textures (no third-party model or image assets). Embedded 10 required animation clips are retargeted from the project's existing commercially-usable animation packs: Quaternius UAL1/UAL2 (CC0-1.0), 100STYLE (CC-BY-4.0), ACCAD OSU (CC-BY-3.0), and CMU Graphics Lab (CMU-free). Portraits fox.webp and fox-full.webp are rendered directly from this GLB in Blender 5.3.1.",
+  "rights": "Original model and textures: CC0-1.0 (Web Party Games); free for commercial use, modification, and redistribution with no third-party character IP. Embedded animation clips remain under their respective original licenses listed in animationSources.",
+  "reviewed": true,
+  "front": "+Z",
+  "bytes": 1869200,
+  "triangles": 17880,
+  "sha256": "8c84136e7ab8f73284410157af2864fe8e3cc7016527854edf57c40dc256e774",
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "animationSources": [
+    {
+      "pack": "Quaternius UAL1 / UAL2",
+      "clips": [
+        "jump (jump-air)",
+        "attack (punch-cross)",
+        "swing (chop)",
+        "hit (hit-chest)",
+        "fall (knockback)"
+      ],
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "url": "https://quaternius.itch.io/universal-animation-library-2"
+    },
+    {
+      "pack": "100STYLE",
+      "clips": [
+        "idle (idle-akimbo)",
+        "lose (sad-idle)"
+      ],
+      "author": "Ian Mason, Sebastian Starke, Taku Komura",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "url": "https://zenodo.org/records/8127870"
+    },
+    {
+      "pack": "ACCAD Motion Capture Lab",
+      "clips": [
+        "run (run-mocap)"
+      ],
+      "author": "ACCAD Motion Capture Lab, The Ohio State University",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "url": "https://accad.ohio-state.edu/research/motion-lab/mocap-system-and-data"
+    },
+    {
+      "pack": "CMU Graphics Lab Motion Capture Database",
+      "clips": [
+        "wave (wave-big)",
+        "victory (cheer-open)"
+      ],
+      "author": "CMU Graphics Lab (NSF EIA-0196217), BVH conversion by B. Hahne",
+      "license": "CMU-free",
+      "licenseUrl": "https://mocap.cs.cmu.edu/faqs.php",
+      "url": "https://mocap.cs.cmu.edu/"
+    }
+  ]
+}

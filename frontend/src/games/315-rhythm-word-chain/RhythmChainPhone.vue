@@ -55,6 +55,10 @@ watch(
   },
 )
 
+/** 補次數時可能連續輪到同一人，連點兩下只算一次 */
+const REPEAT_GUARD_MS = 400
+let lastPassAt = -Infinity
+
 function handlePass() {
   if (
     props.disabled
@@ -65,6 +69,9 @@ function handlePass() {
     || view.value.inputMode !== 0
     || sendingLock.value
   ) return
+  const now = Date.now()
+  if (!view.value.isSolo && now - lastPassAt < REPEAT_GUARD_MS) return
+  lastPassAt = now
   sendingLock.value = true
   props.sender.discrete('pass')
 }
@@ -163,7 +170,7 @@ const beatNumbers = computed(() => {
         <div class="text-2xl font-black text-amber-200">節奏接龍結束！</div>
         <div class="font-mono text-4xl font-black text-white">{{ view.myScore }} 分</div>
         <div class="text-sm font-bold text-emerald-200">
-          過關 {{ view.myPasses }} 次・最佳連擊 ×{{ view.bestCombo }}・失誤 {{ view.myMisses }} 次
+          出手 {{ view.myPasses + view.myMisses }} 次・過關 {{ view.myPasses }} 次・最佳連擊 ×{{ view.bestCombo }}・失誤 {{ view.myMisses }} 次
         </div>
       </div>
 
@@ -241,7 +248,7 @@ const beatNumbers = computed(() => {
           <div class="text-5xl">{{ view.activePlayerEmoji }}</div>
           <div class="text-xs font-bold tracking-widest text-white/60">下一棒準備</div>
           <div class="text-xl font-black" :style="{ color: view.activePlayerHex }">{{ view.activePlayerName }}</div>
-          <div class="text-xs font-bold text-white/70">先想好你的詞，輪到就馬上接！</div>
+          <div class="text-xs font-bold text-white/70">{{ view.closing ? '補齊最後一圈，每人次數相同就結算！' : '先想好你的詞，輪到就馬上接！' }}</div>
         </div>
 
         <!-- 已接龍詞牆 / 戰績 -->

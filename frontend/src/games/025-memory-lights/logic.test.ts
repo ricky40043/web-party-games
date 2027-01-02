@@ -80,7 +80,7 @@ describe('025 記憶燈號', () => {
     expect(s.a).toBe(4.5)
     expect(s.b).toBe(3.7)
     expect(s.a).toBeGreaterThan(s.b)
-    expect(g.details()).toEqual({ a: '記住 4 個燈', b: '記住 3 個燈' })
+    expect(g.details()).toEqual({ a: '記住 4 個燈・4.5 分', b: '記住 3 個燈・3.7 分' })
   })
 
   it('同長度比速度；同長度同秒數同分', () => {
@@ -99,6 +99,7 @@ describe('025 記憶燈號', () => {
   it('沒人過關時大家都 0 分', () => {
     const g = new MemoryLightsLogic(['a', 'b'], seededRandom(1))
     g.startRound()
+    expect(g.details().a).toBe('還沒過關') // 還沒人出局時，排名列不能寫出局
     g.openInput()
     g.closeRound()
     expect(g.over).toBe(true)

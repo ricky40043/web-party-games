@@ -433,7 +433,7 @@ onBeforeUnmount(() => {
 .steer-group,
 .action-group {
   display: flex;
-  gap: 10px;
+  gap: 6px;
   align-items: flex-end;
 }
 .ctrl-btn {
@@ -449,8 +449,8 @@ onBeforeUnmount(() => {
   backdrop-filter: blur(4px);
 }
 .ctrl-btn.steer {
-  width: 78px;
-  height: 78px;
+  width: min(17.5vw, 78px);
+  height: min(17.5vw, 78px);
   font-size: 32px;
   background: rgba(30, 41, 59, 0.72);
 }
@@ -459,8 +459,8 @@ onBeforeUnmount(() => {
   transform: scale(0.93);
 }
 .ctrl-btn.drift {
-  width: 78px;
-  height: 78px;
+  width: min(17.5vw, 78px);
+  height: min(17.5vw, 78px);
   background: rgba(249, 115, 22, 0.78);
 }
 .ctrl-btn.drift.active {
@@ -468,8 +468,8 @@ onBeforeUnmount(() => {
   transform: scale(0.93);
 }
 .ctrl-btn.nitro {
-  width: 68px;
-  height: 68px;
+  width: min(15vw, 68px);
+  height: min(15vw, 68px);
   background: rgba(30, 58, 138, 0.65);
   opacity: 0.55;
 }
@@ -479,8 +479,8 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 .ctrl-btn.item {
-  width: 68px;
-  height: 68px;
+  width: min(15vw, 68px);
+  height: min(15vw, 68px);
   background: rgba(88, 28, 135, 0.65);
   opacity: 0.6;
 }

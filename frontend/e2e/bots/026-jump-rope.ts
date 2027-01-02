@@ -1,4 +1,5 @@
 import { roundOver, sleep, tap, type Bot } from '../helpers'
+import { AIR, START_INTERVAL, intervalAfter } from '../../src/games/026-jump-rope/logic'
 
 const bot: Bot = async (page, player, host) => {
   const canvas = host.locator('canvas[data-render-engine="webgl"]').first()
@@ -11,7 +12,9 @@ const bot: Bot = async (page, player, host) => {
       continue
     }
     const { index, phase } = JSON.parse(data) as { index: number; phase: number }
-    if (index !== lastBeat && phase >= 0.90 + (player % 4) * 0.012) {
+    // 用「離拍點還有幾秒」決定起跳。八支手機同時跑時取樣較慢，只看最後 10% 相位會整拍漏掉。
+    const interval = index === 0 ? START_INTERVAL : intervalAfter(index - 1)
+    if (index !== lastBeat && (1 - phase) * interval <= AIR - 0.10 - (player % 4) * 0.03) {
       await tap(page, 'btn-main').catch(() => {})
       lastBeat = index
     }

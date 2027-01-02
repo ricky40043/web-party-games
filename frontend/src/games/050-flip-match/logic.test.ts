@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import * as THREE from 'three'
+import { CARD_FRONT_ROTATION, drawFrontCanvas } from './scene3d'
 import { seededRandom } from '@/sdk/random'
 import { FlipMatchLogic, MISS_SHOW, PAIRS, TURN_TIME, cellLabel } from './logic'
 
@@ -22,6 +24,30 @@ function missOf(g: FlipMatchLogic): [number, number] {
 }
 
 describe('050 翻牌記憶', () => {
+  it.each([false, true])('牌面圖案用不透明顏色畫（配錯 = %s）', (miss) => {
+    const drawn: [string, string][] = []
+    const g = new Proxy({ fillStyle: '' } as Record<string, unknown>, {
+      get: (t, k) => (k === 'fillText' ? (s: string) => drawn.push([s, String(t.fillStyle)]) : k in t ? t[k as string] : () => {}),
+    })
+    drawFrontCanvas({ getContext: () => g } as unknown as HTMLCanvasElement, 'A1', '🍎', undefined, miss)
+    expect(drawn.find(([s]) => s === '🍎')?.[1]).toMatch(/^#[0-9a-f]{6}$/)
+  })
+
+  it('牌翻開後圖案朝上、不鏡像；蓋著時朝下', () => {
+    const card = new THREE.Group()
+    const front = new THREE.Object3D()
+    front.rotation.copy(CARD_FRONT_ROTATION)
+    card.add(front)
+    const dir = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).transformDirection(front.matrixWorld)
+    card.updateMatrixWorld(true)
+    expect(dir(0, 0, 1).y).toBeCloseTo(-1)
+    card.rotation.z = Math.PI
+    card.updateMatrixWorld(true)
+    expect(dir(0, 0, 1).y).toBeCloseTo(1)
+    expect(dir(1, 0, 0).x).toBeCloseTo(1) // 圖案右邊在畫面右邊
+    expect(dir(0, 1, 0).z).toBeCloseTo(-1) // 圖案上緣離鏡頭較遠
+  })
+
   it('牌組是 10 對、每個圖案剛好兩張，同種子同牌局', () => {
     const g = make()
     expect(g.cards).toHaveLength(20)

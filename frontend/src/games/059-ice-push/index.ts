@@ -566,9 +566,9 @@ class IcePushGame implements MiniGame {
 export default defineGame({
   gameId: '059-ice-push',
   thumbnail: '🧊',
-  instructions: [
+  instructions: ({ dashCooldownMs }) => [
     '用搖桿在光滑的浮冰上移動，冰面很滑會帶慣性！',
-    '按「衝撞」鍵朝移動方向爆發衝刺，把對手狠狠撞飛（冷卻 2.5 秒）',
+    `按「衝撞」鍵朝移動方向爆發衝刺，把對手狠狠撞飛（${dashCooldownMs ? `冷卻 ${dashCooldownMs / 1000} 秒` : '用完需冷卻'}）`,
     '浮冰會越來越小，中心超出冰台就會落水淘汰！活到最後（並撞落對手）拿最高分',
   ],
   controller: { type: 'joystick', actionButton: '衝撞' },

@@ -2,12 +2,13 @@ import { bodyTypeOf } from '@/animations/body-type'
 import { CATEGORY_FALLBACKS, VOCAL_TRACKS, type VocalCategory, type VocalTrack } from './vocal-catalog'
 
 /**
- * 180 個可選角色的固定歌聲類別對應（依外型、作品氣質與性別聲部整理）。
+ * 192 個已接入 3D 角色模型（含目前暫時隱藏 4 位；可選 188 位）的固定歌聲類別對應（依外型、作品氣質與性別聲部整理）。
  * - 每個角色永遠屬於固定主類別，換局不變。
  * - 若該類別尚未補入專屬曲目，或同場人數超過該類歌數，會依 CATEGORY_FALLBACKS 挑未重複曲目。
  */
 export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> = {
   // === 歌劇女高音・典雅美聲（soprano）===
+  pig: 'soprano', // 桃酥（小豬）
   'vroid-victoria': 'soprano',
   'vroid-shino': 'soprano',
   'vroid-hair-female': 'soprano',
@@ -20,6 +21,7 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
   'drive-vrm-2829455611345264776': 'soprano', // 春野櫻（博人傳）
 
   // === 偶像流行・夢幻日系女聲（idol_pop / jpop）===
+  bunny: 'idol_pop', // 麻糬（跳跳兔）
   'vroid-vivi': 'idol_pop',
   'vroid-vita': 'idol_pop',
   'vroid-shibu': 'idol_pop',
@@ -34,6 +36,7 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
   'drive-vrm-7674795155506982054': 'idol_pop', // 星野露比
   'drive-vrm-5687271529366335108': 'idol_pop', // 美音（Uta）
   usagi: 'idol_pop', // 月野兔
+  cat: 'jpop', // 布丁（喵喵）
   'drive-vrm-5120883618463686378': 'jpop', // 初音未來
   'cc-sakura': 'jpop', // 小櫻
   'drive-vrm-4400594943451194853': 'cute_quirky', // 竈門禰豆子
@@ -45,6 +48,7 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
   'drive-vrm-8400049718397641289': 'soul_rock', // 女賽亞人（超賽 2）
 
   // === 歌劇男中音・戲劇紳士（opera_baritone）===
+  owl: 'opera_baritone', // 米穀（貓頭鷹）
   sanji: 'opera_baritone',
   law: 'opera_baritone',
   'hl-scientist': 'opera_baritone',
@@ -54,6 +58,7 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
   'drive-vrm-8861982719771861728': 'opera_baritone', // Male Free Model
 
   // === 男低音・魔王反派（bass_boss）===
+  dino: 'bass_boss', // 咕嚕（小恐龍）
   'drive-vrm-1881038370999093848': 'bass_boss', // 弗利沙
   'drive-vrm-4012944760923712328': 'bass_boss', // 西魯
   'drive-vrm-5705387240128128727': 'bass_boss', // 培因
@@ -62,6 +67,8 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
   'drive-vrm-7518183779043534036': 'bass_boss', // 蠍
 
   // === 百老匯爵士・魅力男聲（stage_jazz）===
+  bear: 'stage_jazz', // 波波熊（大熊）
+  panda: 'stage_jazz', // 圓仔（熊貓）
   'drive-vrm-1240506149768638779': 'stage_jazz', // 四代火影
   'drive-vrm-8940454959860112738': 'stage_jazz', // 二代火影 扉間
   'drive-vrm-3815958207988631437': 'stage_jazz', // 程肖宇
@@ -70,6 +77,7 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
   'vroid-sample-c': 'stage_jazz',
 
   // === 抒情流行男聲・少年美聲（tenor_pop）===
+  fox: 'tenor_pop', // 楓葉（小狐）
   'drive-vrm-9194654833395403063': 'tenor_pop', // 星野阿奎亞
   'drive-vrm-6656586954493392716': 'tenor_pop', // 酷拉皮卡
   'drive-vrm-3967275601872646647': 'tenor_pop', // 時透無一郎
@@ -94,6 +102,7 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
   'drive-vrm-7587893613865004042': 'tenor_pop',
 
   // === 熱血搖滾・少年王道主角（rock）===
+  otter: 'rock', // 貝果（水獺）
   naruto: 'rock',
   goku: 'rock',
   zoro: 'rock',
@@ -113,6 +122,9 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
   'drive-vrm-3384082866828365030': 'rock', // Boredtest
 
   // === 可愛搞怪・吉祥物（cute_quirky）===
+  penguin: 'cute_quirky', // 噗嚕（企鵝）
+  frog: 'cute_quirky', // 露露（青蛙）
+  chick: 'hiphop_street', // 蛋塔（小雞）
   pikachu: 'cute_quirky',
   anya: 'cute_quirky', // 安妮亞
   'drive-vrm-179792471686646844': 'cute_quirky', // 皮卡丘（VRoid 版）

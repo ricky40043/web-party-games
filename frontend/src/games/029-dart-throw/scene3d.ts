@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { three, type RosterPlayer } from '@/sdk'
+import { draw, three, type RosterPlayer } from '@/sdk'
 import { isNinja, loadWeapon } from '@/sdk/three/weapons'
 import { DARTS, RINGS, type Dart } from './logic'
 
@@ -445,7 +445,9 @@ export class DartHallScene {
         g.font = '800 28px "PingFang TC", "Noto Sans TC", system-ui, sans-serif'
         g.textAlign = 'left'
         g.textBaseline = 'middle'
-        g.fillText(player.name.slice(0, 5), 22, 34)
+        const label = draw.fitLabel(draw.canvasMeasure(g, 800), player.name, 185, 28, 16)
+        g.font = `800 ${label.size}px "PingFang TC", "Noto Sans TC", system-ui, sans-serif`
+        g.fillText(label.text, 22, 34)
 
         // 分數
         g.fillStyle = '#fde047'

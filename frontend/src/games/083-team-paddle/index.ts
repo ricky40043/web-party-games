@@ -242,7 +242,7 @@ class TeamPaddle implements MiniGame {
         g.lineTo(px + (-40 + oar * 70) * s, py + 110 * s)
         g.stroke()
         draw.avatar(g, p, px, py - 10 * s, 28 * s + 6)
-        draw.text(g, p.name, px, py - 58 * s - 6, Math.max(16, 20 * s), '#fff')
+        draw.text(g, p.name, px, py - 58 * s - 6, Math.max(16, 20 * s), '#fff', 'center', 800, 70 * s - 4)
       })
       // 齊划提示
       if (last && since < 0.9) {

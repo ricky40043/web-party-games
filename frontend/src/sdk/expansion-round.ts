@@ -1,3 +1,4 @@
+import { catalogById } from '@/catalog'
 import * as THREE from 'three'
 import { worldForGame } from './expansion-world-designs'
 import { buildWorldDressing, buildComposedWorldLayer, improveWorldCamera, WorldFeedback, worldSky } from './expansion-world'
@@ -8,6 +9,17 @@ import { draw, three, type Canvas2D, type GameContext, type GameResult, type Min
 /** Input kinds that are single moments (judged at press time); joystick axes stay on arrival time. */
 const TIMED_INPUTS=new Set(['press','tap','swipe','shake','swing','release'])
 const MAX_REWIND=0.5
+
+function crossProduct(shares: number[], otherSize: number) {
+  let sum = 0
+  for (const raw of shares) {
+    const value = Math.round(raw * shares.length)
+    if (value / shares.length !== raw || !Number.isSafeInteger(value) || !Number.isSafeInteger(sum + value)) return undefined
+    sum += value
+  }
+  const product = sum * otherSize
+  return Number.isSafeInteger(product) ? product : undefined
+}
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 export const power = (v: unknown) => Number.isFinite(Number(v)) ? clamp(Number(v), 0, 1) : 0
@@ -161,7 +173,10 @@ export abstract class ExpansionRound implements MiniGame {
       if(!this.paused){
         this.engine.camera.position.copy(this.camPos).sub(this.camLook).multiplyScalar(1+.1*Math.max(0,1-(t-first)/2200)).add(this.camLook)
         this.engine.camera.lookAt(this.camLook)
-        this.renderGame(dt,0);this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,0);this.updateVisuals(dt,(t-first)/1000);this.engine.render();this.paint()
+        this.renderGame(dt,0);this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,0);this.updateVisuals(dt,(t-first)/1000)
+        // 初始化的 update(0,0) 還沒排好角色，第一張倒數畫面要直接套用新位置。
+        this.namePlates.update(this.engine.camera,this.chars,dt,t===first)
+        this.engine.render();this.paint()
       }
       this.ctx.requestFrame(frame)
     }
@@ -252,6 +267,8 @@ export abstract class ExpansionRound implements MiniGame {
       }
     }
   }
+  protected fastNamePlates() { return false }
+
   update(dt:number,now:number) {
     this.now=now
     if(this.started&&!this.result){
@@ -268,7 +285,7 @@ export abstract class ExpansionRound implements MiniGame {
     if(this.endedAt!==null){
       const age=now-this.endedAt
       if(age>=.65&&!this.podium.group.visible){
-        this.chars.forEach(c=>{this.engine.scene.add(c.root);c.root.visible=true;c.root.scale.setScalar(1);c.root.rotation.set(0,0,0);c.undress();c.zoomLabel(1);c.liftLabel(0)})
+        this.chars.forEach(c=>{this.engine.scene.add(c.root);c.root.visible=true;c.root.scale.setScalar(1);c.root.rotation.set(0,0,0);c.undress();c.zoomLabel(1);c.liftLabel(0);c.shiftLabel(0,0)})
         this.field.visible=false
         if(this.polishedVisuals){this.framing.reset(this.engine.camera);if(this.backdrop)this.backdrop.root.visible=false;if(this.sceneryDressing)this.sceneryDressing.visible=false}
         this.podium.placeCharacters(this.ranks(),this.chars,this.particles);this.ctx.audio.victory()
@@ -276,7 +293,7 @@ export abstract class ExpansionRound implements MiniGame {
       }
       if(this.podium.group.visible)this.podium.updateCamera(this.engine.camera,dt,age,this.particles)
     }
-    this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,now);this.particles.update(dt);if(this.endedAt===null){this.updateVisuals(dt,now);this.namePlates.update(this.engine.camera,this.chars,dt)}this.engine.render();this.paint()
+    this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,now);this.particles.update(dt);if(this.endedAt===null){this.updateVisuals(dt,now);this.namePlates.update(this.engine.camera,this.chars,dt,this.fastNamePlates() ? "fast" : false)}this.engine.render();this.paint()
   }
   private ranks(){
     const scores=this.result?.scores??this.scores(),details=this.result?.details??this.details()
@@ -284,15 +301,28 @@ export abstract class ExpansionRound implements MiniGame {
     if(!teams)return three.rankByScores(this.ctx.players,scores,details)
     const totals:Record<string,number>={}
     for(const p of this.ctx.players){const t=teams[p.id]??p.id;totals[t]=(totals[t]??0)+(scores[p.id]??0)}
-    return three.rankByScores(this.ctx.players,Object.fromEntries(this.ctx.players.map(p=>[p.id,totals[teams[p.id]??p.id]])),details)
+    // 只用交叉乘積排兩隊名次，HUD 仍顯示原分數。
+    if (catalogById[this.ctx.gameId]?.integerTeamAverage && Object.keys(totals).length === 2) {
+      const [a, b] = Object.keys(totals)
+      const shares = (team: string) => this.ctx.players
+        .filter(p => (teams[p.id] ?? p.id) === team).map(p => scores[p.id] ?? 0)
+      const left = shares(a), right = shares(b)
+      const x = crossProduct(left, right.length), y = crossProduct(right, left.length)
+      if (x !== undefined && y !== undefined) {
+        const keys = Object.fromEntries(this.ctx.players.map(({ id }) => [id, (teams[id] ?? id) === a ? x : y]))
+        const ranks = three.rankByScores(this.ctx.players, keys, details)
+        for (const item of ranks) item.score = totals[teams[item.id] ?? item.id]
+        return three.rankTeams(ranks, teams)
+      }
+    }
+    return three.rankTeams(three.rankByScores(this.ctx.players,Object.fromEntries(this.ctx.players.map(p=>[p.id,totals[teams[p.id]??p.id]])),details),teams)
   }
   private paint(){
     const {g,width,height}=this.hud;if(!g)return
     g.clearRect(0,0,width,height)
     if(this.podium.group.visible){three.drawPodiumHud(g,this.title,this.ctx.players,this.ranks(),width,height);return}
     draw.timerBar(g,Math.max(0,this.ctx.duration-this.now),this.ctx.duration)
-    draw.roundRect(g,36,100,560,48,24,'rgba(15,23,42,.8)','#fbbf24',3)
-    draw.text(g,this.hint,316,125,22)
+    draw.hintPill(g,this.hint)
     this.extraHud(g);three.drawHudRankBar(g,this.ctx.players,this.ranks(),width,height)
   }
   pause(){this.paused=true;this.ctx.audio.pauseBgm()}
@@ -300,5 +330,5 @@ export abstract class ExpansionRound implements MiniGame {
   onPlayerDisconnected(id:string){this.disconnect(id)}
   onPlayerReconnected(id:string){if(this.result)this.prompt(id,'回合結束',undefined,true);else this.reconnect(id)}
   getResult(){return this.result&&this.endedAt!==null&&this.now-this.endedAt>=6.2?this.result:null}
-  destroy(){this.destroyed=true;this.ctx.audio.stopBgm();this.backdrop?.dispose?.();this.assets?.dispose();this.particles?.dispose();this.engine?.dispose()}
+  destroy(){this.destroyed=true;this.ctx.audio.stopBgm();this.podium?.releaseCharacters();this.chars.forEach(c=>c.disposeModel());this.chars.clear();this.backdrop?.dispose?.();this.assets?.dispose();this.particles?.dispose();this.engine?.dispose()}
 }

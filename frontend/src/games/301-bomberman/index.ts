@@ -22,6 +22,9 @@ import {
 } from './logic'
 
 const CELL_UNIT = 1.4
+/** 左右玩家側卡：棋盤最前排角落的名牌要留在兩側卡片之間 */
+export const SIDE_CARD_X = 24
+export const SIDE_CARD_W = 250
 
 interface FloatingText {
   wx: number
@@ -66,6 +69,8 @@ class BombermanGame implements MiniGame {
 
   // 角色與動態物件容器
   private chars = new Map<string, three.PartyCharacter>()
+  /** 一格只有 1.4，相鄰的人名牌要自動錯開 */
+  private labels = new three.LabelStack(0.82)
   private rings = new Map<string, THREE.Mesh>()
   private shields = new Map<string, THREE.Mesh>()
   private softMeshes = new Map<string, THREE.Group>()
@@ -186,7 +191,7 @@ class BombermanGame implements MiniGame {
     // 具張力與立體感的 3D 俯斜視角：棋盤置中於左右玩家卡片間，上方露出石柱、橡樹林與晴空
     const spanX = this.logic.cols * CELL_UNIT
     const spanZ = this.logic.rows * CELL_UNIT
-    const camScale = Math.max(spanX / 21, spanZ / 16.5)
+    const camScale = Math.max(spanX / 21, spanZ / 16.5) * 1.08
     this.engine.camera.position.set(0, 21.8 * camScale, 17.6 * camScale)
     this.engine.camera.lookAt(0, 0.2, -0.35)
 
@@ -1118,8 +1123,8 @@ class BombermanGame implements MiniGame {
 
       const isInvuln = this.now < bp.invulnUntil
       const blinkHide = isInvuln && Math.floor(this.now * 18) % 2 === 0
-      const visible = bp.alive && !blinkHide
-      ch.root.visible = visible
+      ch.root.visible = bp.alive
+      ch.setBodyHidden(blinkHide)
       ring.visible = bp.alive
       shield.visible = bp.alive && bp.shield
 
@@ -1137,6 +1142,8 @@ class BombermanGame implements MiniGame {
       ch.setAnimation(moving ? 'run' : 'idle', 1.2)
       ch.update(dt)
     }
+    this.engine.camera.updateMatrixWorld()
+    this.labels.update(this.engine.camera, this.chars, dt || 1)
   }
 
   private project2D(wx: number, wy: number, wz: number): { x: number; y: number } | null {
@@ -1178,18 +1185,7 @@ class BombermanGame implements MiniGame {
       draw.text(g, meta.icon, pt.x, pt.y + 1, 22)
     }
 
-    // 3D 角色頭頂名字標籤（對應 1.28 放大角色高度）
-    for (const bp of this.logic.players) {
-      if (!bp.alive) continue
-      const w = this.posToWorld(bp.x, bp.y)
-      const pt = this.project2D(w.x, 2.85, w.z)
-      if (!pt) continue
-      const prof = this.profileOf(bp.id)
-      draw.roundRect(g, pt.x - 48, pt.y - 13, 96, 25, 12, 'rgba(15, 23, 42, 0.86)', prof.hex, 2.5)
-      draw.text(g, prof.name.slice(0, 6), pt.x, pt.y, 14, '#ffffff', 'center', 800)
-    }
-
-    // 浮動文字
+    // 浮動文字（頭頂名牌已由 PartyCharacter 3D sprite 負責，不重複疊畫 2D 名牌）
     for (const f of this.floats) {
       const pt = this.project2D(f.wx, f.wy, f.wz)
       if (!pt) continue
@@ -1208,14 +1204,15 @@ class BombermanGame implements MiniGame {
     draw.text(g, `💣 3D 炸彈超人｜存活 ${aliveCount}/${this.logic.players.length}`, 194, 48, 22, '#ffffff', 'center', 900)
     draw.text(g, `城堡競技場・${this.logic.mapLabel}`, 194, 76, 15, '#93c5fd', 'center', 700)
 
-    draw.roundRect(g, draw.W - 344, 24, 320, 72, 18, 'rgba(15,23,42,0.82)', '#94a3b8', 2)
-    draw.text(g, '💣彈 🔥火 ⚡速 🥾踢 🛡️盾', draw.W - 184, 60, 21, '#f8fafc', 'center', 800)
+    const right = draw.safeRight(24, 96)
+    draw.roundRect(g, right - 320, 24, 320, 72, 18, 'rgba(15,23,42,0.82)', '#94a3b8', 2)
+    draw.text(g, '💣彈 🔥火 ⚡速 🥾踢 🛡️盾', right - 160, 60, 21, '#f8fafc', 'center', 800)
 
     // 左右各 4 張玩家狀態卡片
     const leftPlayers = this.logic.players.slice(0, 4)
     const rightPlayers = this.logic.players.slice(4, 8)
-    this.renderPlayerCards(g, leftPlayers, 24)
-    this.renderPlayerCards(g, rightPlayers, draw.W - 314)
+    this.renderPlayerCards(g, leftPlayers, SIDE_CARD_X)
+    this.renderPlayerCards(g, rightPlayers, draw.safeRight(122, 1024) - SIDE_CARD_W)
 
     if (this.now - this.hurryBannerAt >= 0 && this.now - this.hurryBannerAt < 2.6) {
       draw.roundRect(g, draw.W / 2 - 280, 128, 560, 76, 22, 'rgba(185,28,28,0.92)', '#fef08a', 4)
@@ -1231,12 +1228,19 @@ class BombermanGame implements MiniGame {
             ? '⏱️ 時間到！依生存與擊殺計分'
             : '💥 全員同歸於盡！'
       draw.roundRect(g, draw.W / 2 - 340, draw.H / 2 - 70, 680, 140, 28, 'rgba(15,23,42,0.94)', '#fde047', 4)
-      draw.text(g, headline, draw.W / 2, draw.H / 2, 42, '#fde047', 'center', 900)
+      if (survivors.length === 1) {
+        const line = (name: string) => `🏆 ${name} 獲勝！`
+        const measure = draw.canvasMeasure(g, 900)
+        const fitted = draw.fitLabel((name, size) => measure(line(name), size), this.profileOf(survivors[0]!.id).name, 640, 42, 20)
+        draw.text(g, line(fitted.text), draw.W / 2, draw.H / 2, fitted.size, '#fde047', 'center', 900)
+      } else {
+        draw.text(g, headline, draw.W / 2, draw.H / 2, 42, '#fde047', 'center', 900)
+      }
     }
   }
 
   private renderPlayerCards(g: CanvasRenderingContext2D, list: BomberPlayer[], x: number) {
-    const cardW = 290
+    const cardW = SIDE_CARD_W
     const cardH = 212
     const gap = 18
     const startY = 122
@@ -1260,7 +1264,7 @@ class BombermanGame implements MiniGame {
       g.stroke()
       draw.text(g, prof.emoji, x + 42, y + 46, 26)
 
-      draw.text(g, prof.name.slice(0, 8), x + 80, y + 36, 22, '#ffffff', 'left', 800)
+      draw.text(g, prof.name, x + 80, y + 36, 22, '#ffffff', 'left', 800, cardW - 94)
       draw.text(g, bp.alive ? '● 存活中' : '✖ 已淘汰', x + 80, y + 64, 16, bp.alive ? '#4ade80' : '#f87171', 'left', 700)
 
       draw.roundRect(g, x + 16, y + 92, cardW - 32, 46, 12, 'rgba(30,41,59,0.9)')

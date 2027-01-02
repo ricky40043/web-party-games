@@ -275,11 +275,13 @@ export class CraneBlameLogic {
 
   details(): Record<string, string> {
     this.finish()
+    const scores = this.ledger.scores()
     const out: Record<string, string> = {}
     for (const id of this.ids) {
       const parts: string[] = []
       if (this.ledger.wasHunter(id)) parts.push(`砸中 ${this.ledger.hunterCount(id)} 次`)
       parts.push(`被砸 ${this.ledger.runnerCount(id)} 次`)
+      parts.push(`${scores[id]} 分`)
       out[id] = parts.join('・')
     }
     return out

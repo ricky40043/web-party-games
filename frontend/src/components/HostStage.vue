@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { gameName, loadGame } from '@/games/registry'
 import { formatSeconds, normalizeTimeScale, realSeconds } from '@/sdk/time-scale'
-import { catalogById } from '@/catalog'
+import { catalogById, optionDefault } from '@/catalog'
 import { DEFAULT_ANSWER_SECONDS } from '@/games/047-stroop-color/logic'
 import { audioSettings } from '@/sdk/audio'
 import { musicTrackLabel, sortMusicTrackValues } from '@/sdk/custom-tracks'
@@ -93,6 +93,8 @@ const timeScale = ref(1)
 const gameOptions = ref<Record<string, number>>({})
 const roundMeta = computed(() => catalogById[currentGameId.value])
 const scaledDuration = computed(() => formatSeconds(realSeconds(roundMeta.value?.duration ?? 0, timeScale.value)))
+/** 開局名單只收連線中的人，依人數的預設值也照這個數 */
+const connectedCount = computed(() => room.players.filter((p) => p.connected).length)
 const answerSeconds = computed(() => gameOptions.value.answerSeconds ?? DEFAULT_ANSWER_SECONDS)
 function setTimeScale(event: Event) {
   timeScale.value = normalizeTimeScale(Number((event.target as HTMLInputElement).value))
@@ -181,14 +183,13 @@ function submitResult(roundId: string, result: GameResult) {
 }
 
 watch(() => [round.value?.roundId, round.value?.phase], ensureRuntime)
-watch(
-  () => socket.isConnected,
-  (ok) => {
-    if (ok && pendingResult && round.value?.roundId === pendingResult.roundId) {
-      socket.send('ROUND_RESULT', { roundId: pendingResult.roundId, ...pendingResult.result })
-    }
-  },
-)
+/** 接回房主身分後才補送；連線剛打開時伺服器還不認得這條連線，會直接拒收 */
+function onHostRejoined() {
+  if (runtime && runtime.roundId === round.value?.roundId) runtime.resyncPhones()
+  if (pendingResult && round.value?.roundId === pendingResult.roundId) {
+    socket.send('ROUND_RESULT', { roundId: pendingResult.roundId, ...pendingResult.result })
+  }
+}
 
 // 每款的定義（說明文字、控制器）在說明階段就先載入
 watch(
@@ -319,6 +320,7 @@ const offs: (() => void)[] = []
 onMounted(() => {
   socket.setInputHandler((input) => runtime?.input(input))
   socket.setLiveRoundProvider(() => (runtime && runtime.isStarted ? runtime.roundId : ''))
+  offs.push(on('hostRejoined', onHostRejoined))
   offs.push(on('playerConnection', (d: { playerId: string; connected: boolean }) => runtime?.playerConnection(d.playerId, d.connected)))
   offs.push(
     on('room', ({ type, data }: { type: string; data: any }) => {
@@ -410,13 +412,13 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
               </p>
               <label v-for="option in roundMeta?.options" :key="option.key" class="flex items-center justify-between gap-2">
                 <template v-if="option.key === 'stageSize'">
-                  <span class="whitespace-nowrap">舞台大小：<span data-testid="stage-size-value" class="font-bold text-party-300">{{ ((gameOptions[option.key] ?? option.default) / 100).toFixed(1) }} 倍</span></span>
+                  <span class="whitespace-nowrap">舞台大小：<span data-testid="stage-size-value" class="font-bold text-party-300">{{ ((gameOptions[option.key] ?? optionDefault(option, connectedCount)) / 100).toFixed(1) }} 倍</span></span>
                   <input
                     type="range"
                     :min="option.values[0]"
                     :max="option.values[option.values.length - 1]"
                     :step="option.values[1] - option.values[0]"
-                    :value="gameOptions[option.key] ?? option.default"
+                    :value="gameOptions[option.key] ?? optionDefault(option, connectedCount)"
                     :data-testid="`game-option-${option.key}`"
                     class="w-full accent-amber-400"
                     @input="gameOptions[option.key] = Number(($event.target as HTMLInputElement).value)"
@@ -425,7 +427,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
                 <template v-else>{{ option.label }}</template>
                 <select
                   v-if="option.key !== 'stageSize'"
-                  :value="gameOptions[option.key] ?? option.default"
+                  :value="gameOptions[option.key] ?? optionDefault(option, connectedCount)"
                   @change="gameOptions[option.key] = Number(($event.target as HTMLSelectElement).value)"
                   :data-testid="`game-option-${option.key}`"
                   class="rounded bg-slate-800 px-2 py-1"
@@ -620,6 +622,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         :game-options="gameOptions"
         :answer-seconds="answerSeconds"
         :players="room.roster()"
+        :player-count="connectedCount"
         @begin="begin"
         @skip="skip"
       >
@@ -642,11 +645,11 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         </div>
       </div>
 
-      <div v-if="round?.phase === 'settled' && room.lastResult" class="absolute inset-0 grid grid-cols-[1.4fr_1fr] gap-[3%] bg-[#1b1340]/95 p-[3%]">
-        <RoundResults :result="room.lastResult" :unit="game?.scoring.unit" />
-        <div class="flex flex-col gap-4">
+      <div v-if="round?.phase === 'settled' && room.lastResult" class="round-settlement absolute inset-0 grid gap-[3%] bg-[#1b1340]/95 p-[3%]">
+        <RoundResults class="min-h-0" :result="room.lastResult" :unit="game?.scoring.unit" />
+        <div class="flex min-h-0 flex-col gap-4">
           <h2 class="text-3xl font-black">🏆 累計排行</h2>
-          <StandingsTable compact class="min-h-0 flex-1 overflow-y-auto" />
+          <StandingsTable compact class="min-h-0 flex-1" />
           <button data-testid="next-round" class="btn-primary py-4 text-2xl" @click="next">{{ isLast ? '看總排名 🏆' : '下一款 ▶' }}</button>
         </div>
       </div>
@@ -691,3 +694,5 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
     />
   </div>
 </template>
+
+<style src="./round-settlement.css"></style>

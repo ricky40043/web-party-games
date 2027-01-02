@@ -10,9 +10,9 @@ import ControllerIcon from './ControllerIcon.vue'
 import GamePreview from './GamePreview.vue'
 const StroopInstructionPreview = defineAsyncComponent(() => import('./StroopInstructionPreview.vue'))
 
-const props = defineProps<{ round: RoundView; game: ResolvedGame | null; intro: boolean; practiceDefault: boolean; gameOptions?: Record<string, number>; answerSeconds?: number; players?: RosterPlayer[] }>()
+const props = defineProps<{ round: RoundView; game: ResolvedGame | null; intro: boolean; practiceDefault: boolean; gameOptions?: Record<string, number>; answerSeconds?: number; players?: RosterPlayer[]; playerCount?: number }>()
 const emit = defineEmits<{ begin: [practice: boolean]; skip: [] }>()
-const instructions = computed(() => instructionsFor(props.game, props.gameOptions ?? props.round.options))
+const instructions = computed(() => instructionsFor(props.game, props.gameOptions ?? props.round.options, props.playerCount))
 const meta = computed(() => catalogById[props.round.gameId])
 const isStroop = computed(() => props.round.gameId === '047-stroop-color')
 const selectedSeconds = computed(() => props.answerSeconds ?? DEFAULT_ANSWER_SECONDS)
@@ -58,7 +58,6 @@ watch(
             <span>難度：{{ meta ? difficultyLabel[meta.difficulty] : '' }}</span>
             <span v-if="round.practiceRun">已試玩 {{ round.practiceRun }} 次</span>
           </div>
-          <div v-if="$slots.practice" class="mt-3 rounded-2xl bg-black/30 p-3" data-testid="practice-result-inline"><slot name="practice" /></div>
           <p v-if="round.abortReason === 'host_reload'" class="mt-3 rounded-xl bg-amber-400/20 px-4 py-2 text-lg">主畫面重新整理過，這一款從頭開始（剛才那回合不計分）</p>
         </div>
         <div class="flex min-h-0 flex-col items-center justify-center gap-2">
@@ -71,6 +70,7 @@ watch(
         </div>
       </div>
 
+      <div v-if="$slots.practice" class="mt-3 rounded-2xl bg-black/30 p-3" data-testid="practice-result-inline"><slot name="practice" /></div>
       <div class="mt-[1.4%] flex shrink-0 items-center justify-end gap-4 border-t-2 border-white/10 pt-[1.4%]" data-testid="instructions-actions">
         <button data-testid="begin-practice" class="btn shrink-0 px-6 py-3 text-xl" :class="practiceDefault && !round.practiceRun ? 'bg-party-400 text-black' : 'bg-white/15'" @click="emit('begin', true)">
           🧪 試玩一次

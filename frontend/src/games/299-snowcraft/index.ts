@@ -2,6 +2,29 @@ import * as THREE from 'three'
 import {defineGame,draw,three,type GameContext,type MiniGame,type Canvas2D,type PlayerInput,type GameResult,type RosterPlayer} from '@/sdk'
 import {SnowLogic,range,RED_HP,GREEN_HP,type SnowEvent} from './logic'
 const COLORS={red:'#f43f5e',green:'#16a34a'} as const
+export const OUTER_SNOW_TOP_Y = -0.42
+
+export function snowSceneryPlacements(compact: boolean) {
+  const rocks = Array.from({ length: compact ? 8 : 14 }, (_, i) => {
+    const height = 2 + (i % 3)
+    return {
+      x: -22 + i * (compact ? 6 : 3.4),
+      y: OUTER_SNOW_TOP_Y - height * 0.22,
+      z: -12 - (i % 2) * 2,
+      height,
+      tint: 0xc8dbe8,
+    }
+  })
+  const trees = Array.from({ length: compact ? 5 : 10 }, (_, i) => ({
+    x: -21 + i * (compact ? 10 : 4.6),
+    y: OUTER_SNOW_TOP_Y - 0.16,
+    z: -17 - (i % 2) * 2,
+    height: 6 + (i % 3),
+    tint: 0xc9dbe9,
+  }))
+  return { rocks, trees }
+}
+
 class SnowGame implements MiniGame{
  private logic!:SnowLogic
  private engine!:three.PartyThreeEngine
@@ -33,10 +56,11 @@ class SnowGame implements MiniGame{
   const compact=three.hostArtStyle.resolvePreference(this.ctx.gameId)==='classic'
   this.assets=new three.AssetManager('detailed');this.engine.scene.add(this.assets.root)
   if(this.engine.renderer){
+   const scenery=snowSceneryPlacements(compact)
    void Promise.allSettled([
     this.assets.loadPbrMaterial('material.snow.01',{repeat:[3,2],roughness:.92,metalness:0,color:0xd5e6f7}).then(m=>{if(!this.destroyed){floor.material.dispose();floor.material=m as THREE.MeshStandardMaterial}}),
-    this.assets.placeModel('nature.rock.boulder.01',Array.from({length:compact?8:14},(_,i)=>({x:-22+i*(compact?6:3.4),y:-.4,z:-12-(i%2)*2,height:2+i%3,tint:0xc8dbe8}))),
-    this.assets.placeModel('nature.tree.oak.01',Array.from({length:compact?5:10},(_,i)=>({x:-21+i*(compact?10:4.6),y:-.4,z:-17-(i%2)*2,height:6+i%3,tint:0xc9dbe9}))),
+    this.assets.placeModel('nature.rock.boulder.01',scenery.rocks),
+    this.assets.placeModel('nature.tree.oak.01',scenery.trees),
     this.assets.applyHdri(this.engine.scene,'hdri.snow.01',{asBackground:true,backgroundBlurriness:.12}),
    ]).then(results=>{if(!this.destroyed)this.engine.canvas.dataset.snowAssets=results.every(r=>r.status==='fulfilled'&&r.value!==null)?'loaded':'partial'})
   }
@@ -121,7 +145,7 @@ class SnowGame implements MiniGame{
    draw.roundRect(g,point.x-27,point.y-8,54,10,5,'#172a3e')
    for(let n=0;n<f.hp;n++)draw.roundRect(g,point.x-25+n*(52/maxHp),point.y-6,52/maxHp-2,6,3,COLORS[f.team])
    if(stun)draw.text(g,'✦ 暈眩',point.x,point.y-23,19,'#eab308')
-   else if(!f.bot)draw.text(g,this.ctx.player(f.id)?.name.slice(0,9)??'',point.x,point.y-22,20,'#172a3e')
+   else if(!webgl&&!f.bot)draw.text(g,this.ctx.player(f.id)?.name.slice(0,9)??'',point.x,point.y-22,20,'#172a3e')
   }
   const active=new Set(this.logic.shots.map(s=>s.id))
   for(const [id,m] of this.balls)if(!active.has(id)){m.removeFromParent();this.balls.delete(id)}
@@ -132,8 +156,8 @@ class SnowGame implements MiniGame{
   this.particles?.update(dt);this.engine.render()
   const L=this.logic,c=L.counts()
   draw.roundRect(g,40,25,450,84,20,'#9f1239');draw.text(g,'紅隊　'+c.red+' / '+L.reds().length,265,66,38)
-  draw.roundRect(g,780,58,360,66,18,'#1e3a5f');draw.text(g,'第 '+L.level+' 關',960,92,38)
-  draw.roundRect(g,1430,25,450,84,20,'#166534');draw.text(g,'綠衣剩　'+c.green,1655,66,38)
+  draw.roundRect(g,800,78,320,54,18,'#1e3a5f');draw.text(g,'第 '+L.level+' 關',960,106,34)
+  draw.roundRect(g,1370,25,450,84,20,'#166534');draw.text(g,'綠衣剩　'+c.green,1595,66,38)
   draw.timerBar(g,this.ctx.duration-L.now,this.ctx.duration)
   if(this.banner&&L.now<this.bannerUntil){draw.roundRect(g,560,420,800,170,28,'rgba(20,37,62,.92)','#fde047',4);draw.text(g,this.banner,960,490,64,'#fde047');draw.text(g,this.bannerSub,960,555,30)}
   if(L.finished){draw.roundRect(g,560,420,800,170,28,'#14253e','#fff',4);draw.text(g,c.red?'時間到！':'紅隊全倒！',960,490,60);draw.text(g,'過了 '+L.cleared+' 關',960,555,34)}

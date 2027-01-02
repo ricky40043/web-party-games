@@ -10,7 +10,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { COLS, FlipMatchLogic, MISS_SHOW, PAIRS, ROWS, TURN_TIME, type TickEvent } from './logic'
+import { COLS, FlipMatchLogic, MISS_SHOW, PAIRS, ROWS, type TickEvent } from './logic'
 import { buildMagicHall, type MagicHallRefs } from './scene3d'
 
 const PODIUM_SEC = 5.5
@@ -470,7 +470,7 @@ class FlipMatch implements MiniGame {
       const ratio = Math.max(0, Math.min(1, remain / this.logic.turnSeconds))
       const tip = L.phase === 'miss' ? '沒配到！' : L.flipped.length === 1 ? '再翻一張…' : `翻兩張（${Math.ceil(realSeconds(remain, this.ctx.timeScale))}s）`
 
-      draw.text(g, `輪到 ${cur.name.slice(0, 6)}`, boxX + 64, boxY + 29, 25, '#ffffff', 'left')
+      draw.text(g, `輪到 ${cur.name}`, boxX + 64, boxY + 29, 25, '#ffffff', 'left', 800, 200)
       draw.text(g, tip, boxX + boxW - 24, boxY + 29, 23, L.phase === 'miss' ? '#fca5a5' : '#fde047', 'right')
 
       // 回合倒數迷你進度條
@@ -556,10 +556,10 @@ class FlipMatch implements MiniGame {
 export default defineGame({
   gameId: '050-flip-match',
   thumbnail: '🃏',
-  instructions: [
+  instructions: ({ turnSeconds }) => [
     '大家輪流在 3D 魔法牌桌翻牌，輪到你時手機才能點',
     `在手機點兩格翻開兩張牌，相同就得 1 分並可再翻；不同 ${MISS_SHOW} 秒後蓋回換人`,
-    `每回合限時 ${TURN_TIME}（預設） 秒，配對最多登上 3D 頒獎台的人獲勝！`,
+    `每回合${turnSeconds ? `限時 ${turnSeconds} 秒` : '有時間限制'}，配對最多登上 3D 頒獎台的人獲勝！`,
   ],
   controller: { type: 'touchpad', mode: 'grid', rows: ROWS, cols: COLS },
   scoring: { unit: '對' },

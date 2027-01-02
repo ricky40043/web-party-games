@@ -8,7 +8,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { aimAt, DARTS, DartThrowLogic, STEADY_MS } from './logic'
+import { aimAt, DartThrowLogic, STEADY_MS } from './logic'
 import { DartHallScene } from './scene3d'
 
 const PODIUM_SEC = 5.5
@@ -442,10 +442,10 @@ class DartThrow implements MiniGame {
 export default defineGame({
   gameId: '029-dart-throw',
   thumbnail: '🎯',
-  instructions: [
+  instructions: ({ darts }) => [
     '按住按鈕，3D 發光準心會在飛鏢靶上晃動；放開瞬間射出立體飛鏢！',
     '按越久越穩，但超過 3 秒手會開始抖並亮紅警示',
-    `預設每人 ${DARTS} 鏢：紅心 50、內環 25，往外 20/15/10/5，脫靶彈落 0 分，總分最高登頒獎台！`,
+    (darts ? `每人 ${darts} 鏢，` : '') + '紅心 50、內環 25，往外 20/15/10/5，脫靶 0 分，總分最高贏！',
   ],
   controller: { type: 'hold-release', label: '按住瞄準' },
   scoring: { unit: '分' },

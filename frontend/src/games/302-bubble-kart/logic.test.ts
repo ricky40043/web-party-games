@@ -10,6 +10,7 @@ import {
   SPIN_DURATION,
 } from './logic'
 import { TRACKS_3D } from './tracks'
+import phone from './KartPhone.vue?raw'
 
 describe('302-bubble-kart 3D logic', () => {
   it('provides 5 large 3D tracks (>1300m each), random selection, and 8 non-overlapping spawns', () => {
@@ -43,6 +44,26 @@ describe('302-bubble-kart 3D logic', () => {
       picked.add(g.track.id)
     }
     expect(picked.size).toBeGreaterThanOrEqual(4)
+  })
+
+  it('起跑位置每局抽籤：每個人都可能排在前排，同種子結果相同', () => {
+    for (const n of [2, 3, 5, 8]) {
+      const ids = Array.from({ length: n }, (_, i) => `p${i + 1}`)
+      const start = (seed: number) => new BubbleKart3DLogic(ids, 120, seededRandom(`grid-${seed}`), { track: 1 }).players
+      const counts = ids.map(() => 0)
+      const rounds = 400
+      for (let s = 0; s < rounds; s++) {
+        const players = start(s)
+        expect(players.map((p) => p.id)).toEqual(ids) // 名單順序不變，只換位置
+        expect(players.map((p) => p.slot).sort((a, b) => a - b)).toEqual(ids.map((_, i) => i))
+        // 位置真的跟著格子走：最前面那一格的進度最高
+        const pole = players.reduce((a, b) => (b.progress > a.progress ? b : a))
+        expect(pole.slot).toBe(0)
+        counts[ids.indexOf(pole.id)]!++
+      }
+      for (const c of counts) expect(Math.abs(c / rounds - 1 / n)).toBeLessThan(0.1)
+      expect(start(7)).toEqual(start(7))
+    }
   })
 
   it('adds 3 AI bots in single-player mode and only scores human players', () => {
@@ -146,6 +167,13 @@ describe('302-bubble-kart 3D logic', () => {
     expect(p1.spinTimer).toBeGreaterThan(SPIN_DURATION - 0.1)
   })
 
+  it('進度相同並列時，結算文字也寫同一個名次', () => {
+    const logic = new BubbleKart3DLogic(['a', 'b', 'c', 'd'], 120, seededRandom('tie'), { track: 1, lapCount: 2 })
+    for (const [id, at, more] of [['a', 40, 40], ['b', 30, 30.6], ['c', 30, 30.2], ['d', 20, 20]] as const) Object.assign(logic.getPlayer(id)!, { lap: 1, sampleIndex: at, progress: more })
+    expect(logic.scores().b).toBe(logic.scores().c)
+    expect(Object.values(logic.details()).map((t) => t.split('｜')[0])).toEqual(['第 1 名', '第 2 名', '第 2 名', '第 4 名'])
+  })
+
   it('completes laps, triggers finish countdown, and produces snapshot for phone 3D view', () => {
     const logic = new BubbleKart3DLogic(['p1', 'p2'], 120, seededRandom('finish-3d'), { track: 1, lapCount: 1 })
     const p1 = logic.getPlayer('p1')!
@@ -170,4 +198,15 @@ describe('302-bubble-kart 3D logic', () => {
     expect(scores.p1).toBeGreaterThan(10000)
     expect(scores.p1).toBeGreaterThan(scores.p2!)
   })
+})
+
+it('手機底部五個按鈕在常見寬度都放得下，不會超出右邊', () => {
+  const css = (sel: string, prop: string) => phone.slice(phone.lastIndexOf(sel + ' {')).match(new RegExp(`\\b${prop}: ([^;]+);`))![1]
+  const size = (sel: string, vw: number) => { const v = css(sel, 'width'), m = v.match(/^min\(([\d.]+)vw, (\d+)px\)$/); return m ? Math.min(+m[1] * vw / 100, +m[2]) : parseFloat(v) }
+  const gap = parseFloat(css('.action-group', 'gap'))
+  for (const vw of [320, 360, 375, 390, 430, 844]) {
+    const steer = size('.ctrl-btn.steer', vw), all = 2 * steer + size('.ctrl-btn.item', vw) + size('.ctrl-btn.nitro', vw) + size('.ctrl-btn.drift', vw) + 3 * gap
+    expect(all, `${vw}px 寬`).toBeLessThanOrEqual(vw - 24)
+    expect(size('.ctrl-btn.item', vw), '仍要按得到').toBeGreaterThanOrEqual(44)
+  }
 })

@@ -505,9 +505,10 @@ class TwistSort implements MiniGame {
     if (cur) {
       const catIdx = BASKETS.indexOf(cur.cat)
       const borderColor = BASKET_CSS[catIdx] ?? '#ffffff'
-      draw.roundRect(g, width - 356, 18, 320, 64, 32, 'rgba(15, 23, 42, 0.84)', borderColor, 4)
-      draw.text(g, `第 ${cur.index + 1} 個`, width - 275, 51, 26, '#e2e8f0')
-      draw.text(g, `${cur.emoji} ${CATEGORY_LABEL[cur.cat]}`, width - 135, 51, 30, borderColor)
+      const right = draw.safeRight(18, 82)
+      draw.roundRect(g, right - 320, 18, 320, 64, 32, 'rgba(15, 23, 42, 0.84)', borderColor, 4)
+      draw.text(g, `第 ${cur.index + 1} 個`, right - 239, 51, 26, '#e2e8f0')
+      draw.text(g, `${cur.emoji} ${CATEGORY_LABEL[cur.cat]}`, right - 99, 51, 30, borderColor)
     }
 
     // 4. 賽前提示橫幅

@@ -42,6 +42,7 @@ class KartDashGame implements MiniGame {
   private preTime = 0
   private preLastMs = 0
   private shake = 0
+  private kartsAt = -1
   private popups: Popup[] = []
   private lastSent = new Map<string, number>()
   private pending = new Map<string, ControllerState>()
@@ -166,9 +167,9 @@ class KartDashGame implements MiniGame {
         }),
         // 4. 遠景寫實山壁環繞
         this.assets.placeModel('nature.rock.volcanic_face.01', [
-          { x: -52, y: -1, z: -42, height: 18, rotationY: 0.45 },
-          { x: 0, y: -1, z: -50, height: 22, rotationY: 0.05 },
-          { x: 52, y: -1, z: -42, height: 18, rotationY: -0.45 },
+          { x: -52, y: -2.4, z: -42, height: 19.4, rotationY: 0.45 },
+          { x: 0, y: -2.4, z: -50, height: 23.4, rotationY: 0.05 },
+          { x: 52, y: -2.4, z: -42, height: 19.4, rotationY: -0.45 },
         ]),
         // 5. 玩家寫實 Go-Kart 模型
         this.assets.loadGltf('vehicle.kart.01').then((gltf) => {
@@ -498,6 +499,14 @@ class KartDashGame implements MiniGame {
     this.playCameraSnapped = true
     this.engine.canvas.dataset.cameraDistance = String(diag.distance)
     this.engine.canvas.dataset.cameraState = diag.state
+    if (this.now - this.kartsAt >= 0.2 || this.now < this.kartsAt) {
+      // 給自動測試讀車子位置（每秒 5 次），不影響畫面
+      this.kartsAt = this.now
+      this.engine.canvas.dataset.karts = JSON.stringify(this.ctx.players.map((p) => {
+        const k = this.logic.karts.get(p.id)
+        return k ? [Math.round(k.x), Math.round(k.y)] : null
+      }))
+    }
     if (this.shake > 0.01) {
       this.engine.camera.position.x += Math.sin(this.now * 79) * this.shake
       this.engine.camera.position.y += Math.cos(this.now * 97) * this.shake
@@ -517,7 +526,7 @@ class KartDashGame implements MiniGame {
       score: scores[k.id] ?? 0,
       stat:
         k.finishedAt !== null
-          ? `🏁${k.finishedAt.toFixed(1)}s`
+          ? `🏁${this.logic.shownFinish(k.finishedAt).toFixed(2)}s`
           : `L${Math.min(k.laps + 1, this.logic.lapCount)}/${this.logic.lapCount} ${Math.round(k.lapProgress * 100)}%`,
     }))
   }
@@ -538,8 +547,8 @@ class KartDashGame implements MiniGame {
         if (!rp) return
         const rx = 115 + idx * 205
         draw.roundRect(g, rx - 95, 82, 190, 120, 18, 'rgba(0,0,0,0.3)', rp.hex, 4)
-        draw.text(g, `${medals[idx]} ${rp.name.slice(0, 4)}`, rx, 118, 30, '#ffffff')
-        const sub = k.finishedAt !== null ? `${k.finishedAt.toFixed(1)}s` : `L${Math.min(k.laps + 1, this.logic.lapCount)} ${Math.round(k.lapProgress * 100)}%`
+        draw.text(g, `${medals[idx]} ${rp.name}`, rx, 118, 30, '#ffffff', 'center', 800, 178)
+        const sub = k.finishedAt !== null ? `${this.logic.shownFinish(k.finishedAt).toFixed(2)}s` : `L${Math.min(k.laps + 1, this.logic.lapCount)} ${Math.round(k.lapProgress * 100)}%`
         draw.text(g, sub, rx, 168, 30, k.finishedAt !== null ? '#ffd23f' : '#d8f5e0')
       })
     tex.needsUpdate = true

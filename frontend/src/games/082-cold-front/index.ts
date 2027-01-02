@@ -47,6 +47,7 @@ class ColdFrontGame implements MiniGame {
   private engine!: three.PartyThreeEngine
   private scene3d!: ColdFrontSceneRefs
   private particles!: three.ParticleSystem
+  private readonly plates = new three.LabelStack()
   private chars = new Map<string, three.PartyCharacter>()
   private tints = new Map<string, TintEntry[]>()
   private facingAngle = new Map<string, number>()
@@ -130,7 +131,7 @@ class ColdFrontGame implements MiniGame {
     this.engine.camera.position.copy(this.camPos)
     this.engine.camera.lookAt(this.camLook)
     this.syncWorld(0, false)
-    this.engine.render()
+    this.renderScene(0)
     this.renderHud()
 
     this.preLastMs = performance.now()
@@ -142,7 +143,7 @@ class ColdFrontGame implements MiniGame {
       this.updateIntroCamera(dt)
       this.syncWorld(dt, false)
       this.particles.update(dt)
-      this.engine.render()
+      this.renderScene(dt)
       this.renderHud()
       this.ctx.requestFrame(preTick)
     }
@@ -236,7 +237,7 @@ class ColdFrontGame implements MiniGame {
         heaters: this.logic.heaters,
       })
     }
-    this.engine.render()
+    this.renderScene(safeDt)
     this.renderHud()
   }
 
@@ -501,6 +502,14 @@ class ColdFrontGame implements MiniGame {
     }
   }
 
+  private renderScene(dt: number) {
+    if (this.podiumStartAt === null) {
+      this.engine.camera.updateMatrixWorld()
+      this.plates.update(this.engine.camera, this.chars, dt)
+    }
+    this.engine.render()
+  }
+
   private enterPodium() {
     if (this.podiumStartAt !== null) return
     this.podiumStartAt = this.now
@@ -539,6 +548,11 @@ class ColdFrontGame implements MiniGame {
       fog.far = 190
       fog.color.set(0xe3f1fc)
     }
+    this.chars.forEach(ch => {
+      ch.zoomLabel(1)
+      ch.liftLabel(0)
+      ch.shiftLabel(0)
+    })
     this.scene3d.podium.placeCharacters(this.currentRanks(true), this.chars, this.particles)
     const o = this.scene3d.podium.group.position
     this.engine.sun.position.set(o.x + 16, 30, o.z + 18)

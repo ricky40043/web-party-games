@@ -89,13 +89,14 @@ class Game extends ExpansionRound{
  }
  protected scores(){return this.logic.scores()}
  protected teams(){return this.logic.teamOf}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const t=this.logic.teamOf[p.id],group=this.logic.groups.find(g=>g.id===t)!;return [p.id,group.name+' · '+(100*this.logic.pressure[t]/this.logic.target).toFixed(0)+'% · '+this.logic.pumps[p.id].pumps+' 次']}))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const t=this.logic.teamOf[p.id],group=this.logic.groups.find(g=>g.id===t)!;return [p.id,group.name+(this.logic.ended&&this.logic.winner===null?'平手 · ':' · ')+(100*this.logic.pressure[t]/this.logic.target).toFixed(0)+'% · '+this.logic.pumps[p.id].pumps+' 次']}))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.1}
  protected disconnect(id:string){this.logic.disconnect(id)}
  protected reconnect(id:string){this.sync(id)}
  protected extraHud(g:CanvasRenderingContext2D){
   this.logic.groups.forEach((t,k)=>{
    const x=k===0?770:1410,fill=this.logic.pressure[t.id]/this.logic.target,color=k===0?'#fb7185':'#60a5fa'
+   draw.roundRect(g,x-130,98,260,82,20,'rgba(15,23,42,.8)')
    draw.text(g,t.name+' '+Math.floor(fill*100)+'%',x,124,29,color)
    draw.roundRect(g,x-110,153,220,18,9,'#1e293b','#e2e8f0',2)
    if(fill>0)draw.roundRect(g,x-108,155,216*fill,14,7,color)

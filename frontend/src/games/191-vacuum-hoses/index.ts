@@ -13,6 +13,10 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){this.cart.position.set(this.logic.cart.x,0,this.logic.cart.z);this.logic.dust.forEach((d,i)=>{const m=this.dust[i];if(this.started&&m.visible&&d.gone)this.particles.spawnDust(m.position.x,.15,m.position.z,3);m.visible=!d.gone;m.rotation.y=now*.8});for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,.08,p.z,now);const r=this.rings.get(id)!;r.position.set(p.x,.07,p.z);const hose=this.hoses.get(id);if(hose){const a=new THREE.Vector3(this.logic.cart.x,.6,this.logic.cart.z),b=this.wands.get(id)!.getWorldPosition(new THREE.Vector3()),delta=b.clone().sub(a);hose.position.copy(a.add(b).multiplyScalar(.5));hose.scale.y=Math.max(.03,delta.length());hose.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize())}}this.snapshot(now,{solo:this.logic.solo,cart:this.logic.cart,dust:this.logic.dust})}
  protected status(id:string){return (id===this.logic.solo?'大型吸嘴':'共用吸塵車｜軟管3公尺')+'｜已吸 '+this.logic.players[id].score+' 團'}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'單人大吸嘴 '+this.logic.total(0)+'　｜　多管隊 '+this.logic.total(1))}
+ protected details() {
+  const totals = ['大吸嘴 ' + this.logic.total(0) + ' 團', '多管隊 ' + this.logic.total(1) + ' 團']
+  return Object.fromEntries(this.logic.ids.map(id => [id, totals[this.logic.side(id)]]))
+ }
  protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"191-vacuum-hoses",thumbnail:"🧹",instructions:["單人使用大型吸嘴，多人隊共享中央吸塵車。","搖桿移動即可吸取附近灰塵；多人軟管最大長度有限，要協調移動方向。","清空房間或時間到，累積吸取量最多的隊伍勝。"],controller:{"type":"joystick"},scoring:{unit:"分"},create:ctx=>new Game(ctx)})

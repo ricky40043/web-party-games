@@ -353,8 +353,9 @@ class BalanceTray implements MiniGame {
       nextCup < this.ctx.duration
         ? `☕ 下一杯 ${Math.max(0, nextCup - this.now).toFixed(0)}s`
         : '🔥 最後衝刺！'
-    draw.roundRect(g, width - 310, 22, 270, 50, 25, 'rgba(15, 23, 42, 0.78)', '#fbbf24', 3)
-    draw.text(g, cupText, width - 175, 48, 26, '#fef08a')
+    const right = draw.safeRight(22, 72)
+    draw.roundRect(g, right - 270, 22, 270, 50, 25, 'rgba(15, 23, 42, 0.78)', '#fbbf24', 3)
+    draw.text(g, cupText, right - 135, 48, 26, '#fef08a')
 
     // 3. 左上陣風方向警告膠囊
     const gust = this.logic.gustAt(this.now)

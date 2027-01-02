@@ -213,7 +213,7 @@ class ProducePick implements MiniGame {
       if (active3d) {
         // 名牌放在腳下，右側是這個人負責採的蔬果
         draw.roundRect(g, mx - 60 - 60, my + 74, 120, 38, 19, 'rgba(15, 23, 42, 0.82)', pl.hex, 3)
-        draw.text(g, pl.name.slice(0, 5), mx - 60, my + 94, 24, '#ffffff')
+        draw.text(g, pl.name, mx - 60, my + 94, 24, '#ffffff', 'center', 800, 108)
         draw.text(g, roles, mx + 2, my + 24, 40, '#ffffff', 'left')
       } else draw.text(g, roles, mx - 20, my + 16, 24, '#2a3a1a', 'left')
     })

@@ -219,6 +219,12 @@ describe('068-obstacle-run logic', () => {
     expect(Object.keys(res!.scores)).toEqual(ids)
     expect(Object.keys(res!.details)).toEqual(ids)
 
+    // 距離與計分一樣捨去小數，不能同樣顯示 525m 卻差一分
+    for (const [id, distance] of [['p1', 524.6], ['p2', 525.4]] as const) logic.players.find((p) => p.id === id)!.distance = distance
+    const close = logic.getResult()!
+    expect(close.scores.p2 - close.scores.p1).toBe(1)
+    expect(close.details.p1).not.toBe(close.details.p2)
+
     // 所有人皆無輸入且面對相同障礙序列，分數必完全相同
     const firstScore = res!.scores['p1']
     expect(firstScore).toBeGreaterThan(0)

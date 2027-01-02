@@ -597,12 +597,14 @@ const s=this.logic.shape;return {kind:'draw',title:s.name,points:s.points.map(p=
       draw.avatar(g, p, cell.x + pad + 10 + r, cell.y + pad + 6 + r, r)
       draw.text(
         g,
-        p.name.slice(0, 6),
+        p.name,
         cell.x + pad + 18 + r * 2,
         cell.y + pad + 6 + r,
         Math.min(22, head * 0.54),
         '#ffffff',
         'left',
+        800,
+        cell.w - pad * 2 - 38 - r * 2 - Math.min(20, head * 0.5) * 3.5,
       )
       draw.text(
         g,

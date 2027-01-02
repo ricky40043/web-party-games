@@ -139,6 +139,7 @@ describe('100 吊籠捕手', () => {
     const d = g.details()
     const h = g.segments[0].hunterId
     expect(d[h]).toContain('抓 0 人')
+    for (const id of g.ids) expect(d[id]).toMatch(new RegExp(`・${g.scores()[id]} 分$`))
     expect(d[h]).toContain('存活')
   })
 })

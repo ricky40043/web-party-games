@@ -12,7 +12,6 @@ import {
   COIN_VALUE,
   CoinRushLogic,
   DASH_COOLDOWN,
-  DROP_COUNT,
   DROP_LOCK_DURATION,
   GEM_LIFETIME,
   GEM_VALUE,
@@ -683,9 +682,9 @@ class CoinRush implements MiniGame {
 export default defineGame({
   gameId: '072-coin-rush',
   thumbnail: '🪙',
-  instructions: [
+  instructions: ({ droppedCoins }) => [
     `用搖桿在寶藏廣場搜刮金幣！普通金幣 🪙 +${COIN_VALUE} 分、寶石袋 💎 +${GEM_VALUE} 分`,
-    `按「衝刺」短暫加速（冷卻 ${DASH_COOLDOWN} 秒），高速撞擊對手可撞出 ${DROP_COUNT}（預設） 枚金幣！`,
+    `按「衝刺」短暫加速（冷卻 ${DASH_COOLDOWN} 秒），高速撞擊對手${droppedCoins === undefined ? '可撞出金幣' : droppedCoins ? `可撞出最多 ${droppedCoins} 枚金幣` : '只會撞開，不會掉金幣'}！`,
     `掉落的金幣在 ${DROP_LOCK_DURATION} 秒內原主人無法立刻撿回，趁機搶走吧！時間到最高分勝`,
   ],
   controller: { type: 'joystick', actionButton: '衝刺' },

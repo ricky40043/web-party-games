@@ -32,9 +32,9 @@ class Game extends ExpansionRound{
    void Promise.all([
     this.assets.loadPbrMaterial('material.snow.01',{repeat:[4,4],roughness:0.86,metalness:0.04}).then(m=>{if(!this.destroyed)snowFloor.material=m}),
     this.assets.placeModel('nature.rock.volcanic_face.01',[
-     {x:-(r+8),y:-2,z:-(r+5),height:11,rotationY:0.7},
-     {x:r+8,y:-2,z:-(r+5),height:11,rotationY:-0.7},
-     {x:0,y:-2,z:-(r+10),height:13,rotationY:0.1},
+     {x:-(r+8),y:-4.3,z:-(r+5),height:13.3,scaleX:.83,scaleZ:.83,rotationY:0.7},
+     {x:r+8,y:-4.3,z:-(r+5),height:13.3,scaleX:.83,scaleZ:.83,rotationY:-0.7},
+     {x:0,y:-4.3,z:-(r+10),height:15.3,scaleX:.85,scaleZ:.85,rotationY:0.1},
     ]),
     this.assets.placeModel('boss.golem.01',[
      {x:-(r+5.2),y:-1.2,z:-(r+5.8),height:4.2,rotationY:0.45},
@@ -85,4 +85,4 @@ class Game extends ExpansionRound{
  protected reconnect(id:string){this.sync(id)}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'剩餘 '+this.logic.survivors.length+' 人',32)}
 }
-export default defineGame({gameId:'129-snowball-arena',thumbnail:'❄️',instructions:['連按動作鍵五次造出雪球；此時容易遭到攻擊。','用搖桿滾動雪球養大，再按動作鍵朝面向推射；越大擊飛越遠、移動越慢。','兩顆雪球相撞會抵消。掉下平台就淘汰，60秒仍存活者並列勝利。'],controller:{type:'joystick',actionButton:'造球／推射'},scoring:{unit:'生存分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:'129-snowball-arena',thumbnail:'❄️',instructions:({buildPresses})=>['連按'+(buildPresses?' '+buildPresses+' 次':'')+'動作鍵造出雪球；此時容易遭到攻擊。','用搖桿滾動雪球養大，再按動作鍵朝面向推射；越大擊飛越遠、移動越慢。','兩顆雪球相撞會抵消。掉下平台就淘汰，60秒仍存活者並列勝利。'],controller:{type:'joystick',actionButton:'造球／推射'},scoring:{unit:'生存分'},create:ctx=>new Game(ctx)})

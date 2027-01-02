@@ -1,3 +1,4 @@
+import { raceLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,mesh,mat,cylinder} from '@/sdk/expansion-round'
@@ -11,6 +12,9 @@ class Game extends ExpansionRound{
  protected simulate(dt:number,now:number){this.logic.step(dt,now)}
  protected disconnect(id:string){this.logic.axis(id,0,0)}
  protected renderGame(_dt:number,now:number){for(const [id,c] of this.chars){const p=this.logic.players[id],a=p.angle;c.root.position.set(Math.cos(a)*p.radius*S,.17,-Math.sin(a)*p.radius*S);c.setFacing(Math.atan2(-Math.sin(a),-Math.cos(a)));c.root.rotation.z=p.radial*.12;c.setAnimation(p.finishAt!==null?'victory':now-p.hitAt<.25?'hit':p.speed>.3?'run':'idle')}this.engine.canvas.dataset.previewIceLaps=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
+ protected details() {
+  return raceLabels(this.logic.players, p => `${(Math.round(p.angle * 10) / 10 / (Math.PI * 2)).toFixed(2)}/${this.logic.laps} 圈`)
+ }
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.logic.over(this.now)}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,this.logic.laps+' 圈｜內側較短，但撞壁會減速')}

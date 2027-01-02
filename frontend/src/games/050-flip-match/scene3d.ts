@@ -20,6 +20,9 @@ function toonMat(color: number, roughness = 0.55, metalness = 0.08) {
   })
 }
 
+/** 牌正面貼在牌底、朝外：整張牌繞 Z 軸翻 180° 後，圖案朝上而且不鏡像。寫成 -π/2 會朝牌身內側，翻開只看得到牌邊的顏色 */
+export const CARD_FRONT_ROTATION = new THREE.Euler(Math.PI / 2, 0, Math.PI)
+
 export interface Card3D {
   cell: number
   group: THREE.Group
@@ -135,7 +138,7 @@ function createBackTexture(label: string): THREE.CanvasTexture {
 }
 
 /** 繪製卡片正面紋理（明亮底色 + 鮮明彩色 Emoji + 玩家歸屬標記） */
-function drawFrontCanvas(
+export function drawFrontCanvas(
   canvas: HTMLCanvasElement,
   label: string,
   symbol: string,
@@ -162,7 +165,8 @@ function drawFrontCanvas(
   g.arc(128, 134, 82, 0, Math.PI * 2)
   g.fill()
 
-  // 大尺寸鮮明 Emoji 圖案
+  // 大尺寸鮮明 Emoji 圖案；彩色圖案也會吃到 fillStyle 的透明度，要先換回不透明
+  g.fillStyle = '#1e293b'
   g.font = '132px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
@@ -375,8 +379,7 @@ export function buildMagicHall(
     const frontMat = new THREE.MeshBasicMaterial({ map: frontTex })
     const frontMesh = new THREE.Mesh(faceGeo, frontMat)
     frontMesh.position.y = -CARD_T / 2 - 0.005
-    // Rz(π) * Rx(-π/2)：當父節點 rotation.z = π 時抵銷為 Rx(-π/2)，保證 100% 正向不鏡像
-    frontMesh.rotation.set(-Math.PI / 2, 0, Math.PI)
+    frontMesh.rotation.copy(CARD_FRONT_ROTATION)
     group.add(frontMesh)
 
     // 卡片下方配對閃光外環（平時隱藏）

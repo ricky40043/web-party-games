@@ -228,7 +228,7 @@ class RescueOpGame implements MiniGame {
     this.ctx.sendToPlayers(
       {
         prompt,
-        score: `${p.score} 分　🐾${p.animalsRescued} 📦${p.suppliesRescued}`,
+        score: `${p.score} 分　動物 ${p.animalsRescued}・補給箱 ${p.suppliesRescued}`,
       },
       [id],
     )
@@ -639,7 +639,7 @@ class RescueOpGame implements MiniGame {
 
       // 名字膠囊
       draw.roundRect(g, p.x - 42, p.y + p.r + 4, 84, 24, 10, 'rgba(0,0,0,0.55)')
-      draw.text(g, rp.name.slice(0, 6), p.x, p.y + p.r + 17, 15, '#ffffff', 'center', 700)
+      draw.text(g, rp.name, p.x, p.y + p.r + 17, 15, '#ffffff', 'center', 700, 78)
     }
   }
 
@@ -701,15 +701,16 @@ class RescueOpGame implements MiniGame {
       }
     })
 
-    // 右側：全隊目標進度條 & 剩餘目標（1284..1888）
+    // 右側：全隊目標進度條 & 剩餘目標（1284 起，右緣讓開設定齒輪）
     const bx = 1284
-    const bw = 604
+    const bw = draw.safeRight(18, 82) - bx
     draw.roundRect(g, bx, 18, bw, 64, 16, 'rgba(0,0,0,0.42)', this.logic.bonusAwarded ? '#ffd43b' : 'rgba(255,255,255,0.28)', 3)
 
     const ratio = Math.min(1, this.logic.teamScore / Math.max(1, this.logic.teamGoal))
     const barX = bx + 14
     const barY = 50
-    const barW = 360
+    const leftX = bx + bw - 214
+    const barW = leftX - barX - 16
     const barH = 22
     draw.roundRect(g, barX, barY, barW, barH, 11, 'rgba(255,255,255,0.16)')
     if (ratio > 0) {
@@ -722,8 +723,8 @@ class RescueOpGame implements MiniGame {
     draw.text(g, goalLabel, barX, 34, 18, this.logic.bonusAwarded ? '#ffe066' : '#ffffff', 'left', 800)
 
     const leftItems = Math.max(0, this.logic.totalItems - this.logic.rescuedCount)
-    draw.roundRect(g, bx + 390, 28, 198, 44, 12, 'rgba(255,255,255,0.12)')
-    draw.text(g, `剩餘待救：${leftItems} 件`, bx + 489, 51, 20, '#e0f2fe', 'center', 800)
+    draw.roundRect(g, leftX, 28, 198, 44, 12, 'rgba(255,255,255,0.12)')
+    draw.text(g, `剩餘待救：${leftItems} 件`, leftX + 99, 51, 20, '#e0f2fe', 'center', 800)
   }
 
   private renderBanner(g: CanvasRenderingContext2D) {

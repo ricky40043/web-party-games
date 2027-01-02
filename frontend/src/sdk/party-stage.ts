@@ -6,7 +6,9 @@
  * 2. `.ps-header`、`.ps-footer` 為正常 flex 流（`flex: 0 0 auto`），不採絕對定位覆蓋。
  * 3. `.ps-main` 設 `min-height: 0; overflow-y: auto`，內容交給內層 `.ps-center { margin: auto 0; }` 置中：
  *    矮時垂直置中，高時絕不向上溢出蓋住頂欄。
- * 4. 所有操作按鈕透過 `.ps-btn` / `.ps-actions > button` 保護最小寬高與換行，避免窄螢幕壓扁。
+ * 4. 平台介面會蓋住右側：設定齒輪（右上 40px）與加入房號側標（寬為舞台 1.75%）。
+ *    `--ps-safe-top`（頂欄右側）與 `--ps-safe-side`（內容左右）是共用留白，遊戲要改 padding 時沿用這兩個變數。
+ * 5. 所有操作按鈕透過 `.ps-btn` / `.ps-actions > button` 保護最小寬高與換行，避免窄螢幕壓扁。
  */
 
 const STYLE_ID = 'wpg-party-stage-css'
@@ -26,6 +28,8 @@ const PARTY_STAGE_CSS = `
   font-family: system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', sans-serif;
   container-type: size;
   container-name: party-stage;
+  --ps-safe-top: 76px;
+  --ps-safe-side: max(14px, 2.2cqw);
 }
 .ps-root *,
 .ps-root *::before,
@@ -42,7 +46,7 @@ const PARTY_STAGE_CSS = `
   align-items: center;
   justify-content: space-between;
   gap: 6px 10px;
-  padding: 8px 14px;
+  padding: 8px var(--ps-safe-top) 8px 14px;
   background: rgba(12, 10, 30, 0.86);
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   z-index: 4;
@@ -67,7 +71,7 @@ const PARTY_STAGE_CSS = `
   align-items: center;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 10px 14px;
+  padding: 10px var(--ps-safe-side);
   gap: 10px;
   position: relative;
   z-index: 2;
@@ -160,17 +164,19 @@ const PARTY_STAGE_CSS = `
 
 .ps-roster-strip {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  justify-content: safe center;
+  gap: 6px;
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
+  overflow: visible;
   padding: 2px 4px;
 }
 .ps-roster-strip > * {
-  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
 }
 
 /* 角色頭像與登場聚光卡（由 party-avatar.ts 產生） */
@@ -353,11 +359,11 @@ const PARTY_STAGE_CSS = `
 /* 960×540 橫向主畫面或矮容器 */
 @container party-stage (max-height: 580px) {
   .ps-header {
-    padding: 5px 10px;
+    padding: 5px var(--ps-safe-top) 5px 10px;
     gap: 4px 8px;
   }
   .ps-main {
-    padding: 6px 10px;
+    padding: 6px var(--ps-safe-side);
     gap: 6px;
   }
   .ps-center {
@@ -391,6 +397,14 @@ const PARTY_STAGE_CSS = `
   }
   .ps-footer {
     padding: 6px 10px;
+  }
+  .ps-roster-strip {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+  .ps-roster-strip > * {
+    flex-shrink: 0;
   }
   .ps-two-col {
     grid-template-columns: minmax(0, 1fr);

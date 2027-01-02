@@ -256,7 +256,7 @@ export class PriceGuessLogic {
         const errs = this.answers.flatMap((m) => (m.has(id) ? [m.get(id)!.err] : []))
         if (!errs.length) return [id, '沒有作答']
         const avg = (errs.reduce((a, b) => a + b, 0) / errs.length) * 100
-        return [id, `${errs.length} 題，平均誤差 ${avg.toFixed(0)}%`]
+        return [id, `${errs.length} 題，平均誤差 ${avg.toFixed(0)}%・${this.totals.get(id)} 分`]
       }),
     )
   }

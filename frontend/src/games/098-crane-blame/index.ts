@@ -200,13 +200,16 @@ class CraneBlame implements MiniGame {
       const p = this.ctx.player(r.id)
       if(p){
         if(!active3d)this.drawRunner(g,p,r.x,this.runnerY(r.lane),this.now<r.stunUntil,r.hits)
-        else this.tag(g,`${p.name.slice(0,6)}${r.hits?' ×'+r.hits:''}`,r.x,this.runnerY(r.lane)+45,20,p.hex)
+        else{
+          const line=draw.fitNameLine(draw.canvasMeasure(g,800),p.name,(n)=>`${n}${r.hits?' ×'+r.hits:''}`,190,20,14)
+          this.tag(g,line.text,r.x,this.runnerY(r.lane)+45,line.size,p.hex)
+        }
       }
     }
     if(!active3d){for(const c of this.logic.crates)this.drawCrate(g,c);this.drawCrane(g)}
     else if(this.logic.segment){
       const x=this.logic.hookX
-      this.tag(g,this.name(this.logic.hunterId()),x,RAIL_Y-82,24,'#ffd23f')
+      this.tag(g,draw.fitLabel(draw.canvasMeasure(g,800),this.name(this.logic.hunterId()),260,24,17).text,x,RAIL_Y-82,24,'#ffd23f')
       this.tag(g,this.logic.canDrop(this.now)?'放箱就緒':`裝填 ${Math.max(0,this.logic.readyAt-this.now).toFixed(1)}s`,x,HANG_Y+84,24,'#ffd23f')
     }
     g.fillStyle = '#c68642'
@@ -403,8 +406,12 @@ class CraneBlame implements MiniGame {
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     if (s) {
       const left = s.closedAt !== null ? 0 : Math.max(0, s.end - this.now)
+      // 背景有明有暗，深色字要有底色才看得清
+      draw.roundRect(g, 20, 20, 330, 52, 26, 'rgba(255,255,255,0.8)')
+      draw.roundRect(g, 1260, 20, 560, 52, 26, 'rgba(255,255,255,0.8)')
       draw.text(g, `第 ${s.index + 1}/${total} 段・剩 ${Math.ceil(left)} 秒`, 40, 46, 32, '#123', 'left')
-      draw.text(g, `🏗️ ${this.name(s.hunterId)}：砸中 ${this.logic.hunterHits()} 次`, 1800, 46, 30, '#123', 'right')
+      const nameLine = draw.fitNameLine(draw.canvasMeasure(g, 800), this.name(s.hunterId), (n) => `🏗️ ${n}：砸中 ${this.logic.hunterHits()} 次`, 520, 30)
+      draw.text(g, nameLine.text, 1800, 46, nameLine.size, '#123', 'right')
     }
     const phase = this.logic.phase(this.now)
     if (phase === 'intro' && s) {
@@ -412,8 +419,8 @@ class CraneBlame implements MiniGame {
       draw.roundRect(g, 560, 445, 800, 230, 36, 'rgba(20,40,60,0.9)', '#ffd23f', 6)
       draw.text(g, `第 ${s.index + 1} 段`, 960, 495, 36, '#ffd23f')
       if (hunter) draw.avatar(g, hunter, 730, 585, 50)
-      draw.text(g, `${this.name(s.hunterId)} 操作起重機！`, 1010, 565, 46, '#fff')
-      draw.text(g, `工人們注意頭上！ ${Math.ceil(s.playStart - this.now)}`, 1010, 630, 32, '#ffd23f', 'center', 700)
+      draw.text(g, `${this.name(s.hunterId)} 操作起重機！`, 1060, 565, 46, '#fff', 'center', 800, 540)
+      draw.text(g, `工人們注意頭上！ ${Math.ceil(s.playStart - this.now)}`, 1060, 630, 32, '#ffd23f', 'center', 700)
     } else if (!this.started) {
       draw.text(g, '🏗️ 起重機危機', 960, 560, 72, '#123')
     }

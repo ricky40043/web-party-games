@@ -137,15 +137,17 @@ const roleBadge = computed(() => {
       <div v-else-if="view.phase === 'vote_result'" class="grid flex-1 place-items-center rounded-2xl bg-white/10 p-4 text-center">
         <div>
           <div class="text-xl font-black">
-            <template v-if="view.lastVoteResult?.eliminatedId">本輪有人出局！請看大螢幕</template>
+            <template v-if="view.drawReason">{{ view.drawReason }}</template>
+            <template v-else-if="view.lastVoteResult?.eliminatedId">本輪有人出局！請看大螢幕</template>
+            <template v-else-if="view.lastVoteResult?.noVotes">沒有人投票！下一輪再沒有人投票，本局就以平手結束</template>
             <template v-else>平票！無人淘汰，即將進入下一輪</template>
           </div>
         </div>
       </div>
 
       <div v-else-if="view.phase === 'finished'" class="flex flex-1 flex-col justify-center gap-2 rounded-2xl bg-white/10 p-4 text-center">
-        <div class="text-2xl font-black" :class="view.winner === 'civilian' ? 'text-emerald-300' : 'text-rose-300'">
-          {{ view.winner === 'civilian' ? '🎉 平民陣營勝利！' : '🕵️ 臥底陣營勝利！' }}
+        <div class="text-2xl font-black" :class="view.drawReason ? 'text-amber-200' : view.winner === 'civilian' ? 'text-emerald-300' : 'text-rose-300'">
+          {{ view.drawReason ? `🤝 ${view.drawReason}` : view.winner === 'civilian' ? '🎉 平民陣營勝利！' : '🕵️ 臥底陣營勝利！' }}
         </div>
         <div class="text-sm font-bold text-white/85">平民詞：{{ view.civilianWord }} ／ 臥底詞：{{ view.spyWord }}</div>
         <div class="text-lg font-black text-amber-200">你的身分：{{ roleBadge }}（{{ view.score }} 分）</div>

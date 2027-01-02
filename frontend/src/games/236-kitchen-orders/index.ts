@@ -13,6 +13,7 @@ private deliveryFx=new Map<string,number>()
 protected status(id:string){const s=this.logic.teamOf[id],k=this.logic.carry[id];return '訂單：'+this.names[this.logic.orders[s]]+'｜'+(k<0?'前往取料':'持有 '+this.names[k])}
 protected visual(id:string){return {kind:'text' as const,title:'目前訂單',text:this.status(id)}}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊：'+this.names[this.logic.orders[0]]+'｜藍隊：'+this.names[this.logic.orders[1]],27)}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"236-kitchen-orders",thumbnail:"🍅",instructions:["看手機訂單，移到對應食材站按取放。","搬回己方櫃台交付；拿錯可回原站放回。","避開服務車，時間到得分較多隊勝。"],controller:{"type":"joystick","actionButton":"取放"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

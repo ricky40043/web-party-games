@@ -14,7 +14,6 @@ import {
   EDGE_WARN_DURATION,
   ROWS,
   SPARK_WARN_DURATION,
-  SURVIVOR_BONUS,
   type Plank,
 } from './logic'
 import {
@@ -521,10 +520,10 @@ class BurningBridgeGame implements MiniGame {
 export default defineGame({
   gameId: '070-burning-bridge',
   thumbnail: '🌉',
-  instructions: [
+  instructions: ({ survivorBonus }) => [
     `2～8 人共用 ${COLS}×${ROWS} 塊木板吊橋，滑動搖桿移動並互推搶佔安全位！`,
     `火焰會從左右兩端逐列蔓延（預警 ${EDGE_WARN_DURATION} 秒後燒斷），同時會有隨機火星點燃木板（預警 ${SPARK_WARN_DURATION} 秒）`,
-    `踩上已燒斷破洞或掉出橋外即淘汰！存活越久分數越高，最後存活或撐到結束額外 +${SURVIVOR_BONUS}（預設） 分`,
+    `踩上已燒斷破洞或掉出橋外即淘汰！存活越久分數越高，最後存活或撐到結束${survivorBonus === undefined ? '另有加分' : survivorBonus ? `額外 +${survivorBonus} 分` : '沒有額外加分'}`,
   ],
   controller: { type: 'joystick' },
   scoring: { unit: '分' },

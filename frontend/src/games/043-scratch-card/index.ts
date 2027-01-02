@@ -480,11 +480,15 @@ return {kind:'scratch',title:'找出 '+this.logic.theme.target,cells:visibleScra
       const y = cell.y + headH + 6
       const pct = reveal ? 1 : cardProgress(s.card.mask)
 
-      // 玩家頭像、名字、分數
+      // 玩家頭像、名字、分數（只縮／截名字，分數一定完整）
       const r = headH * 0.38
+      const headFont = Math.min(22, headH * 0.56)
+      const scoreText = `${s.total}分`
+      const scoreW = draw.canvasMeasure(g, 800)(scoreText, headFont)
+      const nameMaxW = Math.max(40, size - (r * 2 + 8) - scoreW - 10)
       draw.avatar(g, p, x + r, cell.y + headH / 2, r)
-      draw.text(g, p.name.slice(0, 5), x + r * 2 + 8, cell.y + headH / 2, Math.min(22, headH * 0.56), '#4a102a', 'left')
-      draw.text(g, `${s.total}分`, x + size, cell.y + headH / 2, Math.min(22, headH * 0.56), '#7a1f3d', 'right')
+      draw.text(g, p.name, x + r * 2 + 8, cell.y + headH / 2, headFont, '#4a102a', 'left', 800, nameMaxW)
+      draw.text(g, scoreText, x + size, cell.y + headH / 2, headFont, '#7a1f3d', 'right', 800)
 
       // 卡片彩色外框與底板
       draw.roundRect(g, x - 6, y - 6, size + 12, size + 12, 16, p.hex)
@@ -637,8 +641,9 @@ return {kind:'scratch',title:'找出 '+this.logic.theme.target,cells:visibleScra
     draw.text(g, `🎫 第 ${Math.min(L.round + 1, this.logic.rounds)} / ${this.logic.rounds} 張`, 166, 47, 26, '#fde047')
 
     const t = L.theme
-    draw.roundRect(g, width - 320, 20, 284, 52, 26, 'rgba(15, 23, 42, 0.78)', '#f472b6', 3)
-    draw.text(g, `目標：${t.target} ${t.name}`, width - 178, 47, 25, '#ffffff')
+    const right = draw.safeRight(20, 72)
+    draw.roundRect(g, right - 284, 20, 284, 52, 26, 'rgba(15, 23, 42, 0.78)', '#f472b6', 3)
+    draw.text(g, `目標：${t.target} ${t.name}`, right - 142, 47, 25, '#ffffff')
 
     // 底部即時排名膠囊條（2～8 人緊湊防重疊）：膠囊只放得下短分數，「找到幾張」留給頒獎台的完整排名
     three.drawHudRankBar(g, this.ctx.players, three.rankByScores(this.ctx.players, this.logic.scores()), width, height)

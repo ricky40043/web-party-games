@@ -145,7 +145,7 @@ class WrenchWreck implements MiniGame {
       g.lineTo(x - 30, 1000)
       g.fill()
     }
-    draw.text(g, '🔧 扳手機器人', 40, 47, 40, '#5a2a00', 'left')
+    draw.text(g, '🔧 扳手機器人', 40, 47, 40, '#ffffff', 'left')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     const alive = this.logic.aliveParts().length
     draw.roundRect(g, 1300, 24, 500, 44, 22, 'rgba(0,0,0,0.35)') // 右上角留給設定齒輪
@@ -310,13 +310,13 @@ class WrenchWreck implements MiniGame {
     this.ctx.players.forEach((p, i) => {
       const left = i < perSide
       const row = left ? i : i - perSide
-      const x = left ? 30 : 1450
+      const x = left ? 30 : draw.safeRight(120, 940) - 440
       const y = 120 + row * rowH
       const m = this.logic.mechs.get(p.id)!
       draw.roundRect(g, x, y, 440, rowH - 14, 24, 'rgba(255,255,255,0.75)', p.hex, 5)
       const cy = y + (rowH - 14) / 2
       draw.avatar(g, p, x + 50, cy, Math.min(36, rowH * 0.25))
-      draw.text(g, p.name, x + 100, cy - rowH * 0.15, Math.min(30, rowH * 0.18), '#2a1a00', 'left')
+      draw.text(g, p.name, x + 100, cy - rowH * 0.15, Math.min(30, rowH * 0.18), '#2a1a00', 'left', 800, 325)
       const target = m.part >= 0 ? `${NUM[m.part]} ${PART_NAMES[m.part]}` : '—'
       draw.text(g, `🔧 ${target}　${m.damage} HP`, x + 100, cy + rowH * 0.15, Math.min(26, rowH * 0.15), '#5a3a10', 'left', 700)
       if (this.logic.isStunned(p.id, this.now) && !this.over) draw.text(g, '💫', x + 400, cy, 40)

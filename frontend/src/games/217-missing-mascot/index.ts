@@ -28,4 +28,4 @@ protected visual(id:string){const t=this.logic.phase();if(t<5)return {kind:'text
 protected extraHud(g:CanvasRenderingContext2D){const t=this.logic.phase();draw.statusLine(g,'第 '+(this.logic.round+1)+'/'+this.logic.rounds+' 輪｜'+(t<5?'觀察':t<11?'找缺席者':'答案：'+this.names[this.logic.missing[this.logic.round]]),27)}
 
 }
-export default defineGame({gameId:"217-missing-mascot",thumbnail:"🧩",instructions:["前5秒觀察七款公仔。","選出缺席的公仔並確認。","三輪依答對速度計分。"],controller:{"type":"joystick","actionButton":"確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"217-missing-mascot",thumbnail:"🧩",instructions:({rounds})=>["前5秒觀察七款公仔。","選出缺席的公仔並確認。",(rounds?"共 "+rounds+" 輪，":"")+"依答對速度計分。"],controller:{"type":"joystick","actionButton":"確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

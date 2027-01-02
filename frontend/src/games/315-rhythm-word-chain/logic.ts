@@ -1,4 +1,5 @@
 import type { RosterPlayer } from '@/sdk/types'
+import { nextTurn, turnBudget, turnsUneven, type TurnRotation } from '@/sdk/equal-turns'
 import topicsJson from './topics.json'
 
 export type RhythmChainPhase = 'playing' | 'finished'
@@ -16,6 +17,8 @@ export interface RhythmChainOptions {
   answerBeats?: number
   /** 0=現場口頭／單機大螢幕主持按過關，1=手機打字送出 */
   inputMode?: number
+  /** 先手的名單位置；正式遊戲不填，由本局亂數抽 */
+  first?: number
 }
 
 export interface ChainWordEntry {
@@ -78,6 +81,7 @@ export interface RhythmChainPlayerView {
   combo: number
   bestCombo: number
   totalMisses: number
+  closing: boolean
   myScore: number
   myPasses: number
   myMisses: number
@@ -108,6 +112,7 @@ export interface RhythmChainPublicSnapshot {
   combo: number
   bestCombo: number
   totalMisses: number
+  closing: boolean
   words: ChainWordEntry[]
   topicWords: ChainWordEntry[]
   lastEvent: ChainEventBanner | null
@@ -227,6 +232,11 @@ export class RhythmWordChainEngine {
   private nextEntryId = 1
   private nextEventId = 1
 
+  /** 收尾中：只讓次數較少的人補，補齊就結算 */
+  closing = false
+  /** 距離整局強制結算的秒數，由遊戲主迴圈更新 */
+  timeLeft = Infinity
+
   phase: RhythmChainPhase = 'playing'
   topic: RhythmTopicItem = { pack: '經典題庫', icon: '🍢', text: '夜市小吃' }
   topicIndex = 1
@@ -269,8 +279,10 @@ export class RhythmWordChainEngine {
       })
     }
 
-    this.activePlayerId = this.players[0]?.id ?? ''
     this.topic = this.drawNextTopic()
+    // 先手由本局亂數決定，不固定名單首位
+    const n = this.players.length
+    this.activePlayerId = n ? this.players[options.first ?? Math.floor(this.rng() * n) % n].id : ''
   }
 
   private drawNextTopic(): RhythmTopicItem {
@@ -295,15 +307,63 @@ export class RhythmWordChainEngine {
     this.beatSeq += 1
   }
 
-  private nextActivePlayerId(fromId: string): string {
-    if (this.players.length === 0) return ''
-    if (this.isSolo) return this.players[0].id
-    const startIdx = Math.max(0, this.players.findIndex((p) => p.id === fromId))
-    for (let step = 1; step <= this.players.length; step++) {
-      const candidate = this.players[(startIdx + step) % this.players.length]
-      if (this.stats.get(candidate.id)?.online !== false) return candidate.id
+  /** 出手次數：過關與失誤都算一次 */
+  turnsOf(playerId: string): number {
+    const st = this.stats.get(playerId)
+    return st ? st.passes + st.misses : 0
+  }
+
+  private isOnline(playerId: string): boolean {
+    return this.stats.get(playerId)?.online === true
+  }
+
+  private anyOnline(): boolean {
+    return this.players.some((p) => this.isOnline(p.id))
+  }
+
+  private rotation(from: string): TurnRotation {
+    return {
+      ids: this.players.map((p) => p.id),
+      turnsOf: (id) => this.turnsOf(id),
+      isOnline: (id) => this.isOnline(id),
+      from,
+      closing: this.closing,
+      timeLeft: this.timeLeft,
+      turnSec: this.answerBeats * this.beatIntervalSec + TURN_GRACE_SEC,
     }
-    return this.players[(startIdx + 1) % this.players.length].id
+  }
+
+  /** 換下一位；次數已補齊且該收尾時直接結算 */
+  private moveOn(from: string) {
+    this.turnSeq += 1
+    this.resetBeatCycle()
+    if (this.isSolo) {
+      this.activePlayerId = this.players[0]?.id ?? ''
+      return
+    }
+    if (!this.anyOnline()) {
+      const i = this.players.findIndex((p) => p.id === from)
+      this.activePlayerId = this.players[(i + 1) % this.players.length].id
+      return
+    }
+    const next = nextTurn(this.rotation(from))
+    this.closing = next.closing
+    if (next.id === null) this.phase = 'finished'
+    else this.activePlayerId = next.id
+  }
+
+  /** 主持人按結算：還有人少一次就先補齊；補齊途中再按一次立即結束。回傳是否已結束 */
+  requestFinish(): boolean {
+    if (this.phase === 'finished') return true
+    const rotation = this.rotation(this.activePlayerId)
+    if (this.isSolo || this.closing || !turnsUneven(rotation)) {
+      this.forceFinish()
+      return true
+    }
+    this.closing = true
+    const most = Math.max(...this.players.map((p) => this.turnsOf(p.id)))
+    if (!this.isOnline(this.activePlayerId) || this.turnsOf(this.activePlayerId) >= most) this.moveOn(this.activePlayerId)
+    return false
   }
 
   private activePlayer(): RosterPlayer | undefined {
@@ -387,9 +447,7 @@ export class RhythmWordChainEngine {
       hostAssisted: opts.hostAssisted,
     }
     this.lastError = ''
-    this.activePlayerId = this.nextActivePlayerId(playerId)
-    this.turnSeq += 1
-    this.resetBeatCycle()
+    this.moveOn(playerId)
     return entry
   }
 
@@ -418,9 +476,7 @@ export class RhythmWordChainEngine {
       hostAssisted: opts.hostAssisted,
     }
     this.lastError = ''
-    this.activePlayerId = this.nextActivePlayerId(playerId)
-    this.turnSeq += 1
-    this.resetBeatCycle()
+    this.moveOn(playerId)
   }
 
   /** 手機端：現場口頭模式下由輪到的玩家按下過關下一棒 */
@@ -489,7 +545,9 @@ export class RhythmWordChainEngine {
       text: `已切換主題：${next.icon} ${next.text}`,
       hostAssisted: true,
     }
-    this.resetBeatCycle()
+    // 重新數拍會讓後面的人補不完時，只換題、拍子照走
+    const rotation = this.rotation(this.activePlayerId)
+    if (this.isSolo || turnBudget(rotation, this.activePlayerId) >= rotation.turnSec) this.resetBeatCycle()
     return { ok: true }
   }
 
@@ -510,6 +568,8 @@ export class RhythmWordChainEngine {
       currentBeat: this.currentBeat,
     }
     if (!Number.isFinite(dt) || dt <= 0 || this.phase !== 'playing') return none
+    // 全員離線時停拍，等人回來
+    if (!this.isSolo && !this.anyOnline()) return none
 
     if (this.waitingGrace) {
       this.graceAccSec += dt
@@ -584,15 +644,11 @@ export class RhythmWordChainEngine {
     const st = this.stats.get(playerId)
     if (!st) return false
     st.online = online
-    if (!online && this.phase === 'playing' && !this.isSolo && this.activePlayerId === playerId) {
-      const next = this.nextActivePlayerId(playerId)
-      if (next && next !== playerId) {
-        this.activePlayerId = next
-        this.lastError = ''
-        this.turnSeq += 1
-        this.resetBeatCycle()
-        return true
-      }
+    // 輪到的人離線就換人；全員離線後有人回來，也不停在離線的人身上
+    if (this.phase === 'playing' && !this.isSolo && !this.isOnline(this.activePlayerId) && this.anyOnline()) {
+      this.lastError = ''
+      this.moveOn(this.activePlayerId)
+      return true
     }
     return false
   }
@@ -620,19 +676,10 @@ export class RhythmWordChainEngine {
         isActive: this.phase === 'playing' && p.id === this.activePlayerId,
       }
     })
-    rows.sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score
-      if (b.bestCombo !== a.bestCombo) return b.bestCombo - a.bestCombo
-      if (a.misses !== b.misses) return a.misses - b.misses
-      return a.id.localeCompare(b.id)
-    })
+    // 正式結算只看分數，連擊與失誤保留給資訊欄。
+    rows.sort((a, b) => b.score - a.score)
     for (let i = 0; i < rows.length; i++) {
-      if (
-        i > 0
-        && rows[i].score === rows[i - 1].score
-        && rows[i].bestCombo === rows[i - 1].bestCombo
-        && rows[i].misses === rows[i - 1].misses
-      ) {
+      if (i > 0 && rows[i].score === rows[i - 1].score) {
         rows[i].rank = rows[i - 1].rank
       } else {
         rows[i].rank = i + 1
@@ -667,6 +714,7 @@ export class RhythmWordChainEngine {
       combo: this.combo,
       bestCombo: this.bestCombo,
       totalMisses: this.totalMisses,
+      closing: this.closing,
       myScore: st.score,
       myPasses: st.passes,
       myMisses: st.misses,
@@ -700,6 +748,7 @@ export class RhythmWordChainEngine {
       combo: this.combo,
       bestCombo: this.bestCombo,
       totalMisses: this.totalMisses,
+      closing: this.closing,
       words: [...this.words],
       topicWords: [...this.topicWords],
       lastEvent: this.lastEvent ? { ...this.lastEvent } : null,
@@ -713,7 +762,7 @@ export class RhythmWordChainEngine {
     for (const p of this.players) {
       const st = this.getPlayerStats(p.id)
       scores[p.id] = st.score
-      details[p.id] = `接龍 ${st.passes} 次・最佳連擊 ×${st.bestCombo}・失誤 ${st.misses} 次`
+      details[p.id] = `${this.isSolo ? '' : `出手 ${this.turnsOf(p.id)} 次・`}接龍 ${st.passes} 次・最佳連擊 ×${st.bestCombo}・失誤 ${st.misses} 次`
     }
     return { scores, details }
   }

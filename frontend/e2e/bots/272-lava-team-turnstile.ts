@@ -1,9 +1,20 @@
-import {roundOver,sleep,tap,botJoystick,type Bot} from '../helpers'
-const bot:Bot=async(page,i,host)=>{
- await sleep(250);const stick=await botJoystick(page),canvas=host.locator('canvas[data-render-engine="webgl"]').first()
- const dist=(a:any,b:any)=>Math.hypot(a.x-b.x,a.z-b.z)
- const move=async(a:any,b:any)=>{const x=a.x-b.x,z=a.z-b.z,m=Math.max(.35,Math.hypot(x,z));await stick.move(x/m,z/m)}
- const action=async()=>{await tap(page,'btn-action').catch(()=>{})}
- try{while(!(await roundOver(page))){const raw=await canvas.getAttribute('data-preview-batch',{timeout:500}).catch(()=>null);if(raw){const d=JSON.parse(raw),p=d.players[i];if(p){if(p.out)await stick.release();else{const cross=Math.abs(p.x*Math.cos(d.angle)-p.z*Math.sin(d.angle));if(cross<1.2)await action();const s=d.teamOf[p.id];await move({x:0,z:s===0?3.6:-3.6},p)}}}await sleep(115+i*7)}}finally{await stick.release()}
+import { roundOver, sleep, tap, type Bot } from '../helpers'
+
+// 站在自己的安全區。旋臂有兩端，使用下一次掃到腳下的角度，避免剛離開時誤跳。
+const bot: Bot = async (page, i, host) => {
+  const canvas = host.locator('canvas[data-render-engine="webgl"]').first()
+  while (!(await roundOver(page))) {
+    const raw = await canvas.getAttribute('data-preview-batch', { timeout: 500 }).catch(() => null)
+    if (raw) {
+      const { players, now, angle, jump } = JSON.parse(raw)
+      const p = players[i]
+      if (p && !p.out && now > 0 && now - jump[p.id] >= 0.82) {
+        const remaining = ((Math.atan2(p.x, p.z) - angle) % Math.PI + Math.PI) % Math.PI
+        const speed = (angle - 0.5) / (now * 0.72 + now * now * 0.025) * (0.72 + now * 0.05)
+        if (remaining < speed * 0.49) await tap(page, 'btn-action').catch(() => {})
+      }
+    }
+    await sleep(70 + i * 5)
+  }
 }
 export default bot

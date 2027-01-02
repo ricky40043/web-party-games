@@ -436,11 +436,8 @@ class MemoryLights implements MiniGame {
       return
     }
 
-    // 避開背板上方的遊戲提示。
-    g.save()
-    g.translate(0, 58)
+    // 計時條貼齊畫面頂端；往下移會蓋住背板的階段標題
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
-    g.restore()
 
     // 2. 左上補充狀態膠囊（y = 92 >= 86，避免與主持人工具列重疊）
     const roundNum = Math.max(1, this.logic.round)
@@ -505,9 +502,9 @@ function lerpAngle(a: number, b: number, t: number): number {
 export default defineGame({
   gameId: '025-memory-lights',
   thumbnail: '🚦',
-  instructions: [
+  instructions: ({ sequenceLength }) => [
     '中央 3D 記憶燈塔的 4 顆燈柱會依序發亮並奏出音階，記住順序！',
-    '輪到你時在手機上照順序按出來，從 3 個開始，每輪多 1 個',
+    '照順序按燈，' + (sequenceLength ? `從 ${sequenceLength} 個開始，` : '') + '每輪多 1 個',
     '按錯一顆就出局（保留紀錄）；記得越長越高分，同長度按得越快越前面',
   ],
   controller: {

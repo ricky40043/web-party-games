@@ -73,3 +73,20 @@ func TestBetaGamesExplicitSelectionOnly(t *testing.T) {
 		t.Fatal("隨機池必須只包含正式版")
 	}
 }
+
+func TestRoundSecondsUsesTimeLimit(t *testing.T) {
+	c, err := Parse([]byte(`{"games":[
+	 {"gameId":"a","minPlayers":2,"maxPlayers":8,"duration":300},
+	 {"gameId":"b","minPlayers":2,"maxPlayers":8,"duration":300,"timeLimit":750}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, want := range map[string]int{"a": 300, "b": 750} {
+		if g, _ := c.Get(id); g.RoundSeconds() != want {
+			t.Fatalf("%s 整局上限應為 %d，實際 %d", id, want, g.RoundSeconds())
+		}
+	}
+	if _, err := Parse([]byte(`{"games":[{"gameId":"a","minPlayers":2,"maxPlayers":8,"duration":300,"timeLimit":200}]}`)); err == nil {
+		t.Fatal("整局上限短於預估秒數應該報錯")
+	}
+}

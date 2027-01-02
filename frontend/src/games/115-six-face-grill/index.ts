@@ -38,7 +38,7 @@ class Game extends ExpansionRound{
   r.cube.scale.setScalar(pose.scale)
   s.heat.forEach((h,j)=>r.cube.material[materialIndex[j]].color.copy(this.raw).lerp(this.done,h/this.logic.cookMs));const ready=s.heat[s.face]>=this.logic.cookMs&&air===0&&s.spillUntil<=now;if(ready&&!r.ready.visible&&this.started){const p=r.ready.getWorldPosition(new THREE.Vector3());this.spark(id,p.x,p.y,p.z,0x4ade80,7)}r.ready.visible=ready;r.ready.scale.setScalar(ready?1+.22*Math.sin(now*9):1);if(air===0)this.chars.get(id)?.setAnimation('idle')}}
  protected scores(){return this.logic.scores()}
- protected details(){return Object.fromEntries(Object.entries(this.logic.cooks).map(([id,s])=>[id,s.heat.filter(h=>h>=this.logic.cookMs).length+'/6 面熟']))}
+ protected details(){return Object.fromEntries(Object.entries(this.logic.cooks).map(([id,s])=>[id,s.heat.filter(h=>h>=this.logic.cookMs).length+'/6 面熟・總熟度 '+(s.heat.reduce((a,b)=>a+b/this.logic.cookMs,0)/6*100).toFixed(1)+'%']))}
  protected isOver(){return !!this.logic.winner||super.isOver()}
 }
 export default defineGame({gameId:'115-six-face-grill',thumbnail:'🍳',instructions:['等待方塊接觸鍋底的面變熟，綠燈亮起就可以翻面。','向上揮手機或按住放開，適中力道翻到下一面；太大力掉出鍋外，六面全部重來。','最先煎熟六面的人獲勝，40 秒未完成依熟度排名。'],controller:{type:'swing',swingDirection:'up',safetyNotice:true},scoring:{unit:'面'},create:ctx=>new Game(ctx)})

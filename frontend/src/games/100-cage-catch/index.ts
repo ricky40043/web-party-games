@@ -211,7 +211,7 @@ class CageCatch implements MiniGame {
   }
 
   private drawBench(g: CanvasRenderingContext2D) {
-    const x = 1620
+    const x = draw.safeRight(ARENA.top, ARENA.bottom) - 270
     const dark = !!this.scene?.engine.renderer, ink = dark ? '#f5e9ff' : '#4a2f5a'
     draw.roundRect(g, x, ARENA.top, 270, ARENA.bottom - ARENA.top, 26, dark ? 'rgba(15,23,42,.8)' : 'rgba(255,255,255,0.35)', '#6d597a', 4)
     draw.text(g, '🪤 籠子區', x + 135, ARENA.top + 36, 30, ink)
@@ -232,7 +232,7 @@ class CageCatch implements MiniGame {
         g.lineTo(x + 58 + k * 12, y + 34)
         g.stroke()
       }
-      draw.text(g, p.name.slice(0, 5), x + 100, y - 12, 24, ink, 'left', 800)
+      draw.text(g, p.name, x + 100, y - 12, 24, ink, 'left', 800, 148)
       const r = this.logic.runners.get(id)
       if (r?.caughtAt != null && s) draw.text(g, `撐了 ${(r.caughtAt - s.playStart).toFixed(1)} 秒`, x + 100, y + 18, 20, dark ? '#ffb4a8' : '#9d0208', 'left', 700)
     })
@@ -247,7 +247,7 @@ class CageCatch implements MiniGame {
     draw.avatar(g, p, x, y - hop, r)
     const lw = Math.min(120, p.name.length * 18 + 24)
     draw.roundRect(g, x - lw / 2, y + r + 6, lw, 26, 13, 'rgba(60,30,70,0.6)')
-    draw.text(g, p.name.slice(0, 6), x, y + r + 19, 18, '#fff', 'center', 700)
+    draw.text(g, p.name, x, y + r + 19, 18, '#fff', 'center', 700, Math.max(40, lw - 12))
   }
 
   /** 俯視的圓形吊籠：落下時從大縮小（越高看起來越大），落地後收回時往上放大淡出 */
@@ -349,7 +349,10 @@ class CageCatch implements MiniGame {
       const left = s.closedAt !== null ? 0 : Math.max(0, s.end - this.now)
       draw.text(g, `第 ${s.index + 1}/${total} 段`, 40, 46, 34, ink, 'left')
       draw.text(g, `本段剩 ${Math.ceil(left)} 秒`, 40, 88, 24, ink, 'left', 700)
-      draw.text(g, `🪤 捕手：${this.name(s.hunterId)}`, 1800, 46, 32, ink, 'right')
+      const measure = draw.canvasMeasure(g, 800)
+      const hunterLine = (name: string) => `🪤 捕手：${name}`
+      const fittedHunter = draw.fitLabel((name, size) => measure(hunterLine(name), size), this.name(s.hunterId), 440, 32, 16)
+      draw.text(g, hunterLine(fittedHunter.text), 1800, 46, fittedHunter.size, ink, 'right', 800)
       draw.text(g, `還在逃：${this.logic.aliveRunners().length} 人`, 1800, 88, 24, alert, 'right', 700)
     }
     const phase = this.logic.phase(this.now)
@@ -358,8 +361,11 @@ class CageCatch implements MiniGame {
       draw.roundRect(g, 430, 400, 800, 230, 36, 'rgba(74,47,90,0.9)', '#ffd166', 6)
       draw.text(g, `第 ${s.index + 1} 段`, 830, 450, 36, '#ffd166')
       if (hunter) draw.avatar(g, hunter, 600, 540, 50)
-      draw.text(g, `${this.name(s.hunterId)} 操作吊籠！`, 880, 520, 48, '#fff')
-      draw.text(g, `其他人快躲！ ${Math.ceil(s.playStart - this.now)}`, 880, 585, 32, '#ffd166', 'center', 700)
+      const introLine = (name: string) => `${name} 操作吊籠！`
+      const measure = draw.canvasMeasure(g, 800)
+      const fittedIntro = draw.fitLabel((name, size) => measure(introLine(name), size), this.name(s.hunterId), 540, 48, 22)
+      draw.text(g, introLine(fittedIntro.text), 930, 520, fittedIntro.size, '#fff', 'center', 800)
+      draw.text(g, `其他人快躲！ ${Math.ceil(s.playStart - this.now)}`, 930, 585, 32, '#ffd166', 'center', 700)
     } else if (phase === 'closed') {
       draw.roundRect(g, 480, 470, 700, 130, 32, 'rgba(74,47,90,0.88)', '#ffd166', 5)
       draw.text(g, '本段結束！換下一位捕手…', 830, 535, 40, '#fff')

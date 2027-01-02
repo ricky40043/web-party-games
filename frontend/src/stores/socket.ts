@@ -333,6 +333,7 @@ export const useSocketStore = defineStore('socket', () => {
         if (data.role === 'host') room.suppressLobbyReplay()
         else startPhoneLink()
         navigate(data.role === 'host' ? `/host/${session.roomId}` : `/play/${session.roomId}`)
+        if (data.role === 'host') emit('hostRejoined')
         break
       }
       case 'ROUND_SETTLED':

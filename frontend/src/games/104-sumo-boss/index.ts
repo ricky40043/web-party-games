@@ -262,7 +262,8 @@ class SumoBossGame implements MiniGame {
     for (const p of this.ctx.players) {
       const w = L.wrestlers.get(p.id)!
       if (!w.out) continue
-      draw.text(g, `${p.name} 回場倒數 ${w.respawn.toFixed(1)}s`, 1700, 110 + row * 40, 26, '#fff', 'center')
+      const nameLine = draw.fitNameLine(draw.canvasMeasure(g, 800), p.name, (n) => `${n} 回場倒數 ${w.respawn.toFixed(1)}s`, 400, 26)
+      draw.text(g, nameLine.text, 1660, 110 + row * 40, nameLine.size, '#fff', 'center')
       row++
     }
     const tip =
@@ -290,7 +291,7 @@ class SumoBossGame implements MiniGame {
     draw.avatar(g, p, w.x, w.y, PLAYER_R)
     g.globalAlpha = 1
     if (w.daze > 0) draw.text(g, '💫', w.x, w.y - PLAYER_R - 16, 28)
-    draw.text(g, p.name.slice(0, 5), w.x, w.y + PLAYER_R + 18, 22, '#3a1d00')
+    draw.text(g, p.name, w.x, w.y + PLAYER_R + 18, 22, '#3a1d00', 'center', 800, 170)
   }
 
   /** 原創造型：圓滾滾的巨大力士「山嵐大關」 */
@@ -388,10 +389,10 @@ class SumoBossGame implements MiniGame {
 export default defineGame({
   gameId: '104-sumo-boss',
   thumbnail: '💪',
-  instructions: [
+  instructions: ({ outPenalty }) => [
     '全員合作，用搖桿操作角色互撞，把巨大的山嵐大關推出圓形土俵！',
     '魔王會先用紅色箭頭預告方向 0.8 秒再衝撞，被撞出圈外 2 秒後從邊緣回場',
-    '大家從同一邊一起推才推得動；魔王越到後面越累。個人分數＝推力貢獻 − 出圈次數',
+    `大家從同一邊一起推才推得動；魔王越到後面越累。個人分數看推力貢獻，${outPenalty === undefined ? '出圈可能扣分' : outPenalty ? `每次出圈扣 ${outPenalty} 分` : '出圈不扣分'}`,
   ],
   controller: { type: 'joystick' },
   scoring: { unit: '分' },

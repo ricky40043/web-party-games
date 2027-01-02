@@ -115,7 +115,7 @@ it.each(games)('$gameId 中途加入不改當局，下一局重建名單', async
         for (const obj of spawns.values()) expect(obj.getWorldPosition(new Vector3()).toArray().every(Number.isFinite)).toBe(true)
       }
       const dt = 2
-      for (let t = 0; t < meta.duration + 90 && !results.length; t += dt) {
+      for (let t = 0; t < (meta.timeLimit ?? meta.duration) + 90 && !results.length; t += dt) {
         vi.advanceTimersByTime(dt * 1000)
         runtime.step(dt)
       }

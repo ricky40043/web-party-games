@@ -142,8 +142,7 @@ return {kind:'grid',title:'參考原圖，點兩塊交換',rows:ROWS,cols:COLS,a
   }
 
   private stageCameraZ() {
-    const n = this.ctx.players.length
-    return n <= 4 ? 10.8 : n <= 6 ? 11.7 : 12.6
+    return three.showStageCameraZ(this.ctx.players.length)
   }
 
   private send(id: string, state: ControllerState, force = false) {

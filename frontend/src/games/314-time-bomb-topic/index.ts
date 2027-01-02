@@ -196,13 +196,52 @@ function ensureStyles() {
       gap: 8px;
       min-width: 0;
       min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
     }
     .tb-standing-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: none;
       display: flex;
       flex-direction: column;
       gap: 6px;
       overflow-y: auto;
-      max-height: 310px;
+    }
+    .tb-standing-dense {
+      gap: 5px;
+    }
+    .tb-standing-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 12px;
+    }
+    .tb-standing-name {
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #fff;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+    .tb-standing-meta {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .tb-side-tip {
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.78);
+      line-height: 1.4;
     }
     .tb-roster-chip {
       display: inline-flex;
@@ -216,6 +255,19 @@ function ensureStyles() {
       font-weight: 800;
       color: #f8fafc;
       white-space: nowrap;
+      min-width: 0;
+      max-width: clamp(138px, 11.5cqw, 210px);
+    }
+    .tb-roster-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tb-roster-score {
+      flex-shrink: 0;
+      color: #fde68a;
+      font-family: ui-monospace, monospace;
     }
     .tb-btn-primary {
       cursor: pointer;
@@ -257,7 +309,7 @@ function ensureStyles() {
       width: 100%;
     }
     @container party-stage (min-width: 720px) {
-      .tb-root .ps-header { padding-right: 76px; }
+      .tb-root .ps-header { padding-right: var(--ps-safe-top); }
     }
     @container party-stage (max-height: 580px) {
       .tb-bomb-box { width: 118px; height: 118px; }
@@ -285,6 +337,42 @@ function ensureStyles() {
       .tb-bomb-svg { width: 114px; height: 114px; }
       .tb-boom-emoji { font-size: 80px; }
       .tb-standing-list { max-height: 200px; }
+    }
+    @container party-stage (min-width: 1180px) and (min-height: 680px) {
+      .tb-root .ps-header { padding-top: 12px; padding-bottom: 12px; padding-left: 20px; }
+      .tb-root .ps-header .ps-badge { font-size: clamp(16px, 1.2cqw, 20px); padding: 6px 14px; }
+      .tb-root .ps-center { max-width: min(95%, 1600px); }
+      .tb-grid { grid-template-columns: minmax(0, 1.56fr) minmax(300px, 0.92fr); gap: 18px; }
+      .tb-topic-card { padding: clamp(12px, 1.9cqh, 20px) 22px; }
+      .tb-topic-title { font-size: clamp(30px, 3cqw, 46px); }
+      .tb-bomb-box { width: clamp(146px, 24cqh, 196px); height: clamp(146px, 24cqh, 196px); }
+      .tb-bomb-svg { width: clamp(138px, 22.5cqh, 184px); height: clamp(138px, 22.5cqh, 184px); }
+      .tb-wall { max-height: clamp(92px, 17cqh, 148px); padding: 10px 14px; }
+      .tb-standing-list { max-height: none; gap: 8px; }
+      .tb-standing-dense { gap: 5px; }
+      .tb-btn-primary, .tb-btn-secondary { min-height: clamp(44px, 6.2cqh, 54px); font-size: clamp(16px, 1.25cqw, 20px); }
+      .tb-roster-chip { font-size: clamp(14px, 1.05cqw, 17px); max-width: clamp(138px, 11.5cqw, 210px); }
+    }
+    /* 1280×720、1366×768 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
+    @container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 860px) {
+      .tb-side-card { padding: 8px 10px; gap: 5px; }
+      .tb-standing-dense { gap: 3px; }
+      .tb-standing-dense .tb-standing-card { padding: 4px 8px; gap: 6px; border-radius: 10px; }
+      .tb-standing-dense .pa-avatar { width: 26px !important; height: 26px !important; }
+      .tb-standing-dense .tb-standing-name { font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .tb-side-tip { padding: 4px 8px; font-size: 11px; line-height: 1.25; }
+      .tb-roster-chip { padding: 2px 7px 2px 4px; gap: 4px; }
+      .tb-roster-chip .pa-avatar { width: 26px !important; height: 26px !important; }
+    }
+    /* 1024×576：8 人清單不限高，改用緊湊列距 */
+    @container party-stage (min-width: 900px) and (min-height: 480px) and (max-height: 580px) {
+      .tb-side-card { padding: 8px 10px; gap: 5px; }
+      .tb-standing-list { max-height: none; }
+      .tb-standing-dense { gap: 2px; }
+      .tb-standing-dense .tb-standing-card { padding: 2px 8px; gap: 6px; border-radius: 9px; }
+      .tb-standing-dense .pa-avatar { width: 22px !important; height: 22px !important; }
+      .tb-standing-dense .tb-standing-name { font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .tb-side-tip { padding: 4px 8px; line-height: 1.25; }
     }
     @keyframes tb-sway {
       0%, 100% { transform: rotate(-6deg) scale(1); }
@@ -352,10 +440,120 @@ function create(ctx: GameContext): MiniGame {
   let headerEl: HTMLElement | null = null
   let centerEl: HTMLElement | null = null
   let footerEl: HTMLElement | null = null
+  let stageCardEl: HTMLElement | null = null
+  let headerRoundEl: HTMLElement | null = null
+  let headerThemeEl: HTMLElement | null = null
+  let headerModeEl: HTMLElement | null = null
+  let headerHeatEl: HTMLElement | null = null
+  let topicCardEl: HTMLElement | null = null
+  let topicMetaEl: HTMLElement | null = null
+  let topicTitleEl: HTMLElement | null = null
+  let bombHostEl: HTMLElement | null = null
+  let bombHintEl: HTMLElement | null = null
+  let spotlightHostEl: HTMLElement | null = null
+  let wallTitleEl: HTMLElement | null = null
+  let wallCountEl: HTMLElement | null = null
+  let wallListEl: HTMLElement | null = null
+  let wallEmptyEl: HTMLElement | null = null
+  let standingListEl: HTMLElement | null = null
+  let btnHostPass: HTMLButtonElement | null = null
+  let btnFinish: HTMLButtonElement | null = null
+  let rosterStripEl: HTMLElement | null = null
+
   let finished = false
   let tickAcc = 0
   let boomSeq = 0
-  let lastBoomSeq = 0
+  let lastFxKey = ''
+  let lastBombKey = ''
+  let lastSpotKey = ''
+  let lastWallRound = -1
+  let lastWallMode = -1
+  let lastRosterKey = ''
+  const wallNodes = new Map<number, HTMLElement>()
+  const standingNodes = new Map<string, HTMLElement>()
+  const standingKeys = new Map<string, string>()
+
+  function buildSkeleton() {
+    if (!headerEl || !centerEl || !footerEl) return
+    headerEl.innerHTML = `
+      <div class="ps-header-group">
+        <span class="ps-badge" style="background:linear-gradient(135deg,#f97316,#e11d48);color:#fff;font-size:14px;padding:4px 12px;box-shadow:0 4px 12px rgba(244,63,94,0.36);">💣 定時炸彈</span>
+        <span class="ps-badge" data-tb-round style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.18);"></span>
+        <span class="ps-badge" data-tb-theme style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.18);color:#fde68a;"></span>
+        <span class="ps-badge" data-tb-mode style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.18);color:#bae6fd;"></span>
+      </div>
+      <div class="ps-header-group">
+        <span class="ps-badge" data-tb-heat style="color:#fff;"></span>
+      </div>`
+
+    centerEl.innerHTML = `
+      <div class="tb-grid">
+        <div class="ps-card tb-stage-card" data-tb-stage-card>
+          <div class="tb-topic-card" data-tb-topic-card style="background:linear-gradient(135deg,rgba(249,115,22,0.22),rgba(225,29,72,0.22));">
+            <div data-tb-topic-meta style="font-size:12px;font-weight:900;letter-spacing:0.1em;color:#fde68a;"></div>
+            <div class="tb-topic-title" data-tb-topic-title></div>
+          </div>
+
+          <div class="tb-hero-row">
+            <div class="tb-bomb-col">
+              <div data-tb-bomb-host></div>
+              <div data-tb-bomb-hint style="font-size:11px;font-weight:900;letter-spacing:0.12em;text-align:center;"></div>
+            </div>
+            <div data-tb-spot-host style="min-width:0;width:100%;"></div>
+          </div>
+
+          <div class="tb-wall">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:900;letter-spacing:0.06em;color:#fde68a;">
+              <span data-tb-wall-title></span>
+              <span data-tb-wall-count></span>
+            </div>
+            <div class="tb-wall-list" data-tb-wall-list>
+              <span data-tb-wall-empty style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.52);"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ps-card tb-side-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-size:14px;font-weight:900;color:#fde68a;">🏆 存活與得分榜</span>
+            <span style="font-size:11px;font-weight:800;color:#86efac;">存活 +100</span>
+          </div>
+          <div class="tb-standing-list" data-tb-standing-list></div>
+          <div class="tb-side-tip">
+            引信保密（12～28 秒隨機），爆炸當下持彈者記 1 次爆炸，其餘全員存活 +100 分。
+          </div>
+        </div>
+      </div>`
+
+    footerEl.innerHTML = `
+      <div class="tb-footer-inner">
+        <div class="ps-actions">
+          <button type="button" data-act="host-pass" class="ps-btn tb-btn-primary">💣 交給下一位</button>
+          <button type="button" data-act="finish" class="ps-btn tb-btn-secondary">🏁 立即結算</button>
+        </div>
+        <div class="ps-roster-strip" data-tb-roster-strip></div>
+      </div>`
+
+    stageCardEl = centerEl.querySelector('[data-tb-stage-card]')
+    headerRoundEl = headerEl.querySelector('[data-tb-round]')
+    headerThemeEl = headerEl.querySelector('[data-tb-theme]')
+    headerModeEl = headerEl.querySelector('[data-tb-mode]')
+    headerHeatEl = headerEl.querySelector('[data-tb-heat]')
+    topicCardEl = centerEl.querySelector('[data-tb-topic-card]')
+    topicMetaEl = centerEl.querySelector('[data-tb-topic-meta]')
+    topicTitleEl = centerEl.querySelector('[data-tb-topic-title]')
+    bombHostEl = centerEl.querySelector('[data-tb-bomb-host]')
+    bombHintEl = centerEl.querySelector('[data-tb-bomb-hint]')
+    spotlightHostEl = centerEl.querySelector('[data-tb-spot-host]')
+    wallTitleEl = centerEl.querySelector('[data-tb-wall-title]')
+    wallCountEl = centerEl.querySelector('[data-tb-wall-count]')
+    wallListEl = centerEl.querySelector('[data-tb-wall-list]')
+    wallEmptyEl = centerEl.querySelector('[data-tb-wall-empty]')
+    standingListEl = centerEl.querySelector('[data-tb-standing-list]')
+    btnHostPass = footerEl.querySelector('[data-act="host-pass"]')
+    btnFinish = footerEl.querySelector('[data-act="finish"]')
+    rosterStripEl = footerEl.querySelector('[data-tb-roster-strip]')
+  }
 
   function avatarPlayer(id: string | undefined, fallback: { name: string; emoji?: string; hex?: string }): PartyAvatarPlayer {
     const matched = id ? ctx.players.find((p) => p.id === id) : undefined
@@ -398,211 +596,247 @@ function create(ctx: GameContext): MiniGame {
     const pal = heatPalette(snap.heat)
     const holder = engine.getHolder()
 
-    const shouldShake = isBoom && lastBoomSeq !== boomSeq
-    if (shouldShake) lastBoomSeq = boomSeq
-    root.style.animation = shouldShake ? 'tb-screen-shake 0.58s ease-out' : 'none'
+    // 整個引爆階段都掛著同一個動畫（只播一次）；引爆後有人斷線或倒數更新重畫時，震動與閃光才不會被中途清掉
+    root.style.animation = isBoom ? 'tb-screen-shake 0.58s ease-out' : 'none'
 
-    const flashOverlay = shouldShake
-      ? '<div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(254,240,138,0.88) 0%,rgba(239,68,68,0.68) 54%,rgba(127,29,29,0.28) 100%);animation:tb-flash 0.58s ease-out forwards;"></div>'
-      : ''
-    const hotEdge = !isBoom && !isFinished && snap.heat !== 'calm'
-      ? `<div style="position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 ${snap.heat === 'hot' ? '90px rgba(239,68,68,0.6)' : '54px rgba(249,115,22,0.34)'};animation:tb-edge-pulse ${snap.heat === 'hot' ? '0.6s' : '1.4s'} ease-in-out infinite;"></div>`
-      : ''
-    fxEl.innerHTML = `${hotEdge}${flashOverlay}`
-
-    // 頂部狀態列
-    headerEl.innerHTML = `
-      <div class="ps-header-group">
-        <span class="ps-badge" style="background:linear-gradient(135deg,#f97316,#e11d48);color:#fff;font-size:14px;padding:4px 12px;box-shadow:0 4px 12px rgba(244,63,94,0.36);">💣 定時炸彈</span>
-        <span class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.18);">第 ${snap.round} / ${snap.totalRounds} 回合</span>
-        <span class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.18);color:#fde68a;">${escapePartyHtml(themeLabel(snap.theme))}</span>
-        <span class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.18);color:#bae6fd;">${snap.inputMode === 0 ? '🗣️ 口頭交棒' : '⌨️ 打字作答'}</span>
-      </div>
-      <div class="ps-header-group">
-        <span class="ps-badge" style="background:${pal.badgeBg};border:1px solid ${pal.badgeBorder};color:#fff;">
-          ${isBoom ? '💥 引爆！' : isFinished ? '🏆 結算' : `${snap.heat === 'hot' ? '🔥' : snap.heat === 'warm' ? '🟠' : '🟡'} ${heatLabel(snap.heat)}`}
-        </span>
-      </div>`
-
-    // 已喊過答案動態標籤牆 / 口頭交棒進度牆
-    let wallHtml = ''
-    if (snap.inputMode === 1) {
-      const tags = snap.answers.slice(-24).reverse().map((ans) => `
-        <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.7);border:1.5px solid ${escapePartyHtml(ans.hex)}99;font-size:13px;font-weight:800;color:#fff;animation:tb-tag-pop 0.25s ease-out;">
-          <span style="width:8px;height:8px;border-radius:999px;background:${escapePartyHtml(ans.hex)};flex:none;"></span>
-          <span>${escapePartyHtml(ans.text)}</span>
-        </span>`).join('')
-      wallHtml = `
-        <div class="tb-wall">
-          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:900;letter-spacing:0.06em;color:#fde68a;">
-            <span>🏷️ 本回合已喊過答案（嚴禁重複）</span>
-            <span>共 ${snap.answers.length} 題</span>
-          </div>
-          <div class="tb-wall-list">
-            ${tags || '<span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.52);">等待首位持彈者輸入答案…</span>'}
-          </div>
-        </div>`
-    } else {
-      const recent = snap.recentPasses.slice(-6).reverse().map((rec) => `
-        <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:rgba(15,23,42,0.66);border:1px solid ${escapePartyHtml(rec.fromHex)}88;font-size:12px;font-weight:800;color:rgba(255,255,255,0.92);">
-          <span>${escapePartyHtml(rec.fromEmoji)} ${escapePartyHtml(rec.fromName)}</span>
-          <span style="color:#fbbf24;">→</span>
-          <span>${escapePartyHtml(rec.toName)}</span>
-          ${rec.hostAssisted ? '<span style="font-size:10px;color:#fcd34d;">(房主)</span>' : ''}
-        </span>`).join('')
-      wallHtml = `
-        <div class="tb-wall">
-          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:900;letter-spacing:0.06em;color:#fde68a;">
-            <span>🔥 現場口頭接棒紀錄</span>
-            <span>本回合已交棒 ${snap.passCount} 次</span>
-          </div>
-          <div class="tb-wall-list">
-            ${recent || '<span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.52);">喊出符合話題的答案後，立刻按下大按鈕傳給下一位！</span>'}
-          </div>
-        </div>`
+    const fxKey = `${isFinished}|${isBoom ? `boom${boomSeq}` : snap.heat}`
+    if (fxKey !== lastFxKey) {
+      lastFxKey = fxKey
+      const flashOverlay = isBoom
+        ? '<div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(254,240,138,0.88) 0%,rgba(239,68,68,0.68) 54%,rgba(127,29,29,0.28) 100%);animation:tb-flash 0.58s ease-out forwards;"></div>'
+        : ''
+      const hotEdge = !isBoom && !isFinished && snap.heat !== 'calm'
+        ? `<div style="position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 ${snap.heat === 'hot' ? '90px rgba(239,68,68,0.6)' : '54px rgba(249,115,22,0.34)'};animation:tb-edge-pulse ${snap.heat === 'hot' ? '0.6s' : '1.4s'} ease-in-out infinite;"></div>`
+        : ''
+      fxEl.innerHTML = `${hotEdge}${flashOverlay}`
     }
 
-    // 持彈者 / 爆炸受害者 / 冠軍聚光登場卡
-    let spotlightHtml = ''
-    if (isBoom && snap.boom) {
-      const victim = avatarPlayer(snap.boom.victimId, {
-        name: snap.boom.victimName,
-        emoji: snap.boom.victimEmoji,
-        hex: snap.boom.victimHex,
-      })
-      const nextHint = snap.round >= snap.totalRounds
-        ? '即將進入最終頒獎台…'
-        : `下一回合將於 ${Math.ceil(engine.boomRemainingSec)} 秒後開始`
-      spotlightHtml = renderSpotlightCardHtml(victim, {
-        label: '💥 炸彈爆了！',
-        subtitle: `引信撐了 ${snap.boom.fuseDurationSec} 秒｜其餘全員存活 +100 分（${nextHint}）`,
-        badge: '中彈',
-        view: 'full',
-        layout: 'hero',
-        size: 'sm',
-        accentColor: '#fb7185',
-        glow: true,
-        grayscale: false,
-      })
-    } else if (isFinished) {
+    if (headerRoundEl) headerRoundEl.textContent = `第 ${snap.round} / ${snap.totalRounds} 回合`
+    if (headerThemeEl) headerThemeEl.textContent = themeLabel(snap.theme)
+    if (headerModeEl) headerModeEl.textContent = snap.inputMode === 0 ? '🗣️ 口頭交棒' : '⌨️ 打字作答'
+    if (headerHeatEl) {
+      headerHeatEl.style.background = pal.badgeBg
+      headerHeatEl.style.border = `1px solid ${pal.badgeBorder}`
+      headerHeatEl.textContent = isBoom ? '💥 引爆！' : isFinished ? '🏆 結算' : `${snap.heat === 'hot' ? '🔥' : snap.heat === 'warm' ? '🟠' : '🟡'} ${heatLabel(snap.heat)}`
+    }
+    if (stageCardEl) stageCardEl.style.borderColor = snap.heat === 'hot' ? 'rgba(248,113,113,0.55)' : 'rgba(255,255,255,0.16)'
+    if (topicCardEl) topicCardEl.style.border = `1.5px solid ${pal.badgeBorder}`
+    if (topicMetaEl) topicMetaEl.textContent = `${snap.topic.icon} ${snap.topic.pack}`
+    if (topicTitleEl) topicTitleEl.textContent = snap.topic.text
+
+    const bombKey = `${snap.heat}|${isBoom}|${snap.theme}`
+    if (bombHostEl && bombKey !== lastBombKey) {
+      lastBombKey = bombKey
+      bombHostEl.innerHTML = renderBombSvg(snap.heat, isBoom, snap.theme)
+    }
+    if (bombHintEl) {
+      bombHintEl.style.color = isBoom ? '#fecdd3' : pal.fuse
+      bombHintEl.textContent = isBoom ? 'BOOM!' : snap.heat === 'hot' ? '隨時引爆！' : snap.heat === 'warm' ? '溫度急升' : '引信保密燃燒中…'
+    }
+
+    // 聚光卡僅在狀態變化時更新
+    if (spotlightHostEl) {
+      const boomSec = isBoom ? Math.ceil(engine.boomRemainingSec) : 0
       const champRow = snap.standings[0]
-      const champ = avatarPlayer(champRow?.id, {
-        name: champRow?.name ?? '比賽結束',
-        emoji: champRow?.emoji ?? '🏆',
-        hex: champRow?.hex ?? '#facc15',
-      })
-      spotlightHtml = renderSpotlightCardHtml(champ, {
-        label: championLabel(snap.standings, '🏁 最終冠軍'),
-        subtitle: champRow ? `總分 ${champRow.score} 分｜僅爆炸 ${champRow.booms} 次` : '全部回合結束',
-        badge: champRow ? `${champRow.score} 分` : '結束',
-        view: 'full',
-        layout: 'hero',
-        size: 'sm',
-        accentColor: '#facc15',
-        glow: true,
-      })
-    } else {
-      const holderPlayer = avatarPlayer(holder?.id, {
-        name: holder?.name ?? '等待玩家',
-        emoji: holder?.emoji ?? '💣',
-        hex: holder?.hex ?? pal.main,
-      })
-      spotlightHtml = renderSpotlightCardHtml(holderPlayer, {
-        label: '💣 目前持彈',
-        subtitle: snap.inputMode === 0 ? '口頭喊出答案後，按大按鈕交棒！' : '正在手機輸入不重複答案…',
-        badge: snap.inputMode === 0 ? '快傳' : '打字中',
-        view: 'full',
-        layout: 'hero',
-        size: 'sm',
-        accentColor: '#fbbf24',
-        glow: true,
-      })
+      const spotKey = `${snap.phase}|${snap.round}|${holder?.id ?? ''}|${snap.boom?.victimId ?? ''}|${boomSec}|${champRow?.id ?? ''}|${champRow?.score ?? 0}`
+      if (spotKey !== lastSpotKey) {
+        lastSpotKey = spotKey
+        if (isBoom && snap.boom) {
+          const victim = avatarPlayer(snap.boom.victimId, {
+            name: snap.boom.victimName,
+            emoji: snap.boom.victimEmoji,
+            hex: snap.boom.victimHex,
+          })
+          const nextHint = snap.round >= snap.totalRounds
+            ? '即將進入最終頒獎台…'
+            : `下一回合將於 ${boomSec} 秒後開始`
+          spotlightHostEl.innerHTML = renderSpotlightCardHtml(victim, {
+            label: '💥 炸彈爆了！',
+            subtitle: `引信撐了 ${snap.boom.fuseDurationSec} 秒｜其餘全員存活 +100 分（${nextHint}）`,
+            badge: '中彈',
+            view: 'full',
+            layout: 'hero',
+            size: 'sm',
+            accentColor: '#fb7185',
+            glow: true,
+            grayscale: false,
+          })
+        } else if (isFinished) {
+          const champ = avatarPlayer(champRow?.id, {
+            name: champRow?.name ?? '比賽結束',
+            emoji: champRow?.emoji ?? '🏆',
+            hex: champRow?.hex ?? '#facc15',
+          })
+          spotlightHostEl.innerHTML = renderSpotlightCardHtml(champ, {
+            label: championLabel(snap.standings, '🏁 最終冠軍'),
+            subtitle: champRow ? `總分 ${champRow.score} 分｜僅爆炸 ${champRow.booms} 次` : '全部回合結束',
+            badge: champRow ? `${champRow.score} 分` : '結束',
+            view: 'full',
+            layout: 'hero',
+            size: 'sm',
+            accentColor: '#facc15',
+            glow: true,
+          })
+        } else {
+          const holderPlayer = avatarPlayer(holder?.id, {
+            name: holder?.name ?? '等待玩家',
+            emoji: holder?.emoji ?? '💣',
+            hex: holder?.hex ?? pal.main,
+          })
+          spotlightHostEl.innerHTML = renderSpotlightCardHtml(holderPlayer, {
+            label: '💣 目前持彈',
+            subtitle: snap.inputMode === 0 ? '口頭喊出答案後，按大按鈕交棒！' : '正在手機輸入不重複答案…',
+            badge: snap.inputMode === 0 ? '快傳' : '打字中',
+            view: 'full',
+            layout: 'hero',
+            size: 'sm',
+            accentColor: '#fbbf24',
+            glow: true,
+          })
+        }
+      }
     }
 
-    // 右側玩家順位榜（附真實 3D 角色頭像）
-    const standingsHtml = snap.standings.map((row) => {
-      const rankBadge = row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : `${row.rank}`
-      const isVictim = isBoom && snap.boom?.victimId === row.id
-      const isOut = isVictim || !row.online
-      const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
-      const cardStyle = row.isHolder
-        ? `border:2px solid ${pal.main};background:rgba(239,68,68,0.24);box-shadow:0 0 16px ${pal.glow};`
-        : isVictim
-          ? 'border:2px solid #fb7185;background:rgba(127,29,29,0.4);'
-          : row.rank === 1 && row.score > 0
-            ? 'border:1px solid rgba(250,204,21,0.52);background:rgba(250,204,21,0.12);'
-            : 'border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.5);'
-      return `
-        <div style="display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:12px;${cardStyle}${row.online ? '' : 'opacity:0.65;'}">
-          <span style="width:20px;text-align:center;font-size:13px;font-weight:900;color:#fde68a;flex:none;">${rankBadge}</span>
-          ${renderAvatarHtml(pObj, { size: 36, glow: row.isHolder, grayscale: isOut })}
-          <div style="flex:1;min-width:0;display:flex;align-items:center;gap:5px;">
-            <span style="font-size:14px;font-weight:900;line-height:1.2;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;">${escapePartyHtml(row.name)}</span>
-            ${row.isHolder ? '<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff;flex:none;">💣</span>' : ''}
-            ${isVictim ? '<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:#fb7185;color:#fff;flex:none;">💥</span>' : ''}
-            ${!row.online ? '<span style="font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px;background:rgba(148,163,184,0.3);color:#e2e8f0;flex:none;">離線</span>' : ''}
-          </div>
-          <span style="font-size:11px;font-weight:800;color:${row.booms > 0 ? '#fda4af' : 'rgba(255,255,255,0.48)'};white-space:nowrap;">💥×${row.booms}</span>
-          <span style="font-family:ui-monospace,monospace;font-size:16px;font-weight:900;color:#fef08a;min-width:36px;text-align:right;">${row.score}</span>
-        </div>`
-    }).join('')
+    // 詞牆增量 prepend，保留既有詞條與 scrollTop
+    if (wallBoxRefsValid()) {
+      const savedScroll = wallListEl!.scrollTop
+      if (lastWallRound !== snap.round || lastWallMode !== snap.inputMode) {
+        lastWallRound = snap.round
+        lastWallMode = snap.inputMode
+        for (const el of wallNodes.values()) el.remove()
+        wallNodes.clear()
+      }
+      if (snap.inputMode === 1) {
+        wallTitleEl!.textContent = '🏷️ 本回合已喊過答案（嚴禁重複）'
+        wallCountEl!.textContent = `共 ${snap.answers.length} 題`
+        wallEmptyEl!.textContent = '等待首位持彈者輸入答案…'
+        const visible = snap.answers.slice(-24)
+        const keepIds = new Set(visible.map((a) => a.id))
+        for (const [id, el] of wallNodes) {
+          if (!keepIds.has(id)) {
+            el.remove()
+            wallNodes.delete(id)
+          }
+        }
+        for (const ans of visible) {
+          if (wallNodes.has(ans.id)) continue
+          const tag = document.createElement('span')
+          tag.dataset.tbAnswerId = String(ans.id)
+          tag.style.cssText = `display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.7);border:1.5px solid ${escapePartyHtml(ans.hex)}99;font-size:13px;font-weight:800;color:#fff;animation:tb-tag-pop 0.25s ease-out;`
+          tag.innerHTML = `<span style="width:8px;height:8px;border-radius:999px;background:${escapePartyHtml(ans.hex)};flex:none;"></span><span>${escapePartyHtml(ans.text)}</span>`
+          wallNodes.set(ans.id, tag)
+          wallListEl!.prepend(tag)
+        }
+        wallEmptyEl!.style.display = visible.length === 0 ? '' : 'none'
+      } else {
+        wallTitleEl!.textContent = '🔥 現場口頭接棒紀錄'
+        wallCountEl!.textContent = `本回合已交棒 ${snap.passCount} 次`
+        wallEmptyEl!.textContent = '喊出符合話題的答案後，立刻按下大按鈕傳給下一位！'
+        const visible = snap.recentPasses.slice(-6)
+        const keepIds = new Set(visible.map((r) => r.id))
+        for (const [id, el] of wallNodes) {
+          if (!keepIds.has(id)) {
+            el.remove()
+            wallNodes.delete(id)
+          }
+        }
+        for (const rec of visible) {
+          if (wallNodes.has(rec.id)) continue
+          const tag = document.createElement('span')
+          tag.dataset.tbPassId = String(rec.id)
+          tag.style.cssText = `display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:rgba(15,23,42,0.66);border:1px solid ${escapePartyHtml(rec.fromHex)}88;font-size:12px;font-weight:800;color:rgba(255,255,255,0.92);`
+          tag.innerHTML = `<span>${escapePartyHtml(rec.fromEmoji)} ${escapePartyHtml(rec.fromName)}</span><span style="color:#fbbf24;">→</span><span>${escapePartyHtml(rec.toName)}</span>${rec.hostAssisted ? '<span style="font-size:10px;color:#fcd34d;">(房主)</span>' : ''}`
+          wallNodes.set(rec.id, tag)
+          wallListEl!.prepend(tag)
+        }
+        wallEmptyEl!.style.display = visible.length === 0 ? '' : 'none'
+      }
+      wallListEl!.scrollTop = savedScroll
+    }
 
-    centerEl.innerHTML = `
-      <div class="tb-grid">
-        <div class="ps-card tb-stage-card" style="border-color:${snap.heat === 'hot' ? 'rgba(248,113,113,0.55)' : 'rgba(255,255,255,0.16)'};">
-          <div class="tb-topic-card" style="background:linear-gradient(135deg,rgba(249,115,22,0.22),rgba(225,29,72,0.22));border:1.5px solid ${pal.badgeBorder};">
-            <div style="font-size:12px;font-weight:900;letter-spacing:0.1em;color:#fde68a;">
-              ${escapePartyHtml(snap.topic.icon)} ${escapePartyHtml(snap.topic.pack)}
-            </div>
-            <div class="tb-topic-title">${escapePartyHtml(snap.topic.text)}</div>
-          </div>
-
-          <div class="tb-hero-row">
-            <div class="tb-bomb-col">
-              ${renderBombSvg(snap.heat, isBoom, snap.theme)}
-              <div style="font-size:11px;font-weight:900;letter-spacing:0.12em;color:${isBoom ? '#fecdd3' : pal.fuse};text-align:center;">
-                ${isBoom ? 'BOOM!' : snap.heat === 'hot' ? '隨時引爆！' : snap.heat === 'warm' ? '溫度急升' : '引信保密燃燒中…'}
+    // 右側玩家順位榜（複用節點保留 scrollTop）
+    if (standingListEl) {
+      standingListEl.classList.toggle('tb-standing-dense', snap.standings.length >= 7)
+      const list = standingListEl
+      const savedSideScroll = list.scrollTop
+      const activeIds = new Set<string>()
+      snap.standings.forEach((row, idx) => {
+        activeIds.add(row.id)
+        const isVictim = isBoom && snap.boom?.victimId === row.id
+        const rKey = `${row.rank}|${row.score}|${row.booms}|${row.isHolder}|${isVictim}|${row.online}|${snap.heat}`
+        let el = standingNodes.get(row.id)
+        if (!el || standingKeys.get(row.id) !== rKey) {
+          const rankBadge = row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : `${row.rank}`
+          const isOut = isVictim || !row.online
+          const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
+          const cardStyle = row.isHolder
+            ? `border:2px solid ${pal.main};background:rgba(239,68,68,0.24);box-shadow:0 0 16px ${pal.glow};`
+            : isVictim
+              ? 'border:2px solid #fb7185;background:rgba(127,29,29,0.4);'
+              : row.rank === 1 && row.score > 0
+                ? 'border:1px solid rgba(250,204,21,0.52);background:rgba(250,204,21,0.12);'
+                : 'border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.5);'
+          const tmp = document.createElement('div')
+          tmp.innerHTML = `
+            <div class="tb-standing-card" style="${cardStyle}${row.online ? '' : 'opacity:0.65;'}">
+              <span style="width:20px;text-align:center;font-size:13px;font-weight:900;color:#fde68a;flex:none;">${rankBadge}</span>
+              ${renderAvatarHtml(pObj, { size: 36, glow: row.isHolder, grayscale: isOut })}
+              <div style="flex:1;min-width:0;display:flex;align-items:center;gap:5px;">
+                <span class="tb-standing-name">${escapePartyHtml(row.name)}</span>
+                ${row.isHolder ? '<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff;flex:none;">💣</span>' : ''}
+                ${isVictim ? '<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:#fb7185;color:#fff;flex:none;">💥</span>' : ''}
+                ${!row.online ? '<span style="font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px;background:rgba(148,163,184,0.3);color:#e2e8f0;flex:none;">離線</span>' : ''}
               </div>
-            </div>
-            ${spotlightHtml}
-          </div>
+              <span class="tb-standing-meta" style="font-size:11px;font-weight:800;color:${row.booms > 0 ? '#fda4af' : 'rgba(255,255,255,0.48)'};">💥×${row.booms}</span>
+              <span class="tb-standing-meta" style="font-family:ui-monospace,monospace;font-size:16px;font-weight:900;color:#fef08a;min-width:36px;text-align:right;">${row.score}</span>
+            </div>`.trim()
+          const fresh = tmp.firstElementChild as HTMLElement
+          if (!el) {
+            el = fresh
+            standingNodes.set(row.id, el)
+            list.appendChild(el)
+          } else {
+            el.setAttribute('style', fresh.getAttribute('style') ?? '')
+            el.innerHTML = fresh.innerHTML
+          }
+          standingKeys.set(row.id, rKey)
+        }
+        el.style.order = String(idx)
+      })
+      for (const [id, el] of standingNodes) {
+        if (!activeIds.has(id)) {
+          el.remove()
+          standingNodes.delete(id)
+          standingKeys.delete(id)
+        }
+      }
+      standingListEl.scrollTop = savedSideScroll
+    }
 
-          ${wallHtml}
-        </div>
+    if (btnHostPass) btnHostPass.style.display = !isFinished && snap.inputMode === 0 ? '' : 'none'
+    if (btnFinish) btnFinish.style.display = !isFinished ? '' : 'none'
 
-        <div class="ps-card tb-side-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <span style="font-size:14px;font-weight:900;color:#fde68a;">🏆 存活與得分榜</span>
-            <span style="font-size:11px;font-weight:800;color:#86efac;">存活 +100</span>
-          </div>
-          <div class="tb-standing-list">${standingsHtml}</div>
-          <div style="padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);font-size:11px;font-weight:700;color:rgba(255,255,255,0.78);line-height:1.4;">
-            引信保密（12～28 秒隨機），爆炸當下持彈者記 1 次爆炸，其餘全員存活 +100 分。
-          </div>
-        </div>
-      </div>`
+    if (rosterStripEl) {
+      const rosterKey = snap.standings.map((r) => `${r.id}:${r.score}:${r.isHolder}:${isBoom && snap.boom?.victimId === r.id}:${r.online}`).join('|') + `|${snap.heat}`
+      if (rosterKey !== lastRosterKey) {
+        lastRosterKey = rosterKey
+        rosterStripEl.innerHTML = snap.standings.map((row) => {
+          const isVictim = isBoom && snap.boom?.victimId === row.id
+          const isOut = isVictim || !row.online
+          const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
+          return `
+            <div class="tb-roster-chip" style="${row.isHolder ? `border-color:${pal.main};background:rgba(239,68,68,0.28);` : ''}">
+              ${renderAvatarHtml(pObj, { size: 36, glow: row.isHolder, grayscale: isOut })}
+              <span class="tb-roster-name">${escapePartyHtml(row.name)}</span>
+              <span class="tb-roster-score">${row.score}</span>
+            </div>`
+        }).join('')
+      }
+    }
+  }
 
-    // 底部列：操作按鈕 + 角色頭像條
-    const rosterHtml = snap.standings.map((row) => {
-      const isVictim = isBoom && snap.boom?.victimId === row.id
-      const isOut = isVictim || !row.online
-      const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
-      return `
-        <div class="tb-roster-chip" style="${row.isHolder ? `border-color:${pal.main};background:rgba(239,68,68,0.28);` : ''}">
-          ${renderAvatarHtml(pObj, { size: 36, glow: row.isHolder, grayscale: isOut })}
-          <span>${escapePartyHtml(row.name)}</span>
-          <span style="color:#fde68a;font-family:ui-monospace,monospace;">${row.score}</span>
-        </div>`
-    }).join('')
-
-    footerEl.innerHTML = `
-      <div class="tb-footer-inner">
-        <div class="ps-actions">
-          ${!isFinished && snap.inputMode === 0 ? '<button type="button" data-act="host-pass" class="ps-btn tb-btn-primary">💣 交給下一位</button>' : ''}
-          ${!isFinished ? '<button type="button" data-act="finish" class="ps-btn tb-btn-secondary">🏁 立即結算</button>' : ''}
-        </div>
-        <div class="ps-roster-strip">${rosterHtml}</div>
-      </div>`
+  function wallBoxRefsValid(): boolean {
+    return Boolean(wallTitleEl && wallCountEl && wallListEl && wallEmptyEl)
   }
 
   function finishNow() {
@@ -664,6 +898,7 @@ function create(ctx: GameContext): MiniGame {
       root.appendChild(headerEl)
       root.appendChild(mainEl)
       root.appendChild(footerEl)
+      buildSkeleton()
       ctx.stage.appendChild(root)
 
       ctx.addListener(root, 'click', (e: MouseEvent) => {
@@ -776,6 +1011,28 @@ function create(ctx: GameContext): MiniGame {
       headerEl = null
       centerEl = null
       footerEl = null
+      stageCardEl = null
+      headerRoundEl = null
+      headerThemeEl = null
+      headerModeEl = null
+      headerHeatEl = null
+      topicCardEl = null
+      topicMetaEl = null
+      topicTitleEl = null
+      bombHostEl = null
+      bombHintEl = null
+      spotlightHostEl = null
+      wallTitleEl = null
+      wallCountEl = null
+      wallListEl = null
+      wallEmptyEl = null
+      standingListEl = null
+      btnHostPass = null
+      btnFinish = null
+      rosterStripEl = null
+      wallNodes.clear()
+      standingNodes.clear()
+      standingKeys.clear()
       backdrop?.destroy()
       backdrop = null
     },

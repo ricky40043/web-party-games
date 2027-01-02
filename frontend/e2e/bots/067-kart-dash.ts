@@ -1,65 +1,35 @@
-import type { Page } from '@playwright/test'
-import { roundOver, sleep, type Bot } from '../helpers'
+import { botJoystick, roundOver, sleep, type Bot } from '../helpers'
 
-/** 對 fallback 搖桿派發 touch pointer 事件；dx 右為正，dy 下為正（往上推為加速） */
-async function fire(page: Page, type: 'pointerdown' | 'pointermove' | 'pointerup', dx: number, dy: number) {
-  await page.getByTestId('joystick').evaluate(
-    (el, { type, dx, dy }) => {
-      const r = el.getBoundingClientRect()
-      el.dispatchEvent(
-        new PointerEvent(type, {
-          bubbles: true,
-          cancelable: true,
-          pointerId: 1,
-          isPrimary: true,
-          pointerType: 'touch',
-          buttons: type === 'pointerup' ? 0 : 1,
-          clientX: r.left + r.width / 2 + (dx * r.width) / 2,
-          clientY: r.top + r.height / 2 + (dy * r.height) / 2,
-        }),
-      )
-    },
-    { type, dx, dy },
-    { timeout: 1000 },
-  )
-}
+// 賽道中軸線段與半徑（同 logic.ts）
+const LX = 530, RX = 1390, CY = 570, TRACK_R = 295
 
-/** 無頭瀏覽器沒有陀螺儀感測器，若尚未切換成搖桿則點擊切換 */
-async function ensureFallback(page: Page) {
-  const t = page.getByTestId('toggle-fallback')
-  if ((await t.count().catch(() => 0)) && ((await t.textContent().catch(() => '')) ?? '').includes('改用按鍵操作')) {
-    await t.click({ timeout: 1000 }).catch(() => {})
+/** 搖桿是「指哪開哪」：讀車子位置，沿賽道順時針切線開，偏離中線就往回修；推力不同讓名次有差 */
+const bot: Bot = async (page, i, host) => {
+  if ((await page.getByTestId('joystick').count().catch(() => 0)) === 0) {
+    const toggle = page.getByTestId('toggle-fallback')
+    if (((await toggle.textContent({ timeout: 1000 }).catch(() => '')) ?? '').includes('改用按鍵操作')) await toggle.click({ timeout: 1000 }).catch(() => {})
   }
-}
-
-// 順時針賽道節奏：交替直道加速與右彎轉向；不同玩家速度略有差異以產生分差
-const bot: Bot = async (page, i) => {
-  const throttle = Math.max(0.35, 0.92 - i * 0.08)
-  let down = false
-  let tick = 0
-  while (!(await roundOver(page))) {
-    if ((await page.getByTestId('joystick').count().catch(() => 0)) === 0) {
-      await ensureFallback(page)
-      await sleep(200)
-      continue
-    }
-    // 模擬順時針橢圓賽道：3 拍直道加速 + 3 拍右轉過彎
-    const phase = tick % 6
-    const dx = phase < 3 ? 0.08 : 0.62 + (i % 2) * 0.08
-    const dy = phase < 3 ? -throttle : -throttle * 0.35
-    tick++
-    try {
-      if (!down) {
-        await fire(page, 'pointerdown', 0, 0)
-        down = true
+  await page.getByTestId('joystick').waitFor({ timeout: 5000 }).catch(() => {})
+  const canvas = host.locator('canvas[data-karts]').first()
+  const push = 1 - i * 0.05
+  let stick = await botJoystick(page)
+  try {
+    while (!(await roundOver(page))) {
+      const raw = await canvas.getAttribute('data-karts', { timeout: 500 }).catch(() => null)
+      const kart = raw ? (JSON.parse(raw) as ([number, number] | null)[])[i] : null
+      if (kart) {
+        const dx = kart[0] - Math.max(LX, Math.min(RX, kart[0])), dy = kart[1] - CY
+        const dist = Math.hypot(dx, dy) || 1, nx = dx / dist, ny = dy / dist
+        const back = ((dist - TRACK_R - (i % 4 - 1.5) * 34) / TRACK_R) * 2.4
+        const x = -ny - nx * back, y = nx - ny * back, len = Math.hypot(x, y) || 1
+        stick = await botJoystick(page).catch(() => stick)
+        await stick.move((x / len) * push, (y / len) * push)
       }
-      await fire(page, 'pointermove', dx, dy)
-    } catch {
-      down = false
+      await sleep(140 + i * 9)
     }
-    await sleep(320 + Math.random() * 140)
+  } finally {
+    await stick.release()
   }
-  if (down) await fire(page, 'pointerup', 0, 0).catch(() => {})
 }
 
 export default bot

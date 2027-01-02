@@ -156,7 +156,7 @@ export class QuickQuizLogic {
 
   details(): Record<string, string> {
     const out: Record<string, string> = {}
-    this.stats.forEach((s, id) => (out[id] = `答對 ${s.correct} 題`))
+    this.stats.forEach((s, id) => (out[id] = `答對 ${s.correct} 題・${s.score} 分`))
     return out
   }
 }

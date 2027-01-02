@@ -468,10 +468,11 @@ class FlashlightHunt implements MiniGame {
       tmpVec.y -= BEAM_WORLD_R + 0.32
       const pt = this.projectToHud(tmpVec, width, height)
       if (!pt) continue
-      const label = p.name.slice(0, 5)
-      const pillW = Math.max(84, label.length * 22 + 26)
+      const measure = draw.canvasMeasure(g, 800)
+      const label = draw.fitLabel(measure, p.name, 180, 20, 14)
+      const pillW = Math.max(84, measure(label.text, label.size) + 28)
       draw.roundRect(g, pt.x - pillW / 2, pt.y - 16, pillW, 32, 16, 'rgba(10, 14, 42, 0.72)', p.hex, 2.5)
-      draw.text(g, label, pt.x, pt.y + 1, 20, '#ffffff')
+      draw.text(g, label.text, pt.x, pt.y + 1, label.size, '#ffffff')
     }
 
     // 2. 照射進度環（投影自 3D 星星位置，支援多人同照疊環）

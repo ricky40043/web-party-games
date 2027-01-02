@@ -5,6 +5,14 @@ import { PartyCharacter } from './characters'
 import { KEEP_OWN_ANIMATION } from '@/animations/core/animator'
 import { pinOn } from '@/animations/core/limb-pin'
 import type { ParticleSystem } from './particles'
+import {
+  buildEnvelopePoints,
+  fitAwardCamera,
+  layoutAwardPlacements,
+  PODIUM_RIG_SAFE_NDC,
+  type AwardCameraFraming,
+  type AwardEntrySpec,
+} from './award-framing'
 
 export interface RankItem {
   id: string
@@ -39,6 +47,21 @@ export function rankByScores(
     list[i].rank = i > 0 && list[i].score === list[i - 1].score ? list[i - 1].rank : i + 1
   }
   return list
+}
+
+/**
+ * 把 `rankByScores` 的玩家名次換成隊伍名次，和伺服器 `rankTeams` 一致：名次只數隊伍、不數隊員，
+ * 第一隊有幾個人，第二隊都是第 2 名；同分的隊伍名次相同，下一隊跳號。沒分到隊的人自成一隊。
+ */
+export function rankTeams(ranks: RankItem[], teams: Record<string, string>): RankItem[] {
+  const seen = new Set<string>()
+  let last: number | undefined, place = 0
+  return ranks.map((item) => {
+    if (item.rank !== last) place = seen.size + 1
+    last = item.rank
+    seen.add(teams[item.id] ?? item.id)
+    return { ...item, rank: place }
+  })
 }
 
 /** 建立可共用的 Low Poly 氣球柱 */
@@ -87,6 +110,7 @@ export function createTree(x: number, z: number, scale = 1): THREE.Group {
 export class PodiumRig {
   readonly group = new THREE.Group()
   private spots: THREE.Vector3[] = []
+  private badges: Badge[] = []
   private origin: THREE.Vector3
   private confettiAcc = 0
   private fireworkAcc = 0
@@ -96,6 +120,11 @@ export class PodiumRig {
   private needCut = true
   /** 台上的角色與各自要看的方向（null＝看鏡頭；笑 0 分玩家的人看那個人） */
   private placed: { ch: PartyCharacter; look: THREE.Vector3 | null }[] = []
+  private envelopePoints: THREE.Vector3[] = []
+  private placedCount = 0
+  private cachedFraming: AwardCameraFraming | null = null
+  private cachedAspect = -1
+  private cachedFov = -1
 
   constructor(origin = new THREE.Vector3(0, 0, 80)) {
     this.origin = origin.clone()
@@ -198,6 +227,7 @@ export class PodiumRig {
       const badge = createBadge(c.label)
       badge.position.set(c.x, c.h * 0.52, c.z + 1.18)
       this.group.add(badge)
+      this.badges.push(badge)
 
       this.spots.push(new THREE.Vector3(origin.x + c.x, origin.y + c.h, origin.z + c.z))
     }
@@ -232,34 +262,65 @@ export class PodiumRig {
     this.group.visible = false
   }
 
-  /** 把全部角色安排上頒獎台（前三名勝利動畫、其餘失敗動畫） */
+  /** 把全部角色安排上頒獎台（前三名勝利動畫、其餘失敗動畫，同分並列前 3 維持慶祝） */
   placeCharacters(ranks: RankItem[], chars: Map<string, PartyCharacter>, particles?: ParticleSystem) {
     this.group.visible = true
     this.needCut = true
     this.placed = []
     this.fireworkAcc = 0
+    const podiumSpots = this.spots.map((s) => ({
+      x: s.x - this.origin.x,
+      y: s.y - this.origin.y,
+      z: s.z - this.origin.z,
+    }))
+    const entrySpecs: AwardEntrySpec[] = ranks.map((entry) => {
+      const ch = chars.get(entry.id) as (PartyCharacter & { player?: { character?: string } }) | undefined
+      return {
+        rank: entry.rank,
+        character: ch?.player?.character,
+        labelVisible: false,
+      }
+    })
+    const placements = layoutAwardPlacements(entrySpecs, podiumSpots, this.origin)
+    const activePlacements = [] as typeof placements
+    const activeSpecs: AwardEntrySpec[] = []
+
     ranks.forEach((entry, idx) => {
       const ch = chars.get(entry.id)
-      if (!ch) return
+      const placement = placements[idx]
+      if (!ch) {
+        // 有些遊戲（如 247）只有一位玩家有場上角色；頒獎台仍要留在畫面裡
+        if (placement.onPodium) {
+          activePlacements.push(placement)
+          activeSpecs.push({ ...entrySpecs[idx], labelVisible: true })
+        }
+        return
+      }
+      const onPodium = placement.onPodium
       // 面向 +Z（頒獎台相機在 +Z 方向）；之後每一格由 faceAudience() 鎖成正對鏡頭
-      ch.setFacing(0)
+      ch.setFacing(placement.facingYaw)
       this.placed.push({ ch, look: null })
       ch.cutMotion(); ch.setRole(null)
       ch.stow()
       ch.setLabelNumber(entry.rank)
-      if (idx < 3) {
-        ch.root.position.copy(this.spots[idx])
+      // 台階號碼寫站上來的人的名次：並列或同隊時不會出現「第 1 名站在 2 號台」
+      if (onPodium) drawBadge(this.badges[idx], String(entry.rank))
+      ch.root.position.copy(placement.position)
+      if (onPodium) {
         ch.setLabelVisible(true)
         ch.setAnimation('victory', 1.05 + (2 - idx) * 0.1)
       } else {
-        const side = idx % 2 === 0 ? 1 : -1
-        const slot = Math.floor((idx - 3) / 2)
-        ch.root.position.set(this.origin.x + side * (4.8 + slot * 1.6), this.origin.y, this.origin.z + 1.2 + slot * 1.0)
         ch.setLabelVisible(false)
-        ch.setAnimation('lose', 1)
+        // 前面不到三個人才算前三；隊伍名次的第 2 名前面可能已有四個人
+        ch.setAnimation(ranks.findIndex((r) => r.rank === entry.rank) < 3 ? 'victory' : 'lose', 1)
       }
+      activePlacements.push(placement)
+      activeSpecs.push({ ...entrySpecs[idx], labelVisible: onPodium })
     })
     this.laughAtZero(ranks, chars)
+    this.envelopePoints = buildEnvelopePoints(activePlacements, activeSpecs)
+    this.placedCount = activeSpecs.length
+    this.cachedFraming = null
     particles?.spawnConfetti(this.origin.x, this.origin.y + 5.2, this.origin.z, 110)
     particles?.spawnSparks(this.origin.x - 4.2, this.origin.y + 5.6, this.origin.z - 2.0, 0xfacc15, 28)
     particles?.spawnSparks(this.origin.x + 4.2, this.origin.y + 5.6, this.origin.z - 2.0, 0x38bdf8, 28)
@@ -319,14 +380,37 @@ export class PodiumRig {
   }
 
   updateCamera(camera: THREE.PerspectiveCamera, dt: number, elapsed: number, particles?: ParticleSystem) {
-    const orbit = Math.sin(elapsed * 0.75) * 0.28
-    const dist = 10.6
+    if (
+      this.cachedFraming === null ||
+      Math.abs(camera.aspect - this.cachedAspect) > 1e-4 ||
+      Math.abs(camera.fov - this.cachedFov) > 1e-4
+    ) {
+      this.cachedAspect = camera.aspect
+      this.cachedFov = camera.fov
+      this.cachedFraming = fitAwardCamera({
+        points: this.envelopePoints,
+        count: Math.max(1, this.placedCount),
+        aspect: camera.aspect,
+        fovDeg: camera.fov,
+        safeNdc: PODIUM_RIG_SAFE_NDC,
+        origin: this.origin,
+        defaultDist: 10.6,
+        defaultDistBreath: 0,
+        defaultOrbitMax: 0.28,
+        defaultLookAt: new THREE.Vector3(this.origin.x, this.origin.y + 2.4, this.origin.z),
+        defaultCamY: 4.35,
+        camBreathY: 0,
+      })
+    }
+    const framing = this.cachedFraming
+    const orbit = Math.sin(elapsed * 0.75) * framing.orbitMax
+    const dist = framing.baseDist
     const targetPos = new THREE.Vector3(
       this.origin.x + Math.sin(orbit) * dist,
-      this.origin.y + 4.35,
+      this.origin.y + framing.elevationY,
       this.origin.z + Math.cos(orbit) * dist,
     )
-    const look = new THREE.Vector3(this.origin.x, this.origin.y + 2.4, this.origin.z)
+    const look = framing.lookAt
     if (this.needCut) {
       this.needCut = false
       camera.position.copy(targetPos)
@@ -386,6 +470,11 @@ export interface ShowStageRefs {
  * - 背景為 16:9 巨型 3D LED 發光大螢幕（高解析 1280×720 CanvasTexture），保證題目與圖案極致清晰
  * - 兩側氣球柱、彩旗、聚光燈與發光地板，100% 維持 Low Poly 派對電視節目質感
  */
+/** 大螢幕貼近的答題舞台（fov 44）：人越多鏡頭越後面，最外側兩人的名牌要完整留在 16:9 畫面內 */
+export function showStageCameraZ(playerCount: number) {
+  return playerCount <= 4 ? 10.8 : playerCount === 5 ? 11.7 : playerCount === 6 ? 12.1 : playerCount === 7 ? 13.7 : 14.2
+}
+
 export function buildShowStage(
   players: RosterPlayer[],
   opts: { floorColor?: number; wallColor?: number; screenW?: number; screenH?: number; /** Contestants keep a hand on their buzzer and press it when they answer. */ buzzers?: boolean } = {},
@@ -497,6 +586,12 @@ export function buildShowStage(
     deskLights.set(p.id, lightMat)
   })
 
+  // 站位固定，名牌寬度不超過相鄰兩人的間距，8 人排滿也不互蓋
+  if (n > 1) for (const ch of chars.values()) {
+    const w = ch.labelBox()?.w
+    if (w) ch.zoomLabel(Math.min(1, Math.max(0.6, (span / (n - 1)) * 0.97 / w)))
+  }
+
   return {
     root,
     chars,
@@ -535,27 +630,63 @@ function workBuzzer(b: Buzzer, dt: number) {
   b.ch.pin(holding ? { leftHand: pinOn(b.lamp, { x: 0.04, y: 0.1, z: -0.06 }, { fingers: { x: -0.15, y: -0.12, z: 1 }, palm: { x: 0, y: -1, z: 0 }, fist: 0 }) } : null)
 }
 
-const HUD_FONT = '"PingFang TC","Noto Sans TC",system-ui,sans-serif'
-/**
- * 一張名次卡的排版：名字至少完整顯示 4 個字。放不下時先把成績縮小一點，
- * 還是放不下就改成兩行（名字在上、成績在下），不截斷名字也不互相壓字。
- */
-export function layoutRankCard(measure: (text: string, size: number) => number, fullName: string, stat: string, cardW: number, compact: boolean) {
-  const nameSize = compact ? 18 : 22, statMax = compact ? 18 : 21, statMin = 17
-  const chars = [...fullName], left = 58, right = 12, gap = 8
-  const fits = (count: number, size: number) => left + measure(chars.slice(0, count).join(''), nameSize) + gap + measure(stat, size) + right <= cardW
-  const least = Math.min(4, chars.length)
-  for (let size = statMax; size >= statMin; size--) {
-    if (!fits(least, size)) continue
-    let count = least
-    while (count < Math.min(compact ? 4 : 5, chars.length) && fits(count + 1, size)) count++
-    return { name: chars.slice(0, count).join(''), nameSize, statSize: size, twoLines: false }
+export const HUD_FONT = '"PingFang TC","Noto Sans TC",system-ui,sans-serif'
+/** 成績太長時先省略中間段（頭尾保留，最後一段通常是比名次的分數），再只留最後一段，最後才截斷。 */
+export function shortStat(width: (text: string) => number, stat: string, room: number): string {
+  if (width(stat) <= room) return stat
+  const parts = stat.split(/\s*[·・｜．]\s*/).filter(Boolean)
+  if (parts.length > 1) {
+    const last = parts[parts.length - 1]!
+    for (const s of [`${parts[0]} · ${last}`, last]) if (width(s) <= room) return s
   }
-  const room = cardW - left - right
-  let count = Math.min(6, chars.length), statSize = 18
-  while (count > least && measure(chars.slice(0, count).join(''), 20) > room) count--
-  while (statSize > 12 && measure(stat, statSize) > room) statSize--
-  return { name: chars.slice(0, count).join(''), nameSize: 20, statSize, twoLines: true }
+  const chars = [...stat]
+  while (chars.length > 1 && width(`${chars.join('')}…`) > room) chars.pop()
+  return `${chars.join('')}…`
+}
+
+/**
+ * 一張名次卡的排版：優先單行完整顯示名字；放不下時縮字或改為兩行（名字在上、成績在下）；
+ * 降到最低字級（14px）仍超出才從尾端安全截斷並加「…」，不硬切、不破壞 emoji。
+ */
+export function layoutRankCard(measure: (text: string, size: number) => number, fullName: string, stat: string, cardW: number, compact: boolean): { name: string; nameSize: number; statSize: number; twoLines: boolean; stat?: string } {
+  const clean = fullName.trim()
+  const chars = [...clean]
+  const left = 58, right = 12, gap = 8
+  const room = Math.max(40, cardW - left - right)
+  const nameBase = compact ? 18 : 22, nameMinSingle = 15
+  const statMax = compact ? 18 : 21, statMin = 17
+
+  // 第一步：優先單行完整顯示全名（維持原本短名字級）
+  for (let nameSize = nameBase; nameSize >= nameMinSingle; nameSize--) {
+    const nameW = measure(clean, nameSize)
+    for (let statSize = statMax; statSize >= statMin; statSize--) {
+      if (nameW + gap + measure(stat, statSize) <= room) {
+        return { name: clean, nameSize, statSize, twoLines: false }
+      }
+    }
+  }
+
+  // 第二步：兩行模式，整條寬度給名字並先縮字求完整顯示
+  let statSize = 18
+  while (statSize > 14 && measure(stat, statSize) > room) statSize--
+  const shown = shortStat((s) => measure(s, statSize), stat, room)
+  const cut = shown === stat ? undefined : shown
+  for (let nameSize = 20; nameSize >= 14; nameSize--) {
+    if (measure(clean, nameSize) <= room) {
+      return { name: clean, nameSize, statSize, twoLines: true, stat: cut }
+    }
+  }
+
+  // 第三步：超長自訂名字降到 14px 仍放不下，從尾端安全截斷並加上「…」
+  const minNameSize = 14
+  const ellipsis = '…'
+  for (let len = chars.length - 1; len >= 1; len--) {
+    const candidate = `${chars.slice(0, len).join('')}${ellipsis}`
+    if (measure(candidate, minNameSize) <= room) {
+      return { name: candidate, nameSize: minNameSize, statSize, twoLines: true, stat: cut }
+    }
+  }
+  return { name: ellipsis, nameSize: minNameSize, statSize, twoLines: true, stat: cut }
 }
 
 /** 共用底部即時排名膠囊條（2～8 人緊湊防重疊） */
@@ -589,7 +720,7 @@ export function drawHudRankBar(
 
     const card = layoutRankCard((text, size) => { g.font = `800 ${size}px ${HUD_FONT}`; return g.measureText(text).width }, p.name, entry.stat, cardW, compact)
     draw.text(g, card.name, x + 58, y + (card.twoLines ? 21 : 34), card.nameSize, '#ffffff', 'left')
-    if (card.twoLines) draw.text(g, entry.stat, x + 58, y + 47, card.statSize, '#fde047', 'left')
+    if (card.twoLines) draw.text(g, card.stat ?? entry.stat, x + 58, y + 47, card.statSize, '#fde047', 'left')
     else draw.text(g, entry.stat, x + cardW - 12, y + 34, card.statSize, '#fde047', 'right')
   })
 }
@@ -599,34 +730,31 @@ export function layoutPodiumRow(
   name: string,
   stat: string,
   innerW = 460,
-): { name: string; nameSize: number; statSize: number } {
+): { name: string; nameSize: number; statSize: number; twoLines?: boolean; stat?: string } {
   const chars = [...name]
   const gap = 16
   const medalLeft = 66
   const rightPad = 8
   const usable = Math.max(80, innerW - medalLeft - rightPad)
 
-  // 先嘗試維持 20px 成績與 22px 名字；放不下時依序縮成績字級（20→16）再縮名字字級（22→18）並安全截斷
-  for (let statSize = 20; statSize >= 16; statSize--) {
-    const statW = measure(stat, statSize)
-    const nameMaxW = usable - gap - statW
-    if (nameMaxW <= 0) continue
-    const fullChars = Math.min(8, chars.length)
-    for (let nameSize = 22; nameSize >= 18; nameSize--) {
-      const fullText = chars.slice(0, fullChars).join('')
-      if (measure(fullText, nameSize) <= nameMaxW) {
-        return { name: fullText, nameSize, statSize }
-      }
-    }
-    const nameSize = 18
-    if (measure(chars.slice(0, Math.min(4, chars.length)).join(''), nameSize) <= nameMaxW || statSize === 16) {
-      let cut = Math.min(8, chars.length)
-      while (cut > 1 && measure(`${chars.slice(0, cut).join('')}…`, nameSize) > nameMaxW) cut--
-      const candidate = cut === chars.length ? chars.join('') : `${chars.slice(0, cut).join('')}…`
-      return { name: candidate, nameSize, statSize }
-    }
+  // 一行放不下全名時改兩行：名字在上、成績在下，兩者都完整（不固定截字數，旁邊有空位就寫全名）
+  if (measure(name, 18) + gap + measure(stat, 16) > usable) {
+    let nameSize = 18, statSize = 16
+    while (nameSize > 14 && measure(name, nameSize) > usable) nameSize--
+    while (statSize > 14 && measure(stat, statSize) > usable) statSize--
+    const shown = shortStat((s) => measure(s, statSize), stat, usable)
+    let cut = chars.length
+    while (cut > 1 && measure(`${chars.slice(0, cut).join('')}…`, nameSize) > usable) cut--
+    return { name: measure(name, nameSize) <= usable ? name : `${chars.slice(0, cut).join('')}…`, nameSize, statSize, twoLines: true, stat: shown === stat ? undefined : shown }
   }
-  return { name: chars.slice(0, 4).join(''), nameSize: 18, statSize: 16 }
+
+  // 維持 20px 成績與 22px 名字；放不下時先縮名字（22→18）再縮成績（20→16）。上面已確認最小字級放得下
+  for (let statSize = 20; statSize > 16; statSize--)
+    for (let nameSize = 22; nameSize >= 18; nameSize--)
+      if (measure(name, nameSize) + gap + measure(stat, statSize) <= usable) return { name, nameSize, statSize }
+  let nameSize = 22
+  while (nameSize > 18 && measure(name, nameSize) + gap + measure(stat, 16) > usable) nameSize--
+  return { name, nameSize, statSize: 16 }
 }
 
 /** 共用頒獎典禮 HUD（頂部標題 + 右下完整排名卡，不遮中央 3D 頒獎台） */
@@ -661,17 +789,21 @@ export function drawPodiumHud(
     const medal = entry.rank === 1 ? '🥇' : entry.rank === 2 ? '🥈' : entry.rank === 3 ? '🥉' : `#${entry.rank}`
     draw.text(g, medal, px + 44, ry + 22, 23, '#ffffff')
     const row = layoutPodiumRow(measure, p.name, entry.stat, panelW - 28)
-    draw.text(g, row.name, px + 80, ry + 22, row.nameSize, '#ffffff', 'left')
+    draw.text(g, row.name, px + 80, ry + (row.twoLines ? 13 : 22), row.nameSize, '#ffffff', 'left')
+    if (row.twoLines) { draw.text(g, row.stat ?? entry.stat, px + 80, ry + 32, row.statSize, '#fde047', 'left'); return }
     draw.text(g, entry.stat, px + panelW - 22, ry + 22, row.statSize, '#fde047', 'right')
   })
 }
 
-function createBadge(label: string) {
-  const c = document.createElement('canvas')
-  c.width = 128
-  c.height = 128
-  const g = c.getContext('2d')
+type Badge = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
+
+function drawBadge(badge: Badge, label: string) {
+  if (badge.userData.label === label) return
+  badge.userData.label = label
+  const tex = badge.material.map as THREE.CanvasTexture
+  const g = (tex.image as HTMLCanvasElement).getContext('2d')
   if (g) {
+    g.clearRect(0, 0, 128, 128)
     g.fillStyle = 'rgba(15,23,42,0.75)'
     g.beginPath()
     g.arc(64, 64, 52, 0, Math.PI * 2)
@@ -682,7 +814,16 @@ function createBadge(label: string) {
     g.textBaseline = 'middle'
     g.fillText(label, 64, 68)
   }
+  tex.needsUpdate = true
+}
+
+function createBadge(label: string): Badge {
+  const c = document.createElement('canvas')
+  c.width = 128
+  c.height = 128
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
-  return new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: tex, transparent: true }))
+  const badge = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: tex, transparent: true }))
+  drawBadge(badge, label)
+  return badge
 }

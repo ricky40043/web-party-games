@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RosterPlayer } from '@/sdk/types'
+import { seededRandom } from '@/sdk/random'
 import {
   getMergedTopics,
   getTopicBank,
@@ -45,7 +46,7 @@ describe('315-rhythm-word-chain RhythmWordChainEngine', () => {
 
   it('1 人單機主持模式：不自動掉拍結束、持續循環拍點並累加分數／連擊／接龍次數', () => {
     const solo = makePlayers(1)
-    const engine = new RhythmWordChainEngine(solo, { bpm: 120, answerBeats: 4, inputMode: 0 }, fixedRng([0.1, 0.3]))
+    const engine = new RhythmWordChainEngine(solo, { bpm: 120, answerBeats: 4, inputMode: 0, first: 0 }, fixedRng([0.1, 0.3]))
     expect(engine.isSolo).toBe(true)
     expect(engine.beatIntervalSec).toBeCloseTo(0.5, 5)
     expect(engine.activePlayerId).toBe('p1')
@@ -82,7 +83,7 @@ describe('315-rhythm-word-chain RhythmWordChainEngine', () => {
 
   it('1 人單機打字模式：一樣檢查空白與重複答案並維持答過清單', () => {
     const solo = makePlayers(1)
-    const engine = new RhythmWordChainEngine(solo, { bpm: 100, answerBeats: 4, inputMode: 1 }, fixedRng([0.2]))
+    const engine = new RhythmWordChainEngine(solo, { bpm: 100, answerBeats: 4, inputMode: 1, first: 0 }, fixedRng([0.2]))
     expect(engine.submitPass('p1').ok).toBe(false)
     expect(engine.submitAnswer('p1', '   ').ok).toBe(false)
     expect(engine.submitAnswer('p1', '珍珠奶茶').ok).toBe(true)
@@ -99,7 +100,7 @@ describe('315-rhythm-word-chain RhythmWordChainEngine', () => {
 
   it('多人連線模式：依 BPM 精準推進節拍、最後一拍寬限後自動記失誤換下一位', () => {
     const players = makePlayers(4)
-    const engine = new RhythmWordChainEngine(players, { bpm: 100, answerBeats: 4, inputMode: 0 }, fixedRng([0.4]))
+    const engine = new RhythmWordChainEngine(players, { bpm: 100, answerBeats: 4, inputMode: 0, first: 0 }, fixedRng([0.4]))
     expect(engine.isSolo).toBe(false)
     expect(engine.beatIntervalSec).toBeCloseTo(0.6, 5)
     expect(engine.currentBeat).toBe(1)
@@ -130,7 +131,7 @@ describe('315-rhythm-word-chain RhythmWordChainEngine', () => {
 
   it('多人模式順序接龍與權限檢查：非當前玩家無法送出，換一題保留連擊並重置拍數', () => {
     const players = makePlayers(3)
-    const engine = new RhythmWordChainEngine(players, { bpm: 80, answerBeats: 6, inputMode: 0 }, fixedRng([0.1, 0.2, 0.5]))
+    const engine = new RhythmWordChainEngine(players, { bpm: 80, answerBeats: 6, inputMode: 0, first: 0 }, fixedRng([0.1, 0.2, 0.5]))
 
     expect(engine.submitPass('p2').ok).toBe(false)
     expect(engine.activePlayerId).toBe('p1')
@@ -159,7 +160,7 @@ describe('315-rhythm-word-chain RhythmWordChainEngine', () => {
 
   it('支援 2～8 人規格、斷線跳過當前玩家與正確 GameResult 結算', () => {
     const players = makePlayers(8)
-    const engine = new RhythmWordChainEngine(players, { bpm: 140, answerBeats: 8, inputMode: 0 }, fixedRng([0.2]))
+    const engine = new RhythmWordChainEngine(players, { bpm: 140, answerBeats: 8, inputMode: 0, first: 0 }, fixedRng([0.2]))
     expect(engine.activePlayerId).toBe('p1')
     expect(engine.setOnline('p1', false)).toBe(true)
     expect(engine.activePlayerId).toBe('p2')
@@ -189,4 +190,25 @@ describe('315-rhythm-word-chain RhythmWordChainEngine', () => {
     engine.forceFinish()
     expect(engine.getResult().scores).toEqual({})
   })
+})
+
+it('局中只按分數排名，同分即使失誤、最佳連擊不同也並列，下一位跳號', () => {
+  const g = new RhythmWordChainEngine(makePlayers(3), {}, () => .5)
+  Object.assign(g.getPlayerStats('p1'), {score:200,bestCombo:1,misses:2})
+  Object.assign(g.getPlayerStats('p2'), {score:200,bestCombo:2,misses:0})
+  Object.assign(g.getPlayerStats('p3'), {score:100,bestCombo:1,misses:0})
+  const scores = g.getResult().scores
+  expect(g.getStandings().map(p=>p.rank)).toEqual([1,1,3])
+  for (const row of g.getStandings()) expect(row.score).toBe(scores[row.id])
+  expect(g.getStandings().find(p=>p.id==='p1')).toMatchObject({bestCombo:1,misses:2})
+})
+
+it.each([2, 3, 8])('%i 人：第一位先手由本局亂數決定，機會均等', (n) => {
+  const count = new Map<string, number>()
+  for (let seed = 0; seed < 400; seed++) {
+    const id = new RhythmWordChainEngine(makePlayers(n), {}, seededRandom('first' + seed)).activePlayerId
+    count.set(id, (count.get(id) ?? 0) + 1)
+  }
+  expect(count.size).toBe(n)
+  expect(Math.max(...count.values())).toBeLessThan((400 / n) * 1.5)
 })

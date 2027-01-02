@@ -67,7 +67,7 @@ lobby ──START_MATCH──▶ instructions ──ROUND_BEGIN──▶ countdo
 ```
 
 - 每次 `ROUND_BEGIN` 產生新的 `roundId`（UUID）。試玩與正式回合各有自己的 `roundId`，所以試玩的輸入不可能被算進正式回合。
-- **截止時間**：`playing` 開始時設 `deadline = duration + 30 秒`。主畫面沒在期限內送結果，伺服器以 `timeout` 作廢回合（不計分），避免遊戲無限進行。暫停期間截止時間順延。
+- **截止時間**：`playing` 開始時設 `deadline = 整局上限（timeLimit，未填為 duration）+ 30 秒`。主畫面沒在期限內送結果，伺服器以 `timeout` 作廢回合（不計分），避免遊戲無限進行。暫停期間截止時間順延。
 - **房主斷線**：`countdown`／`playing` 中房主斷線 → 伺服器自動暫停（`reason: host_disconnected`），60 秒內沒回來 → 回合作廢。
 - **冪等結算**：同一個 `roundId` 第二次送結果只會回傳第一次的結算，不會重複加分；過期 `roundId` 直接拒絕。
 

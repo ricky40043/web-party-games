@@ -13,6 +13,7 @@ protected renderGame(_dt:number,now:number){for(let s=0;s<2;s++){const r=this.ri
 protected status(id:string){return this.logic.round>=this.logic.rounds?'完成！':(['左右控制','上下控制','雙軸控制'][this.logic.role(id)])+'｜第 '+(this.logic.round+1)+'/'+this.logic.rounds+' 件｜自動落下'}
 protected visual(id:string){const s=this.logic.teamOf[id],q=this.logic.parts[s],t=this.logic.targets[Math.min(2,this.logic.round)],p=(v:{x:number;z:number})=>({x:(v.x+2.5)/5,y:(v.z+2.2)/4.4});return {kind:'face' as const,title:this.status(id),target:[p(t)],parts:[p(q)],selected:0}}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅 '+this.logic.points[0]+'｜藍 '+this.logic.points[1]+'｜'+(this.logic.round>=this.logic.rounds?'完成':'第 '+(this.logic.round+1)+' 件每10秒自動落下'))}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
-export default defineGame({gameId:"275-two-axis-portrait",thumbnail:"🎨",instructions:["隊友分別負責吊臂左右與上下。","三件五官每10秒自動落下，單人隊可雙軸控制。","靠近目標輪廓得分，總精度最高隊勝。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"275-two-axis-portrait",thumbnail:"🎨",instructions:({rounds})=>["隊友分別負責吊臂左右與上下。",(rounds?"共 "+rounds+" 件五官，":"五官")+"每10秒自動落下，單人隊可雙軸控制。","靠近目標輪廓得分，總精度最高隊勝。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

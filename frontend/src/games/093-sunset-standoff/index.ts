@@ -217,7 +217,7 @@ class SunsetStandoff implements MiniGame {
     const kp = this.keeper ? this.ctx.player(this.keeper) : undefined
     if (kp && this.phase !== 'done') {
       if(!active3d)draw.avatar(g, kp, 960, 960, 54)
-      draw.text(g, `守門員 ${kp.name} 🎈`, 1040, 960, 40, '#3a1500', 'left')
+      draw.text(g, `守門員 ${kp.name} 🎈`, 1040, 960, 40, '#3a1500', 'left', 800, 840)
       draw.text(g, `第 ${this.seg + 1}/${this.keepers.length} 段・第 ${Math.min(this.round + 1, ROUNDS_PER_SEGMENT)}/${ROUNDS_PER_SEGMENT} 輪`, 40, 960, 34, '#3a1500', 'left')
     }
 
@@ -235,7 +235,7 @@ class SunsetStandoff implements MiniGame {
       draw.text(g, '準星到了就按！誰躲哪裡，揭曉才知道', 960, 375, 38, '#3a1500')
     } else if (this.phase === 'intro' && kp) {
       draw.roundRect(g, 460, 330, 1000, 200, 40, 'rgba(60,20,0,0.85)')
-      draw.text(g, `🎯 守門員：${kp.name}`, 960, 400, 64, '#ffd56b')
+      draw.text(g, `🎯 守門員：${kp.name}`, 960, 400, 64, '#ffd56b', 'center', 800, 940)
       draw.text(g, '其他人躲進掩體，別被水球打中！', 960, 475, 38, '#fff')
     } else if (this.phase === 'done') {
       draw.roundRect(g, 510, 330, 900, 200, 40, 'rgba(60,20,0,0.85)')
@@ -288,8 +288,7 @@ class SunsetStandoff implements MiniGame {
       const isK = p.id === this.keeper && this.phase !== 'done'
       draw.roundRect(g, x + 6, 90, w - 12, 70, 20, isK ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.45)')
       draw.avatar(g, p, x + 40, 125, 24)
-      const name = p.name.length > 5 ? p.name.slice(0, 5) + '…' : p.name
-      draw.text(g, `${isK ? '🎯' : ''}${name}`, x + 72, 110, 22, '#3a1500', 'left')
+      draw.text(g, `${isK ? '🎯' : ''}${p.name}`, x + 72, 110, 22, '#3a1500', 'left', 800, w - 86)
       draw.text(g, `${this.logic.score(p.id).toFixed(1)} 分`, x + 72, 140, 24, '#7a2a00', 'left')
     })
   }

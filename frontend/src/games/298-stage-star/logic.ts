@@ -1,3 +1,4 @@
+import { nearest } from '@/sdk/nearest'
 /**
  * 298 舞台搶鏡王：純邏輯（1920×1080 俯視座標，不碰 DOM）。
  *
@@ -757,16 +758,11 @@ export class StageStarLogic {
 
   private updateSpotlight(dt: number, events: StarEvent[]) {
     if (this.holder === null) {
-      let best: StarPlayer | null = null
-      let bestD = Infinity
-      for (const p of this.players) {
-        if (!p.onStage || this.isFlung(p)) continue
+      const best = nearest(this.players, p => {
+        if (!p.onStage || this.isFlung(p)) return
         const d = Math.hypot(p.body.x - this.spotX, p.body.y - this.spotY)
-        if (d <= this.spotR + p.body.r && d < bestD) {
-          best = p
-          bestD = d
-        }
-      }
+        if (d <= this.spotR + p.body.r) return d
+      }, this.random)
       if (best) {
         this.holder = best.id
         events.push({ type: 'grab', playerId: best.id })

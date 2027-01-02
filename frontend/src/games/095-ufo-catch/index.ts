@@ -195,7 +195,7 @@ class UfoCatch implements MiniGame {
       else {
         const u=this.logic.ufo,cd=this.logic.beamCooldown(this.now),beam=this.logic.beamActive(this.now)
         const pt=this.scene!.projectLogic(u.x,u.y,5.6)
-        draw.text(g,this.name(s.hunterId),pt.x,pt.y-24,24,'#fff')
+        draw.text(g,this.name(s.hunterId),pt.x,pt.y-24,24,'#fff', 'center', 800, 200)
         const label=beam?'光束發射！':cd>0?`冷卻 ${cd.toFixed(1)}s`:'光束就緒'
         draw.roundRect(g,pt.x-74,pt.y-8,148,28,12,'rgba(15,23,42,0.82)')
         draw.text(g,label,pt.x,pt.y+6,20,beam?'#e8ff9e':'#fff')
@@ -256,7 +256,7 @@ class UfoCatch implements MiniGame {
   }
 
   private drawBench(g: CanvasRenderingContext2D) {
-    const x = 1620
+    const x = draw.safeRight(ARENA.top, ARENA.bottom) - 270
     draw.roundRect(g, x, ARENA.top, 270, ARENA.bottom - ARENA.top, 26, 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.4)', 3)
     draw.text(g, '🛸 飛碟船艙', x + 135, ARENA.top + 36, 30, '#fff')
     const bench = this.logic.bench
@@ -267,7 +267,7 @@ class UfoCatch implements MiniGame {
       const y = ARENA.top + 100 + i * 108
       draw.roundRect(g, x + 14, y - 40, 242, 80, 20, 'rgba(184,255,107,0.18)')
       draw.avatar(g, p, x + 58, y, 30)
-      draw.text(g, p.name.slice(0, 5), x + 100, y - 12, 24, '#fff', 'left', 800)
+      draw.text(g, p.name, x + 100, y - 12, 24, '#fff', 'left', 800, 148)
       const r = this.logic.runners.get(id)
       const s = this.logic.segment
       if (r?.caughtAt != null && s) draw.text(g, `撐了 ${(r.caughtAt - s.playStart).toFixed(1)} 秒`, x + 100, y + 18, 20, '#b8ff6b', 'left', 700)
@@ -283,7 +283,7 @@ class UfoCatch implements MiniGame {
     draw.avatar(g, p, x, y - hop, r)
     const lw = Math.min(120, p.name.length * 18 + 24)
     draw.roundRect(g, x - lw / 2, y + r + 6, lw, 26, 13, 'rgba(0,0,0,0.5)')
-    draw.text(g, p.name.slice(0, 6), x, y + r + 19, 18, '#fff', 'center', 700)
+    draw.text(g, p.name, x, y + r + 19, 18, '#fff', 'center', 700, Math.max(40, lw - 12))
   }
 
   private drawUfo(g: CanvasRenderingContext2D) {
@@ -374,7 +374,7 @@ class UfoCatch implements MiniGame {
     } else if (!beam && this.logic.phase(this.now) === 'play') {
       draw.text(g, '⚡', u.x, top - 70, 34)
     }
-    if (hunter) draw.text(g, hunter.name.slice(0, 6), u.x, top + 52, 22, '#fff', 'center', 800)
+    if (hunter) draw.text(g, hunter.name, u.x, top + 52, 22, '#fff', 'center', 800, 180)
   }
 
   private drawHud(g: CanvasRenderingContext2D) {
@@ -382,11 +382,16 @@ class UfoCatch implements MiniGame {
     const total = this.logic.segments.length
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     if (s) {
+      draw.roundRect(g, 22, 14, 300, 98, 22, 'rgba(15, 23, 42, 0.82)')
+      draw.roundRect(g, 1300, 14, 520, 98, 22, 'rgba(15, 23, 42, 0.82)')
       const left = s.closedAt !== null ? 0 : Math.max(0, s.end - this.now)
       draw.text(g, `第 ${s.index + 1}/${total} 段`, 40, 46, 34, '#ffe066', 'left')
       draw.text(g, `本段剩 ${Math.ceil(left)} 秒`, 40, 88, 24, '#fff', 'left', 700)
       const alive = this.logic.aliveRunners().length
-      draw.text(g, `🛸 駕駛：${this.name(s.hunterId)}`, 1800, 46, 32, '#fff', 'right')
+      const measure = draw.canvasMeasure(g, 800)
+      const driverLine = (name: string) => `🛸 駕駛：${name}`
+      const fittedDriver = draw.fitLabel((name, size) => measure(driverLine(name), size), this.name(s.hunterId), 480, 32, 16)
+      draw.text(g, driverLine(fittedDriver.text), 1800, 46, fittedDriver.size, '#fff', 'right', 800)
       draw.text(g, `還在逃：${alive} 人`, 1800, 88, 24, '#b8ff6b', 'right', 700)
     }
     const phase = this.logic.phase(this.now)
@@ -395,8 +400,11 @@ class UfoCatch implements MiniGame {
       draw.roundRect(g, 430, 400, 800, 230, 36, 'rgba(30,20,80,0.88)', '#ffe066', 6)
       draw.text(g, `第 ${s.index + 1} 段`, 830, 450, 36, '#ffe066')
       if (hunter) draw.avatar(g, hunter, 600, 540, 50)
-      draw.text(g, `${this.name(s.hunterId)} 駕駛飛碟！`, 880, 520, 48, '#fff')
-      draw.text(g, `其他人快逃！ ${Math.ceil(s.playStart - this.now)}`, 880, 585, 32, '#b8ff6b', 'center', 700)
+      const introLine = (name: string) => `${name} 駕駛飛碟！`
+      const measure = draw.canvasMeasure(g, 800)
+      const fittedIntro = draw.fitLabel((name, size) => measure(introLine(name), size), this.name(s.hunterId), 540, 48, 22)
+      draw.text(g, introLine(fittedIntro.text), 930, 520, fittedIntro.size, '#fff', 'center', 800)
+      draw.text(g, `其他人快逃！ ${Math.ceil(s.playStart - this.now)}`, 930, 585, 32, '#b8ff6b', 'center', 700)
     } else if (phase === 'closed' && s) {
       draw.roundRect(g, 480, 470, 700, 130, 32, 'rgba(30,20,80,0.85)', '#b8ff6b', 5)
       draw.text(g, '本段結束！等下一位駕駛…', 830, 535, 40, '#fff')

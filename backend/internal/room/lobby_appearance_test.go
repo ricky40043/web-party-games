@@ -11,7 +11,7 @@ func TestConfirmedLobbyAppearancePreservesIdentityAndDeduplicates(t *testing.T) 
 	r.Lock()
 	defer r.Unlock()
 	a, _ := s.AddPlayerWithCharacter(r, "A", "a", "pikachu")
-	b, _ := s.AddPlayerWithCharacter(r, "B", "b", "luffy")
+	b, _ := s.AddPlayerWithCharacter(r, "B", "b", "zoro")
 	now := time.Now().Add(5 * time.Second)
 	a.Lobby.X, a.Lobby.Z, a.Lobby.Facing = 1.2, -2.3, .7
 	original, peer := a.Lobby, b.Lobby
@@ -25,21 +25,21 @@ func TestConfirmedLobbyAppearancePreservesIdentityAndDeduplicates(t *testing.T) 
 	if a.Character != "goku" || first.AppearanceVersion != 1 || first.EntryAt <= original.EntryAt || first.EntryEnd-first.EntryAt != LobbyEntryDuration.Milliseconds() {
 		t.Fatal("first confirmed swap did not create arrival")
 	}
-	if err := r.ConfirmLobbyAppearance(a.ID, "", "luffy", &one, now.Add(5*time.Second)); err != nil {
+	if err := r.ConfirmLobbyAppearance(a.ID, "", "zoro", &one, now.Add(5*time.Second)); err != nil {
 		t.Fatal(err)
 	}
 	second := a.Lobby
-	if a.Character != "luffy" || second.AppearanceVersion != 2 || second.EntryAt <= first.EntryAt {
+	if a.Character != "zoro" || second.AppearanceVersion != 2 || second.EntryAt <= first.EntryAt {
 		t.Fatal("second confirmed swap did not create distinct arrival")
 	}
 	for _, duplicate := range []struct {
 		id string
 		v  *uint64
-	}{{"goku", &zero}, {"luffy", &one}, {"luffy", &two}} {
+	}{{"goku", &zero}, {"zoro", &one}, {"zoro", &two}} {
 		if err := r.ConfirmLobbyAppearance(a.ID, "", duplicate.id, duplicate.v, now.Add(10*time.Second)); err != nil {
 			t.Fatal(err)
 		}
-		if a.Lobby != second || a.Character != "luffy" {
+		if a.Lobby != second || a.Character != "zoro" {
 			t.Fatal("duplicate or same-character request replayed")
 		}
 	}

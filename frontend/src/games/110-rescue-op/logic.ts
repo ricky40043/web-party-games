@@ -422,7 +422,7 @@ export class RescueOpLogic {
     const details: Record<string, string> = {}
     for (const p of this.players) {
       scores[p.id] = p.score
-      const base = `🐾${p.animalsRescued} 📦${p.suppliesRescued}`
+      const base = `動物 ${p.animalsRescued}・補給箱 ${p.suppliesRescued}`
       details[p.id] = this.bonusAwarded ? `${base} ⭐+${TEAM_BONUS}` : base
     }
     return { scores, details }

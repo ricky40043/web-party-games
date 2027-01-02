@@ -288,7 +288,7 @@ class Turntable implements MiniGame {
     })
     const w = Math.max(64, Math.min(120, p.name.length * 18 + 20))
     draw.roundRect(g, x - w / 2, y + r.body.r + 8, w, 24, 12, 'rgba(0,0,0,0.55)')
-    draw.text(g, p.name.slice(0, 6), x, y + r.body.r + 20, 16, '#fff', 'center', 700)
+    draw.text(g, p.name, x, y + r.body.r + 20, 16, '#fff', 'center', 700, w - 12)
   }
 
   private drawScoreboard(g: CanvasRenderingContext2D) {
@@ -307,10 +307,13 @@ class Turntable implements MiniGame {
         if (!p || !r) return
         const yy = 130 + k * 46
         const xx = left ? 40 : 1790
+        const line = draw.fitNameLine(draw.canvasMeasure(g, 800), p.name, (n) => `${n} ${r.delivered}`, 320, 22)
+        draw.roundRect(g, left ? xx - 6 : xx - 386, yy - 21, 392, 42, 21, 'rgba(255,255,255,0.86)')
         draw.avatar(g, p, left ? xx + 18 : xx - 18, yy, 18)
-        draw.text(g, `${p.name.slice(0, 5)} ${r.delivered}`, left ? xx + 44 : xx - 44, yy, 22, '#3a2a10', left ? 'left' : 'right', 800)
+        draw.text(g, line.text, left ? xx + 44 : xx - 44, yy, line.size, '#3a2a10', left ? 'left' : 'right')
       })
     })
+    draw.roundRect(g, CX - 150, 76, 300, 40, 20, 'rgba(255,255,255,0.86)')
     draw.text(g, `⭐ ${this.logic.starPoints} 分　💎 ${GEM_VALUE} 分`, CX, 96, 24, '#7a3e00', 'center', 800)
   }
 

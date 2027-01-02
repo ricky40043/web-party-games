@@ -1,4 +1,5 @@
 import { batchOak } from './oak'
+import { closeRockShell, ROCK_SHELL_ID } from './rock-shell'
 import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js'
@@ -193,6 +194,7 @@ export class AssetManager {
           throw new Error('AssetManager disposed')
         }
         if (id === 'nature.tree.oak.01') batchOak(gltf.scene)
+        if (id === ROCK_SHELL_ID) closeRockShell(gltf.scene)
         this.loadedRoots.add(gltf.scene)
         this.diagnostics.push({
           id,

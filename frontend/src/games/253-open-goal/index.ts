@@ -12,6 +12,7 @@ private goalFx=[0,0]
  protected renderGame(_dt:number,now:number){for(let s=0;s<2;s++){if(this.started&&this.logic.goals[s]>this.goalFx[s]){const v=this.football.getWorldPosition(new THREE.Vector3());this.particles.spawnConfetti(v.x,1.8,v.z,24)}this.goalFx[s]=this.logic.goals[s]}const b=this.logic.ball;this.football.position.set(b.x,.04,b.z);this.football.rotation.y+=Math.hypot(b.vx,b.vz)*.08;for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,.05,p.z,now);const m=this.markers.get(id)!;m.position.set(p.x,.065,p.z);m.scale.setScalar(this.logic.owner===id?1.25:1)}this.snapshot(now,{ball:b,owner:this.logic.owner,goals:this.logic.goals,teamOf:this.logic.teamOf})}
 protected status(id:string){return this.logic.owner===id?'持球｜瞄準球門踢球':this.logic.owner&&this.logic.teamOf[this.logic.owner]!==this.logic.teamOf[id]?'靠近持球者搶球':'移動接球'}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+this.logic.goals[0]+'　：　'+this.logic.goals[1]+' 藍隊｜無門將',30)}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"253-open-goal",thumbnail:"⚽",instructions:["靠近足球自動持球。","按鍵沿面向射門，靠近持球敵人按鍵搶球。","無門將，進入球門得1分。"],controller:{"type":"joystick","actionButton":"踢球／搶球"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

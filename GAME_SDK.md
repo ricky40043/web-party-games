@@ -60,7 +60,7 @@ interface MiniGame {
 | `ctx.players` | 本回合名單：`{ id, name, color, character, avatar }[]`（順序固定，可當車道編號） |
 | `ctx.stage` | 1920×1080 的容器元素；`ctx.createCanvas()` 建立自動縮放的 canvas |
 | `ctx.practice` | 試玩回合 |
-| `ctx.duration` | 秒數（來自目錄，可在 `create` 內覆寫） |
+| `ctx.duration` | 整局上限秒數（目錄的 `timeLimit`，未填則為 `duration`；可在 `create` 內覆寫）。可調題數或秒數的遊戲，`timeLimit` 必須容得下最大設定，`duration` 只當預估值顯示 |
 | `ctx.random` | 以 `roundId` 為種子的亂數（同一回合重整主畫面也會得到相同關卡） |
 | `ctx.inputTime(input)` | 把輸入換算到伺服器時鐘；用戶端時間不可信時（偏差 >1 秒）退回 `serverTs` |
 | `ctx.now()` | 伺服器時鐘的現在 |

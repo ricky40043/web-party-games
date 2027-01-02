@@ -72,7 +72,7 @@ class Game extends ExpansionRound{
   this.engine.canvas.dataset.previewOrchard=JSON.stringify({current:this.ctx.players.findIndex(p=>p.id===this.logic.current),phase:this.logic.phase,die:face,queue:shown})
  }
  protected scores(){return this.logic.scores()}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.alive.includes(p.id)?'存活':'已淘汰']))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.alive.includes(p.id)?'存活到最後':'存活 '+this.logic.eliminated[p.id].toFixed(1)+' 秒']))}
  protected isOver(){return this.logic.phase==='over'}
  protected reconnect(){this.sync()}
  protected extraHud(g:CanvasRenderingContext2D){

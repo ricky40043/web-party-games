@@ -84,6 +84,8 @@ class JumpRope implements MiniGame {
       ch.setFacing(0)
       ch.setAnimation('idle', 1)
       this.engine.scene.add(ch.root)
+      // 7 人以上並排時名牌比站位寬，一高一低錯開才不會蓋掉隔壁的號碼
+      if (this.ctx.players.length >= 7 && i % 2) ch.liftLabel((ch.labelBox()?.h ?? 0.4) * 1.1)
       this.chars.set(p.id, ch)
       this.playerIndex.set(p.id, i)
     })

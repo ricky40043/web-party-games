@@ -86,6 +86,8 @@ class QuickDraw implements MiniGame {
       ch.setAnimation('idle', 1)
       this.engine.scene.add(ch.root)
       this.chars.set(p.id, ch)
+      // 七、八人並排時名牌會左右互壓，隔一個抬高一排
+      if (this.ctx.players.length >= 7 && i % 2) ch.liftLabel((ch.labelBox()?.h ?? 0.4) * 1.1)
 
       this.arsenal.arm(ch)
       const rig = attachWesternGear(this.engine.scene, ch, pos, p.hex)
@@ -156,7 +158,7 @@ class QuickDraw implements MiniGame {
       this.ctx.audio.hit()
       this.ctx.audio.beep(680, 0.06, 'triangle', 0.12)
       const ms = this.logic.players.get(input.playerId)!.reactMs!
-      this.ctx.sendToPlayers({ prompt: `🔫 砰！${ms} ms`, locked: true }, [input.playerId])
+      this.ctx.sendToPlayers({ prompt: `🔫 砰！${Math.round(ms)} ms`, locked: true }, [input.playerId])
       if (ch && rig) {
         // 朝自己正前方（鏡頭側）的街道出手
         this.arsenal.fire(ch, new THREE.Vector3(rig.x, 0.9, rig.z + 9))
@@ -268,7 +270,7 @@ class QuickDraw implements MiniGame {
         }
 
         const msg =
-          o?.kind === 'react' ? `第 ${o.rank} 名 +${o.points} 分（${o.ms} ms）` : o?.kind === 'false-start' ? '偷跑 0 分' : '沒拔槍 0 分'
+          o?.kind === 'react' ? `第 ${o.rank} 名 +${o.points} 分（${Math.round(o.ms)} ms）` : o?.kind === 'false-start' ? '偷跑 0 分' : '沒拔槍 0 分'
         this.ctx.sendToPlayers({ prompt: msg, score: `${pts} 分`, locked: true }, [p.id])
       })
       if (hasWinner) this.ctx.audio.score()
@@ -473,7 +475,7 @@ class QuickDraw implements MiniGame {
     // 5. 每位動物頭頂 3D 投影狀態徽章（毫秒數 / 偷跑 / 第1名）
     if (this.started) {
       this.engine.camera.updateMatrixWorld()
-      this.ctx.players.forEach((p) => {
+      this.ctx.players.forEach((p, i) => {
         const s = this.logic.players.get(p.id)
         const rig = this.rigs.get(p.id)
         if (!s || !rig) return
@@ -486,7 +488,7 @@ class QuickDraw implements MiniGame {
         if (phase === 'result') {
           const o = this.logic.lastResults[p.id]
           if (o?.kind === 'react') {
-            tag = o.rank === 1 ? `🏆 +${o.points}分 ${o.ms}ms` : `#${o.rank} +${o.points}分 ${o.ms}ms`
+            tag = o.rank === 1 ? `🏆 +${o.points}分 ${Math.round(o.ms)}ms` : `#${o.rank} +${o.points}分 ${Math.round(o.ms)}ms`
             tagBg = o.rank === 1 ? 'rgba(120, 53, 15, 0.92)' : 'rgba(15, 23, 42, 0.86)'
             tagBorder = o.rank === 1 ? '#facc15' : '#4ade80'
             tagColor = o.rank === 1 ? '#fde047' : '#86efac'
@@ -506,7 +508,7 @@ class QuickDraw implements MiniGame {
           tagBorder = '#f87171'
           tagColor = '#fecaca'
         } else if (s.reactMs !== null && phase === 'draw') {
-          tag = `🔫 ${s.reactMs} ms`
+          tag = `🔫 ${Math.round(s.reactMs)} ms`
           tagBg = 'rgba(6, 78, 59, 0.9)'
           tagBorder = '#34d399'
           tagColor = '#a7f3d0'
@@ -518,7 +520,9 @@ class QuickDraw implements MiniGame {
         this.projVec.project(this.engine.camera)
         if (this.projVec.z > 1) return
         const sx = (this.projVec.x * 0.5 + 0.5) * width
-        const sy = (-this.projVec.y * 0.5 + 0.5) * height
+        // 七、八人時名牌已一高一低，成績標籤再往上分兩排，不疊在一起也不蓋名牌
+        const raise = this.ctx.players.length >= 7 ? (i % 2 ? 110 : 60) : 0
+        const sy = (-this.projVec.y * 0.5 + 0.5) * height - raise
 
         const compact = this.ctx.players.length >= 6
         const fontSize = compact ? 22 : 26

@@ -106,6 +106,10 @@ export interface SnakeGameConfig {
 }
 
 export const DEFAULT_GRID_SIZE = 20
+/** 5 人以上沒選地圖時用大地圖，開場才有時間反應 */
+export const CROWD_GRID_SIZE = 30
+export const CROWD_PLAYERS = 5
+export const defaultGridSize = (players: number) => (players >= CROWD_PLAYERS ? CROWD_GRID_SIZE : DEFAULT_GRID_SIZE)
 export const DEFAULT_TICK_MS = 100
 export const DEFAULT_TICK_SEC = DEFAULT_TICK_MS / 1000
 export const DEFAULT_FOOD_COUNT = 3
@@ -143,31 +147,51 @@ export function normalizeDirection(dir: string | null | undefined): Direction | 
   return null
 }
 
-/** 對應原版 getSpawnConfigs，確保 2–8 人（甚至最多 20 人）出生點均勻分布且不重疊 */
-export function getSpawnConfigs(gridSize: number): Array<{ startX: number; startY: number; dir: Direction }> {
+export interface SpawnConfig {
+  startX: number
+  startY: number
+  dir: Direction
+}
+
+export const MAX_SPAWNS = 16
+
+/**
+ * 開場出生點。全員不操作時不會有人撞到別人，且每人撞牆前的路程相同：
+ * - 撞牆即死、4 人以下：四個角落繞同一個方向（路線不交會）。
+ * - 撞牆即死、5 人以上：每人一條直的跑道，上下交錯出發，跑道互不交叉。
+ * - 撞牆反彈：全員沿最外圈同方向前進；到牆角只剩一個方向可轉，不會隨機互撞。
+ */
+export function getSpawnConfigs(gridSize: number, count = MAX_SPAWNS, wallDeath = true): SpawnConfig[] {
   const m = 2
-  const c = Math.floor(gridSize / 2)
-  const far = gridSize - 1 - m
-  const q1 = Math.floor(gridSize / 4)
-  const q3 = Math.floor((gridSize * 3) / 4)
-  return [
-    { startX: m, startY: m, dir: 'RIGHT' },
-    { startX: far, startY: far, dir: 'LEFT' },
-    { startX: far, startY: m, dir: 'DOWN' },
-    { startX: m, startY: far, dir: 'UP' },
-    { startX: c, startY: m, dir: 'DOWN' },
-    { startX: m, startY: c, dir: 'RIGHT' },
-    { startX: far, startY: c, dir: 'LEFT' },
-    { startX: c, startY: far, dir: 'UP' },
-    { startX: q1, startY: m, dir: 'DOWN' },
-    { startX: q3, startY: m, dir: 'DOWN' },
-    { startX: q1, startY: far, dir: 'UP' },
-    { startX: q3, startY: far, dir: 'UP' },
-    { startX: m, startY: q1, dir: 'RIGHT' },
-    { startX: m, startY: q3, dir: 'RIGHT' },
-    { startX: far, startY: q1, dir: 'LEFT' },
-    { startX: far, startY: q3, dir: 'LEFT' },
-  ]
+  const last = gridSize - 1
+  const far = last - m
+  const n = Math.max(1, Math.min(MAX_SPAWNS, count))
+  if (!wallDeath) {
+    const perSide = Math.ceil(n / 4)
+    // 順時針四邊，o 為離該邊起點的格數；先排滿對邊，人少時距離最遠
+    const sides: Array<(o: number) => SpawnConfig> = [
+      (o) => ({ startX: o, startY: 0, dir: 'RIGHT' }),
+      (o) => ({ startX: last - o, startY: last, dir: 'LEFT' }),
+      (o) => ({ startX: last, startY: o, dir: 'DOWN' }),
+      (o) => ({ startX: 0, startY: last - o, dir: 'UP' }),
+    ]
+    return Array.from({ length: perSide }, (_, j) => m + Math.floor((j * last) / perSide))
+      .flatMap((o) => sides.map((side) => side(o)))
+  }
+  if (n <= 4) {
+    return [
+      { startX: m, startY: m, dir: 'RIGHT' },
+      { startX: far, startY: far, dir: 'LEFT' },
+      { startX: far, startY: m, dir: 'DOWN' },
+      { startX: m, startY: far, dir: 'UP' },
+    ]
+  }
+  return Array.from({ length: n }, (_, i) => {
+    const startX = Math.floor(((i + 0.5) * gridSize) / n)
+    return i % 2 === 0
+      ? { startX, startY: m, dir: 'DOWN' as const }
+      : { startX, startY: far, dir: 'UP' as const }
+  })
 }
 
 export function buildInitialBody(startX: number, startY: number, dir: Direction): GridPoint[] {
@@ -271,7 +295,7 @@ export class OnlineSnakeLogic {
     this.invincibleSec = config.invincibleSec ?? DEFAULT_INVINCIBLE_SEC
     this.corpseExpireSec = config.corpseExpireSec ?? DEFAULT_CORPSE_EXPIRE_SEC
 
-    const spawns = getSpawnConfigs(this.gridSize)
+    const spawns = getSpawnConfigs(this.gridSize, players.length, this.wallDeath)
     players.forEach((p, idx) => {
       const spawn = spawns[idx % spawns.length]!
       const snake: SnakeState = {

@@ -4525,7 +4525,7 @@
       "options": [
         {
           "key": "sinkMs",
-          "label": "浮島下沉前等待（毫秒）",
+          "label": "下沉階段長度（毫秒）",
           "values": [
             650,
             800,
@@ -4591,7 +4591,7 @@
       "options": [
         {
           "key": "collisionMs",
-          "label": "碰撞暈眩（毫秒）",
+          "label": "車輛互撞暈眩（毫秒）",
           "values": [
             200,
             350,
@@ -6764,6 +6764,7 @@
     {
       "number": 200,
       "gameId": "200-sand-vortex",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "coinStart",
@@ -7388,6 +7389,7 @@
     {
       "number": 219,
       "gameId": "219-ice-sculpture",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "stockPerPlayer",
@@ -7786,6 +7788,7 @@
     {
       "number": 231,
       "gameId": "231-cream-pie-duel",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "ammoCapacity",
@@ -7949,6 +7952,7 @@
     {
       "number": 236,
       "gameId": "236-kitchen-orders",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "cartStunMs",
@@ -8015,6 +8019,7 @@
     {
       "number": 238,
       "gameId": "238-caboose-clash",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "startingHealth",
@@ -8080,6 +8085,7 @@
     {
       "number": 240,
       "gameId": "240-quadrant-trap",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "rounds",
@@ -8112,6 +8118,7 @@
     {
       "number": 241,
       "gameId": "241-roller-jump",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "rollerCount",
@@ -8341,6 +8348,7 @@
     {
       "number": 248,
       "gameId": "248-canopy-fruit",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "fruitIntervalMs",
@@ -8839,6 +8847,7 @@
     {
       "number": 262,
       "gameId": "262-oasis-traps",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "spawnMs",
@@ -9005,7 +9014,7 @@
       "name": "冰場刺球生存",
       "controllerType": "joystick",
       "duration": 30,
-      "mechanic": "慣性滑行、三顆刺球在0/10/20秒投入並反彈加速；碰球淘汰，跳躍落地可暈眩對手。",
+      "mechanic": "慣性滑行、第一顆刺球在中央預警2.4秒後滾動，10/20秒各再投入一顆（提前2秒預警），反彈會加速；碰球淘汰，跳躍落地可暈眩對手。",
       "scaling": "2～8人共同競賽或同題獨立賽道",
       "tier": "P1",
       "category": "生存與障礙閃避",
@@ -9662,7 +9671,7 @@
       "name": "熔岩拼橋選塊",
       "controllerType": "joystick",
       "duration": 70,
-      "mechanic": "七輪10秒，四塊各有入口、出口及長度；左右選塊，確認後不可改，衝突或入口不符不前進。先跨越12格勝。",
+      "mechanic": "七輪10秒，橋塊各有入口、出口及長度，4 人以下四塊、5～6 人六塊、7～8 人八塊；搖桿選塊，確認後不可改，衝突或入口不符不前進。先跨越12格勝。",
       "scaling": "2～8人共享場地或平行同題",
       "tier": "P1",
       "category": "解謎、策略與心理戰",
@@ -9945,6 +9954,7 @@
     {
       "number": 295,
       "gameId": "295-waterway-scooters",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "coinCount",
@@ -10268,7 +10278,11 @@
             24,
             30
           ],
-          "default": 20
+          "default": 20,
+          "crowdDefault": {
+            "min": 5,
+            "value": 30
+          }
         },
         {
           "key": "foodCount",
@@ -10285,7 +10299,7 @@
       "controllerType": "multi-button",
       "duration": 90,
       "mechanic": "預設玩經典生存，吃食物長大，活到最後就贏。可在設定開啟射擊、加速和計時復活。",
-      "scaling": "1–8 人共用 20×20 或 24×24 全場地圖，單人試玩自動補 3 條電腦蛇",
+      "scaling": "1–8 人共用全場地圖，1–4 人 20×20、5 人以上 30×30，也可自選，單人試玩自動補 3 條電腦蛇",
       "tier": "P2",
       "category": "玩家攻防、碰撞與追捕",
       "minPlayers": 1,
@@ -10412,7 +10426,8 @@
       "name": "2種人連線版",
       "controllerType": "multi-button",
       "duration": 420,
-      "mechanic": "收錄 600 題台灣日常爭議題庫，公平輪流指派一位玩家當主角選擇 A/B（主角可換題最多 3 次），其餘玩家猜主角選項，即時揭曉統計與對比結果。",
+      "timeLimit": 2100,
+      "mechanic": "收錄 600 題台灣日常爭議題庫，公平輪流指派一位玩家當主角選擇 A/B（主角可換題最多 3 次），其餘玩家猜主角選項，主角得有作答猜題者的平均分（只有兩人時主角不得分、題數補成偶數），即時揭曉統計與對比結果。",
       "scaling": "支援 2–8 人，公平輪替主角、全場同步作答與統計",
       "tier": "P3",
       "category": "解謎、策略與心理戰",
@@ -10467,6 +10482,7 @@
       "name": "誰是臥底",
       "controllerType": "multi-button",
       "duration": 600,
+      "timeLimit": 2700,
       "mechanic": "收錄 800 組台灣在地化詞庫，私密派發平民詞／臥底詞／白板底牌；隨機點名輪流發言完畢後手機投票淘汰，直至平民或臥底陣營獲勝。",
       "scaling": "支援 2–8 人（3 人以上最佳，2 人試玩自動補 AI），動態配置臥底與白板人數",
       "tier": "P3",
@@ -10518,6 +10534,7 @@
       "name": "你畫我猜",
       "controllerType": "touchpad",
       "duration": 600,
+      "timeLimit": 1400,
       "mechanic": "收錄 300 題含 SVG 簡筆畫示範題庫，支援個人賽與分組賽；每回合一人當描述者口述繪畫線索，眾人手機畫布即時同步作畫並打字猜題或由描述者／主畫面判定答對。",
       "scaling": "支援 2–8 人，可選個人全體作畫或分組接力猜題",
       "tier": "P3",
@@ -10572,6 +10589,7 @@
       "name": "今日我最美",
       "controllerType": "single-button",
       "duration": 600,
+      "timeLimit": 1500,
       "mechanic": "內建 94 題（單人 72 題＋團體 22 題含火柴人站位示範圖），手機開相機拍照上傳後照片彈出於主畫面中央，收桌後房主點選 1–5 名得獎並展示得獎照片牆。",
       "scaling": "支援 2–8 人，單人各交一張或團體多人合體投稿合作加分",
       "tier": "P3",
@@ -10678,6 +10696,7 @@
       "name": "多人賓果大作戰",
       "controllerType": "touchpad",
       "duration": 360,
+      "timeLimit": 420,
       "mechanic": "持有隨機洗牌的 4×4／5×5 賓果卡，系統定時開號劃記並即時計算橫直斜連線數，搶先達目標線數勝出。",
       "scaling": "支援 1 人單機直玩與 2–8 人連線同步開號競速",
       "tier": "P3",
@@ -10732,6 +10751,7 @@
       "name": "限時記憶大挑戰",
       "controllerType": "multi-button",
       "duration": 300,
+      "timeLimit": 480,
       "mechanic": "展示 10 個原創高細節向量 SVG 場景後隱藏，手機同步四選一搶答 50 道細節記憶題並高亮揭曉位置。",
       "scaling": "支援 1 人單機直玩與 2–8 人連線同步搶答",
       "tier": "P1",
@@ -10784,6 +10804,7 @@
       "name": "冷知識大挑戰",
       "controllerType": "multi-button",
       "duration": 360,
+      "timeLimit": 750,
       "mechanic": "收錄 1,000 題台灣冷知識分類題庫，限時四選一搶答並依速度加成與連擊獎勵角逐冷知識王。",
       "scaling": "支援 1 人單機直玩與 2–8 人連線同步搶答",
       "tier": "P1",
@@ -10837,6 +10858,7 @@
       "name": "終極密碼",
       "controllerType": "multi-button",
       "duration": 300,
+      "timeLimit": 2700,
       "mechanic": "每局秘密鎖定範圍內炸彈數字，輪流輸入安全區間內整數逐步縮圈，猜中即引爆記中彈、其餘全員加分。",
       "scaling": "支援 1 人單機傳機輪流與 2–8 人連線縮圈",
       "tier": "P1",
@@ -10935,6 +10957,7 @@
       "name": "你問我答對決",
       "controllerType": "multi-button",
       "duration": 300,
+      "timeLimit": 400,
       "mechanic": "收錄 661 題問答題庫，支援個人對決與紅藍分隊搶答，首位答對享 +50 閃電獎。",
       "scaling": "支援 1 人單機挑戰與 2–8 人連線個人／紅藍分隊對決",
       "tier": "P1",
@@ -11091,7 +11114,8 @@
       "name": "注音挑戰",
       "controllerType": "multi-button",
       "duration": 300,
-      "mechanic": "內建 809 組 2–5 字注音聲母組合，限時聯想造詞，支援單機大螢幕主持判分或手機打字搶答。",
+      "timeLimit": 530,
+      "mechanic": "內建 809 組 2–5 字注音聲母組合，限時聯想造詞，支援單機大螢幕主持判分或手機打字搶答（參考詞自動給分，其他答案由主持人確認）。",
       "scaling": "支援單機大螢幕主持與 2–8 人連線（可切換口頭／打字模式）",
       "tier": "P3",
       "category": "觀察、記憶與問答",

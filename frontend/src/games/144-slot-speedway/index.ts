@@ -28,14 +28,14 @@ class Game extends ExpansionRound{
   else for(const x of [-4.6,4.6]){cylinder(g,.14,.7,0x7c4a2a,x,.35,-1.4);ball(g,.7,0x4d9a4a,x,1.2,-1.4)}
  }
  protected play(i:PlayerInput){if(i.inputType==='axis'&&this.finishAt===null)this.logic.set(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y))}
- protected simulate(dt:number,now:number){if(this.finishAt!==null)return;const e=this.logic.step(dt,now);for(const id of e.skids){const p=this.logic.players[id],r=this.cars.get(id)!,q=pose(p.distance,r.lane);this.spark(id,q.x,.4,q.z,0xfbbf24,12);this.ctx.audio.fail();this.prompt(id,'彎道超速！打滑')}for(const id of e.outs){this.ctx.audio.fail();this.prompt(id,'被套圈淘汰',undefined,true)}for(const id of e.finished){this.ctx.audio.success();this.prompt(id,'完成四圈！',undefined,true)}if(this.logic.over(now)){this.finishAt=now;this.ctx.sendToPlayers({locked:true,prompt:'比賽結束'})}}
+ protected simulate(dt:number,now:number){if(this.finishAt!==null)return;const e=this.logic.step(dt,now);for(const id of e.skids){const p=this.logic.players[id],r=this.cars.get(id)!,q=pose(p.distance,r.lane);this.spark(id,q.x,.4,q.z,0xfbbf24,12);this.ctx.audio.fail();this.prompt(id,'彎道超速！打滑')}for(const id of e.outs){this.ctx.audio.fail();this.prompt(id,'被套圈淘汰',undefined,true)}for(const id of e.finished){this.ctx.audio.success();this.prompt(id,'完成 '+this.logic.laps+' 圈！',undefined,true)}if(this.logic.over(now)){this.finishAt=now;this.ctx.sendToPlayers({locked:true,prompt:'比賽結束'})}}
  protected renderGame(_dt:number,now:number){for(const [id,r] of this.cars){const p=this.logic.players[id],q=pose(p.distance,r.lane),skid=now<p.skidUntil;r.g.position.set(q.x,.05,q.z);r.g.rotation.y=q.angle+(skid?Math.sin(now*24)*.95:0);r.g.visible=p.outAt===null||now-p.outAt<.75;this.chars.get(id)!.setAnimation(p.outAt!==null?'lose':skid?'hit':'idle')}
  this.engine.canvas.dataset.previewSpeedway=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
  protected scores(){return this.logic.scores()}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const r=this.logic.players[p.id];return [p.id,r.finishAt!==null?'完成四圈':r.outAt!==null?'套圈淘汰':(r.distance/LAP).toFixed(2)+' 圈']}))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const r=this.logic.players[p.id];return [p.id,r.finishAt!==null?'完成 '+this.logic.laps+' 圈':r.outAt!==null?'套圈淘汰':(r.distance/LAP).toFixed(2)+' 圈（'+r.distance.toFixed(2)+' m）']}))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'彎道減速',undefined,this.logic.players[id].outAt!==null||this.finishAt!==null)}
  protected extraHud(g:CanvasRenderingContext2D){const lap=Math.max(0,...Object.values(this.logic.players).map(p=>p.distance/LAP));draw.statusLine(g,'領先 '+Math.min(this.logic.laps,lap).toFixed(2)+' / '+this.logic.laps+' 圈｜彎道安全速度 '+SAFE,29)}
 }
-export default defineGame({gameId:'144-slot-speedway',thumbnail:'🏎️',instructions:['搖桿推得越遠油門越大，放開就減速，不需控制轉向。','橙色區域是彎道，進彎前降低油門避免打滑；落後整圈會淘汰。','率先完成四圈獲勝，60秒無人完賽則平手。'],controller:{type:'joystick'},scoring:{unit:'競速分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:'144-slot-speedway',thumbnail:'🏎️',instructions:({laps})=>['搖桿推得越遠油門越大，放開就減速，不需控制轉向。','橙色區域是彎道，進彎前降低油門避免打滑；落後整圈會淘汰。','率先'+(laps?'完成 '+laps+' 圈':'跑完指定圈數')+'獲勝，60秒無人完賽則平手。'],controller:{type:'joystick'},scoring:{unit:'競速分'},create:ctx=>new Game(ctx)})

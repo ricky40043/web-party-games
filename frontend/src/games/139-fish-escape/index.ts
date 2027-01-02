@@ -11,7 +11,7 @@ class Game extends ExpansionRound{
  for(const [i,p] of this.ctx.players.entries()){const x=(i-(n-1)/2)*2.25
  box(this.field,2.12,.03,(this.logic.finish+17)*SCALE,0x279eb8,x,-.2,-(this.logic.finish-17)*SCALE/2)
  for(let j=0;j<16;j++)box(this.field,.08,.07,.75,0xe2f8ff,x+1.1,-.13,3-j*2)
- for(const d of OBSTACLES){const y=-d*SCALE;ball(this.field,.39,0x343d4d,x,.12,y);for(let j=0;j<6;j++){const a=j*Math.PI/3;const spike=mesh(this.field,new THREE.ConeGeometry(.095,.24,5),mat(0xffc95e),x+Math.sin(a)*.42,.16,y+Math.cos(a)*.42);spike.rotation.set(Math.PI/2,0,-a)}ball(this.field,.095,0xfb7185,x,.47,y)}
+ for(const d of OBSTACLES)if(d<this.logic.finish){const y=-d*SCALE;ball(this.field,.39,0x343d4d,x,.12,y);for(let j=0;j<6;j++){const a=j*Math.PI/3;const spike=mesh(this.field,new THREE.ConeGeometry(.095,.24,5),mat(0xffc95e),x+Math.sin(a)*.42,.16,y+Math.cos(a)*.42);spike.rotation.set(Math.PI/2,0,-a)}ball(this.field,.095,0xfb7185,x,.47,y)}
  const rig=new THREE.Group();rig.position.x=x;this.field.add(rig);const c=this.character(p.id,rig);c.root.scale.setScalar(.73);c.setFacing(Math.PI);this.rigs.set(p.id,rig)
  }
  box(this.field,w+1,.12,.6,0xfef3c7,0,-.09,-this.logic.finish*SCALE);for(let i=0;i<n*2;i++)box(this.field,.85,.12,.6,i%2?0x334155:0xf8fafc,(i-(n*2-1)/2)*1.125,-.06,-this.logic.finish*SCALE)
@@ -43,7 +43,7 @@ class Game extends ExpansionRound{
  for(const [id,r] of this.rigs){const p=this.logic.players[id],c=this.chars.get(id)!;r.position.z=-p.pos*SCALE;r.position.y=p.outAt!==null?Math.max(-1.5,-(now-p.outAt)*3):now<p.diveUntil?-.85:.04+Math.sin(now*8)*.07;r.visible=p.outAt===null||now-p.outAt<.9;c.setAnimation(p.outAt!==null?'lose':p.finishAt!==null?'victory':now<p.stunUntil?'hit':p.speed>.4?'run':'idle')}
  this.engine.canvas.dataset.previewFish=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),obstacles:OBSTACLES,now})}
  protected scores(){return this.logic.scores()}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const s=this.logic.players[p.id];return [p.id,s.finishAt!==null?'逃出！':s.outAt!==null?'被追上':s.pos.toFixed(1)+' m']}))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const s=this.logic.players[p.id];return [p.id,s.finishAt!==null?'逃出！':s.outAt!==null?'被追上':s.pos.toFixed(2)+' m']}))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.15}
  protected reconnect(id:string){const p=this.logic.players[id];this.prompt(id,'連打游泳，閃避水雷',p.pos.toFixed(0)+' m',p.outAt!==null||this.finishAt!==null)}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'巨魚追擊｜距離終點 '+this.logic.finish+' m',29)}

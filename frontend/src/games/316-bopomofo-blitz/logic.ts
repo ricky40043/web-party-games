@@ -54,7 +54,8 @@ export interface WordWallEntry {
   playerName: string
   emoji: string
   hex: string
-  accepted: boolean
+  /** pending＝等主持人確認；expired＝來不及確認，不計分 */
+  status: 'pending' | 'accepted' | 'rejected' | 'expired'
   reason?: string
   matchedHint?: boolean
   elapsedSec: number
@@ -71,6 +72,8 @@ export interface RoundSummary {
   winningWord: string
   reason: 'host-correct' | 'typed' | 'timeout' | 'skipped'
   points: number
+  /** 這題結束時還沒確認、因此不計分的答案數 */
+  expiredCount: number
 }
 
 export interface BopomofoStanding {
@@ -115,8 +118,10 @@ export interface BopomofoPlayerView {
     text: string
     playerName: string
     emoji: string
-    accepted: boolean
+    status: WordWallEntry['status']
   }>
+  /** 自己正在等主持人確認的答案；order 從 1 起算 */
+  myPending: { text: string; order: number } | null
   /** 僅於 reveal / finished 階段公開參考答案 */
   reveal: {
     hint: string
@@ -127,6 +132,7 @@ export interface BopomofoPlayerView {
     wonByMe: boolean
     reason: RoundSummary['reason']
     points: number
+    expiredCount: number
   } | null
   /** 前一題非阻塞結果回顧（僅含已結束題目的參考詞） */
   lastSummary: {
@@ -155,6 +161,8 @@ export interface BopomofoPublicSnapshot {
   buzzQueue: BuzzRecord[]
   activeBuzzerId: string | null
   wordWall: WordWallEntry[]
+  /** 打字模式待確認的答案，依送出順序；主持人只能處理第一個 */
+  pendingAnswers: WordWallEntry[]
   /** 僅於 reveal / finished 階段公開當題 hint */
   currentReveal: RoundSummary | null
   /** 上一題已結束的回顧橫幅 */
@@ -178,15 +186,19 @@ export interface ActionResult {
     | 'duplicate'
     | 'no-target'
     | 'no-buzzer'
+    | 'pending'
+    | 'stale'
   message?: string
   winnerId?: string
   points?: number
   advanced?: boolean
   finished?: boolean
   matchedHint?: boolean
+  /** 已收下，等主持人確認 */
+  pending?: boolean
 }
 
-export type TickEvent = 'none' | 'timeout' | 'next-round' | 'finished'
+export type TickEvent = 'none' | 'typed' | 'timeout' | 'next-round' | 'finished'
 
 interface PlayerStats {
   score: number
@@ -302,6 +314,8 @@ export class BopomofoEngine {
   elapsedInRound = 0
   buzzQueue: BuzzRecord[] = []
   wordWall: WordWallEntry[] = []
+  /** 打字模式依送出順序排隊的答案，每人最多一個 */
+  private pendingQueue: WordWallEntry[] = []
   currentReveal: RoundSummary | null = null
   lastSummary: RoundSummary | null = null
   selectedPlayerId: string | null = null
@@ -377,6 +391,7 @@ export class BopomofoEngine {
     this.elapsedInRound = 0
     this.buzzQueue = []
     this.wordWall = []
+    this.pendingQueue = []
     this.currentReveal = null
     this.usedWordsInRound.clear()
     this.clearPlayerMessages()
@@ -435,13 +450,20 @@ export class BopomofoEngine {
     return { ok: true, winnerId: player.id }
   }
 
-  /** 手機端送出中文詞彙（mode 1），第一位合法且不重複的詞彙直接 +100 */
+  /**
+   * 手機端送出中文詞彙（mode 1）。答案依送出順序排隊：
+   * 輪到時若是參考詞就自動給分，其他詞要主持人按「通過」才給分，先送出的人不會被後面的人插隊。
+   */
   submitWord(playerId: string, rawText: unknown): ActionResult {
     if (this.phase !== 'playing') return { ok: false, reason: 'not-playing', message: '本題已結束，請等待下一題' }
     if (this.inputMode !== 1) return { ok: false, reason: 'wrong-mode', message: '本局為口頭搶答模式，請按搶答按鈕' }
     const player = this.players.find((p) => p.id === playerId)
     const st = this.stats.get(playerId)
     if (!player || !st) return { ok: false, reason: 'unknown-player', message: '找不到玩家' }
+
+    if (this.pendingQueue.some((w) => w.playerId === playerId)) {
+      return { ok: false, reason: 'pending', message: '你的上一個答案還在等主持人確認' }
+    }
 
     const combinedUsed = new Set<string>([...this.usedWordsInRound, ...this.usedWordsInGame])
     const check = validateTypedWord(rawText, this.letterCount, combinedUsed)
@@ -456,7 +478,7 @@ export class BopomofoEngine {
           playerName: player.name,
           emoji: player.emoji,
           hex: player.hex,
-          accepted: false,
+          status: 'rejected',
           reason: check.message,
           elapsedSec: Number(this.elapsedInRound.toFixed(2)),
         })
@@ -470,8 +492,7 @@ export class BopomofoEngine {
 
     const matchedHint = hintList(this.#currentCombo.hint).includes(check.normalized)
     this.usedWordsInRound.add(check.normalized)
-    this.usedWordsInGame.add(check.normalized)
-    this.wordWall.push({
+    const entry: WordWallEntry = {
       id: this.nextWordId++,
       text: check.text,
       normalized: check.normalized,
@@ -479,42 +500,95 @@ export class BopomofoEngine {
       playerName: player.name,
       emoji: player.emoji,
       hex: player.hex,
-      accepted: true,
+      status: 'pending',
       matchedHint,
       elapsedSec: Number(this.elapsedInRound.toFixed(2)),
-    })
+    }
+    this.wordWall.push(entry)
     if (this.wordWall.length > 24) this.wordWall = this.wordWall.slice(-24)
-
-    st.score += POINTS_CORRECT
-    st.correctCount += 1
+    this.pendingQueue.push(entry)
     st.lastError = ''
-    st.lastNotice = matchedHint ? '命中精選詞庫！+100 分' : '搶先送出！+100 分'
+    st.lastNotice = ''
+
+    if (this.resolveReferenceHead()) {
+      return { ok: true, winnerId: player.id, points: POINTS_CORRECT, matchedHint: true, finished: false }
+    }
+    this.bump()
+    return { ok: true, pending: true, finished: false }
+  }
+
+  /** 輪到的答案若是參考詞，不必等主持人，直接給分 */
+  private resolveReferenceHead(): boolean {
+    const head = this.pendingQueue[0]
+    if (!head?.matchedHint) return false
+    this.awardWord(head)
+    return true
+  }
+
+  /** 沒有輪到或來不及確認的答案一律不計分；回傳數量 */
+  private expirePending(): number {
+    const count = this.pendingQueue.length
+    for (const w of this.pendingQueue) w.status = 'expired'
+    this.pendingQueue = []
+    return count
+  }
+
+  /** 給分的唯一入口：只由參考詞比對或主持人的「通過」呼叫 */
+  private awardWord(entry: WordWallEntry) {
+    const st = this.stats.get(entry.playerId)
+    this.pendingQueue = this.pendingQueue.filter((w) => w !== entry)
+    entry.status = 'accepted'
+    this.usedWordsInGame.add(entry.normalized)
+    if (st) {
+      st.score += POINTS_CORRECT
+      st.correctCount += 1
+      st.lastError = ''
+      st.lastNotice = entry.matchedHint ? '命中參考詞！+100 分' : '主持人判定通過！+100 分'
+    }
+    const expiredCount = this.expirePending()
 
     const summary: RoundSummary = {
       round: this.round,
       initials: this.#currentCombo.initials,
       symbols: [...this.#currentCombo.symbols],
       hint: this.#currentCombo.hint,
-      winnerId: player.id,
-      winnerName: player.name,
-      winnerEmoji: player.emoji,
-      winningWord: check.text,
+      winnerId: entry.playerId,
+      winnerName: entry.playerName,
+      winnerEmoji: entry.emoji,
+      winningWord: entry.text,
       reason: 'typed',
       points: POINTS_CORRECT,
+      expiredCount,
     }
     this.lastSummary = summary
     this.currentReveal = summary
     this.phase = 'reveal'
     this.revealRemainingSec = REVEAL_HOLD_SEC
     this.bump()
+  }
 
-    return {
-      ok: true,
-      winnerId: player.id,
-      points: POINTS_CORRECT,
-      matchedHint,
-      finished: false,
+  /**
+   * 主持人判定打字答案（只由大螢幕呼叫，玩家的輸入不會走到這裡）。
+   * 只能處理排在最前面的那一個；entryId 對不上代表畫面已經換人，忽略這次點擊。
+   */
+  hostJudge(entryId: number, pass: boolean): ActionResult {
+    if (this.phase !== 'playing') return { ok: false, reason: 'not-playing' }
+    if (this.inputMode !== 1) return { ok: false, reason: 'wrong-mode' }
+    const head = this.pendingQueue[0]
+    if (!head || head.id !== entryId) return { ok: false, reason: 'stale' }
+    if (pass) {
+      this.awardWord(head)
+      return { ok: true, winnerId: head.playerId, points: POINTS_CORRECT, finished: false }
     }
+    this.pendingQueue.shift()
+    head.status = 'rejected'
+    head.reason = '主持人判定不通過'
+    const st = this.stats.get(head.playerId)
+    if (st) st.lastError = `「${head.text}」沒有通過，換一個詞再試！`
+    const next = this.pendingQueue[0]
+    if (this.resolveReferenceHead()) return { ok: true, winnerId: next.playerId, points: POINTS_CORRECT, finished: false }
+    this.bump()
+    return { ok: true, finished: false }
   }
 
   /** 房主按下「這位沒對，換下一位搶答者」 */
@@ -545,6 +619,9 @@ export class BopomofoEngine {
       const ev = this.advanceAfterReveal()
       return { ok: true, advanced: true, finished: ev === 'finished' }
     }
+
+    // 打字模式只能用 hostJudge 判定送出的詞，不能直接點人給分
+    if (this.inputMode === 1) return { ok: false, reason: 'wrong-mode', message: '打字模式請對送出的答案按「通過」或「不通過」' }
 
     let winnerId: string | undefined = targetPlayerId
     if (!winnerId) {
@@ -583,6 +660,7 @@ export class BopomofoEngine {
       winningWord: '',
       reason: 'host-correct',
       points: POINTS_CORRECT,
+      expiredCount: 0,
     }
     this.lastSummary = summary
 
@@ -617,6 +695,7 @@ export class BopomofoEngine {
       winningWord: '',
       reason: 'skipped',
       points: 0,
+      expiredCount: this.expirePending(),
     }
     this.lastSummary = summary
 
@@ -651,6 +730,12 @@ export class BopomofoEngine {
       this.elapsedInRound += dt
       this.remainingSec = Math.max(0, this.remainingSec - dt)
       if (this.remainingSec <= 0) {
+        // 時間到：主持人還沒確認的不給分；排隊中的參考詞不需要主持人，最早的那個照樣給分
+        const reference = this.pendingQueue.find((w) => w.matchedHint)
+        if (reference) {
+          this.awardWord(reference)
+          return 'typed'
+        }
         const summary: RoundSummary = {
           round: this.round,
           initials: this.#currentCombo.initials,
@@ -662,6 +747,7 @@ export class BopomofoEngine {
           winningWord: '',
           reason: 'timeout',
           points: 0,
+          expiredCount: this.expirePending(),
         }
         this.lastSummary = summary
         this.currentReveal = summary
@@ -691,6 +777,7 @@ export class BopomofoEngine {
   forceFinish(): void {
     this.phase = 'finished'
     this.revealRemainingSec = 0
+    this.expirePending()
     if (!this.currentReveal) {
       this.currentReveal = this.lastSummary
     }
@@ -740,6 +827,7 @@ export class BopomofoEngine {
     const standings = this.getStandings()
     const myRow = standings.find((r) => r.id === playerId)
     const active = this.getActiveBuzzer()
+    const pendingIdx = this.pendingQueue.findIndex((w) => w.playerId === playerId)
     const buzzIdx = this.buzzQueue.findIndex((b) => b.playerId === playerId)
     const revealVisible = (this.phase === 'reveal' || this.phase === 'finished') && this.currentReveal !== null
 
@@ -770,8 +858,9 @@ export class BopomofoEngine {
         text: w.text,
         playerName: w.playerName,
         emoji: w.emoji,
-        accepted: w.accepted,
+        status: w.status,
       })),
+      myPending: pendingIdx >= 0 ? { text: this.pendingQueue[pendingIdx].text, order: pendingIdx + 1 } : null,
       reveal: revealVisible && this.currentReveal
         ? {
             hint: this.currentReveal.hint,
@@ -782,6 +871,7 @@ export class BopomofoEngine {
             wonByMe: this.currentReveal.winnerId === playerId,
             reason: this.currentReveal.reason,
             points: this.currentReveal.points,
+            expiredCount: this.currentReveal.expiredCount,
           }
         : null,
       lastSummary: this.lastSummary
@@ -815,7 +905,8 @@ export class BopomofoEngine {
       initials: this.#currentCombo.initials,
       buzzQueue: [...this.buzzQueue],
       activeBuzzerId: active?.playerId ?? null,
-      wordWall: [...this.wordWall],
+      wordWall: this.wordWall.map((w) => ({ ...w })),
+      pendingAnswers: this.pendingQueue.map((w) => ({ ...w })),
       currentReveal: revealVisible && this.currentReveal ? { ...this.currentReveal } : null,
       lastSummary: this.lastSummary ? { ...this.lastSummary } : null,
       standings: this.getStandings(),

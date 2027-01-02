@@ -79,6 +79,7 @@ describe('058 價格猜猜', () => {
     expect(ans.has('d')).toBe(false)
     expect(g.scores()).toEqual({ a: 110, b: 110, c: 0, d: 0 })
     expect(g.details().d).toBe('沒有作答')
+    expect(g.details().a).toBe('1 題，平均誤差 10%・110 分')
   })
 
   it('沒按下就收到 down=0（上一題的心跳）不鎖定；本題開始前的輸入不算', () => {

@@ -12,7 +12,10 @@ import {
 import { realSeconds } from '@/sdk/time-scale'
 import {
   DEFAULT_FOOD_COUNT,
+  CROWD_GRID_SIZE,
+  CROWD_PLAYERS,
   DEFAULT_GRID_SIZE,
+  defaultGridSize,
   DIR_DELTA,
   OnlineSnakeLogic,
   formatDeathCause,
@@ -71,8 +74,8 @@ interface KillFeedItem {
 const BOARD_X = 90
 const BOARD_Y = 60
 const BOARD_SIZE = 960
-const HUD_X = 1100
 const HUD_W = 750
+const HUD_X = draw.safeRight(60, 208) - HUD_W
 const END_DELAY_SEC = 1.5
 
 class OnlineSnakeGame implements MiniGame {
@@ -100,7 +103,7 @@ class OnlineSnakeGame implements MiniGame {
     const boostEnabled = this.ctx.options?.boost === 1
     const wallDeath = this.ctx.options?.wallDeath === 0 ? false : true
     const rawGrid = this.ctx.options?.gridSize
-    const gridSize = rawGrid === 24 || rawGrid === 30 ? rawGrid : DEFAULT_GRID_SIZE
+    const gridSize = rawGrid === 20 || rawGrid === 24 || rawGrid === 30 ? rawGrid : defaultGridSize(this.ctx.players.length)
     const rawFood = this.ctx.options?.foodCount
     const foodCount = rawFood === 5 || rawFood === 8 ? rawFood : DEFAULT_FOOD_COUNT
 
@@ -763,14 +766,13 @@ class OnlineSnakeGame implements MiniGame {
   private drawSnakeNameTag(g: CanvasRenderingContext2D, snake: SnakeState, tile: number): void {
     const head = snake.body[0]
     if (!head) return
-    const label = snake.name.slice(0, 8)
+    const label = draw.fitLabel(draw.canvasMeasure(g, 700), snake.name, 190, 17, 12)
     const cx = BOARD_X + (head.x + 0.5) * tile
     const above = head.y > 1
     const ty = above ? BOARD_Y + head.y * tile - 18 : BOARD_Y + (head.y + 1) * tile + 18
 
     g.save()
-    g.font = '700 18px "PingFang TC","Noto Sans TC",system-ui,sans-serif'
-    const textW = g.measureText(label).width
+    const textW = draw.canvasMeasure(g, 700)(label.text, label.size)
     const boxW = textW + 26
     const boxH = 26
     const clampedX = Math.max(
@@ -793,7 +795,7 @@ class OnlineSnakeGame implements MiniGame {
     g.beginPath()
     g.arc(clampedX - boxW / 2 + 12, ty, 5, 0, Math.PI * 2)
     g.fill()
-    draw.text(g, label, clampedX + 6, ty + 1, 17, '#ffffff', 'center', 700)
+    draw.text(g, label.text, clampedX + 6, ty + 1, label.size, '#ffffff', 'center', 700)
     g.restore()
   }
 
@@ -992,7 +994,7 @@ class OnlineSnakeGame implements MiniGame {
       draw.text(g, roster?.emoji ?? '🤖', HUD_X + 94, y + rowH / 2 + 1, 22, '#ffffff', 'center', 700)
 
       // 玩家名稱與狀態
-      draw.text(g, entry.name.slice(0, 10), HUD_X + 132, y + 26, 25, '#ffffff', 'left', 800)
+      draw.text(g, entry.name, HUD_X + 132, y + 26, 25, '#ffffff', 'left', 800, 340)
 
       let statusText = '存活中'
       let statusColor = '#4ade80'
@@ -1106,10 +1108,13 @@ class OnlineSnakeGame implements MiniGame {
 export default defineGame({
   gameId: '300-online-snake',
   thumbnail: '🐍',
-  instructions: [
+  instructions: ({ gridSize }) => [
     '用手機上的四方向按鈕控制你的貪食蛇，支援連按 2 步轉向緩衝，但不能直接 180° 掉頭。',
     '吃紅色食物長大 +10 分；蛇死亡後身體會化為金色屍體食物（10 秒後消失），同樣可吃！',
     '避開牆壁和蛇身，正面碰頭會一起出局。預設玩經典生存，活到最後就贏！時間到先看誰還活著，再比長度。',
+    gridSize
+      ? `本局地圖 ${gridSize}×${gridSize} 格。`
+      : `1～${CROWD_PLAYERS - 1} 人用 ${DEFAULT_GRID_SIZE}×${DEFAULT_GRID_SIZE} 格地圖，${CROWD_PLAYERS} 人以上用 ${CROWD_GRID_SIZE}×${CROWD_GRID_SIZE} 格；主持人選過就照選的用。`,
   ],
   controller: {
     type: 'multi-button',

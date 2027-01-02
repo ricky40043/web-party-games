@@ -363,7 +363,7 @@ export class MemoryFlashEngine {
     for (const p of this.players) {
       const st = this.stats.get(p.id)!
       scores[p.id] = st.score
-      details[p.id] = `答對 ${st.correctCount}/${totalQ} 題`
+      details[p.id] = `答對 ${st.correctCount}/${totalQ} 題・${st.score} 分`
     }
     return { scores, details }
   }

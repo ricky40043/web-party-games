@@ -10,6 +10,8 @@ export interface UltimateCodeOptions {
   rounds?: number
   /** 每次出手倒數秒數 */
   turnSeconds?: number
+  /** 先手的名單位置；正式遊戲不填，由本局亂數抽 */
+  first?: number
 }
 
 export interface HistoryEntry {
@@ -175,6 +177,8 @@ export class UltimateCodeEngine {
       this.phase = 'finished'
     } else {
       this.startRound(1, 0)
+      // 先手由本局亂數決定，不固定名單首位
+      this.turnIndex = options.first ?? Math.floor(this.rng() * this.turnOrder.length) % this.turnOrder.length
     }
   }
 
@@ -490,7 +494,7 @@ export class UltimateCodeEngine {
   }
 
   /** 嚴格防作弊：guessing 階段絕不包含炸彈數字或 bomb 鍵 */
-  playerView(playerId: string): UltimateCodePlayerView {
+  playerView(playerId: string, precomputedStandings?: StandingEntry[]): UltimateCodePlayerView {
     const cur = this.currentPlayer()
     const last = this.history.length > 0 ? this.history[this.history.length - 1] : null
     const revealBoom = this.phase === 'boom' && this.lastBoom !== null
@@ -532,7 +536,7 @@ export class UltimateCodeEngine {
             survived: this.lastBoom.playerId !== playerId,
           }
         : null,
-      standings: this.getStandings(),
+      standings: precomputedStandings ?? this.getStandings(),
       lastError: this.getLastError(playerId),
     }
   }

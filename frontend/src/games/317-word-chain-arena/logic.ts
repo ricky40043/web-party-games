@@ -1,3 +1,4 @@
+import { nextTurn, turnBudget, turnsUneven, type TurnRotation } from '@/sdk/equal-turns'
 import { tiedRanks } from '@/sdk/ranks'
 import type { GameResult, RosterPlayer } from '@/sdk/types'
 import categoriesJson from './categories.json'
@@ -22,6 +23,8 @@ export interface WordChainOptions {
   turnSeconds?: number
   /** 總輪數（2 / 3 / 5） */
   rounds?: number
+  /** 先手的名單位置；正式遊戲不填，由本局亂數抽 */
+  first?: number
 }
 
 export interface WordEntry {
@@ -70,6 +73,7 @@ export interface WordChainPlayerView {
   turnSeconds: number
   remainingSec: number
   timerExpired: boolean
+  closing: boolean
   category: CategoryItem
   currentPlayerId: string
   currentPlayerName: string
@@ -99,6 +103,7 @@ export interface WordChainPublicSnapshot {
   turnSeconds: number
   remainingSec: number
   timerExpired: boolean
+  closing: boolean
   category: CategoryItem
   currentPlayerId: string
   currentPlayerName: string
@@ -158,6 +163,8 @@ interface PlayerState {
   score: number
   passes: number
   misses: number
+  /** 已用掉的出棒次數（成功或失誤） */
+  turns: number
   streak: number
   maxStreak: number
   online: boolean
@@ -228,7 +235,10 @@ export class WordChainEngine {
   lastEvent: WordChainEvent | null = null
 
   private currentIdx = 0
-  private roundStartIdx = 0
+  /** 收尾中：只讓次數較少的人補棒，補齊就結算 */
+  closing = false
+  /** 距離整局強制結算的秒數，由遊戲主迴圈更新 */
+  timeLeft = Infinity
   private wordSeq = 0
   private eventSeq = 0
   private usedNormalized = new Set<string>()
@@ -253,6 +263,7 @@ export class WordChainEngine {
         score: 0,
         passes: 0,
         misses: 0,
+        turns: 0,
         streak: 0,
         maxStreak: 0,
         online: true,
@@ -270,6 +281,8 @@ export class WordChainEngine {
     this.deck = shuffleWithRng(this.pool, this.rng)
     this.category = this.drawNextCategory()
     this.remainingSec = this.turnSeconds
+    // 先手由本局亂數決定，不固定名單首位
+    this.currentIdx = options.first ?? Math.floor(this.rng() * this.roster.length) % this.roster.length
     this.pushEvent('start', `第 1 輪主題：${this.category.title}`)
   }
 
@@ -327,15 +340,63 @@ export class WordChainEngine {
     }
   }
 
-  private findNextOnlineIdx(fromIdx: number): number {
-    const n = this.roster.length
-    if (n <= 1) return 0
-    for (let step = 1; step <= n; step++) {
-      const idx = (fromIdx + step) % n
-      const state = this.stateById.get(this.roster[idx].id)
-      if (state?.online) return idx
+  /** 出棒次數：成功與失誤都算一次 */
+  turnsOf(playerId: string): number {
+    return this.stateById.get(playerId)?.turns ?? 0
+  }
+
+  private rotation(): TurnRotation {
+    return {
+      ids: this.roster.map((p) => p.id),
+      turnsOf: (id) => this.turnsOf(id),
+      isOnline: (id) => this.stateById.get(id)?.online === true,
+      from: this.currentPlayerId,
+      closing: this.closing,
+      timeLeft: this.timeLeft,
+      turnSec: this.turnSeconds,
     }
-    return (fromIdx + 1) % n
+  }
+
+  /** 換下一位並重置倒數；次數已補齊且該收尾時直接結算。回傳是否已結束 */
+  private moveOn(): boolean {
+    this.timerExpired = false
+    this.remainingSec = this.turnSeconds
+    this.clearAllErrors()
+    if (this.isSoloHost) return false
+    if (!this.anyOnline()) {
+      this.currentIdx = (this.currentIdx + 1) % this.roster.length
+      return false
+    }
+    const next = nextTurn(this.rotation())
+    this.closing = next.closing
+    if (next.id === null) {
+      this.phase = 'finished'
+      this.remainingSec = 0
+      return true
+    }
+    this.currentIdx = this.roster.findIndex((p) => p.id === next.id)
+    return false
+  }
+
+  /** 收尾時的共用訊息；還沒進入收尾回傳空字串 */
+  private closingText(): string {
+    if (this.phase === 'finished') return '每人出棒次數相同，進入結算！'
+    return this.closing ? `補齊最後一圈，換 ${this.getCurrentPlayer().name}` : ''
+  }
+
+  /** 主持人按結算：還有人少一次就先補齊；補齊途中再按一次立即結束。回傳是否已結束 */
+  requestFinish(): boolean {
+    if (this.phase === 'finished') return true
+    if (this.isSoloHost || this.closing || !turnsUneven(this.rotation())) {
+      this.forceFinish()
+      return true
+    }
+    this.closing = true
+    const current = this.stateById.get(this.currentPlayerId)!
+    const most = Math.max(...[...this.stateById.values()].map((s) => s.turns))
+    if (!current.online || current.turns >= most) this.moveOn()
+    this.pushEvent('pass', `主持人收尾・${this.closingText()}`)
+    return false
   }
 
   private anyOnline(): boolean {
@@ -348,6 +409,7 @@ export class WordChainEngine {
   private applyPassSuccess(actorState: PlayerState, rawWord: string, hostAssisted: boolean): ActionResult {
     actorState.score += PASS_SCORE
     actorState.passes += 1
+    actorState.turns += 1
     actorState.streak += 1
     if (actorState.streak > actorState.maxStreak) actorState.maxStreak = actorState.streak
     actorState.lastError = ''
@@ -379,11 +441,15 @@ export class WordChainEngine {
       this.roundWords.shift()
     }
 
-    const nextIdx = this.findNextOnlineIdx(this.currentIdx)
-    this.currentIdx = nextIdx
-    this.remainingSec = this.turnSeconds
-    this.timerExpired = false
-    this.clearAllErrors()
+    const finished = this.moveOn()
+    if (this.closing) {
+      this.pushEvent(finished ? 'finish' : 'pass', `${actorState.player.name} 接詞成功 +${PASS_SCORE}！${this.closingText()}`, {
+        playerId: actorState.player.id,
+        playerName: actorState.player.name,
+        word: displayText || undefined,
+      })
+      return { ok: true, entry, finished }
+    }
 
     const nextPlayer = this.getCurrentPlayer()
     const eventText = this.isSoloHost
@@ -459,7 +525,10 @@ export class WordChainEngine {
     this.topicsPlayed += 1
     this.roundWords = []
     this.usedNormalized.clear()
-    this.remainingSec = this.turnSeconds
+    // 重新倒數不能讓後面的人補不完
+    this.remainingSec = this.isSoloHost
+      ? this.turnSeconds
+      : Math.min(this.turnSeconds, Math.max(this.remainingSec, turnBudget(this.rotation(), this.currentPlayerId)))
     this.timerExpired = false
     this.clearAllErrors()
     this.pushEvent('skip', `換新主題：${this.category.title}（已清空本輪詞語）`)
@@ -473,23 +542,30 @@ export class WordChainEngine {
     const state = this.stateById.get(current.id)
     if (state) {
       state.misses += 1
+      state.turns += 1
       state.streak = 0
       state.lastError = ''
     }
     this.streak = 0
-    this.clearAllErrors()
 
     const prefix = reason === 'timeout' ? `⏰ ${current.name} 逾時` : `失誤！${current.name}`
+    const who = { playerId: current.id, playerName: current.name }
 
-    if (this.round >= this.totalRounds) {
+    if (this.isSoloHost && this.round >= this.totalRounds) {
       this.phase = 'finished'
-      this.remainingSec = 0
       this.timerExpired = false
-      this.pushEvent('finish', `${prefix}・全部 ${this.totalRounds} 輪結束，進入結算！`, {
-        playerId: current.id,
-        playerName: current.name,
-      })
+      this.remainingSec = 0
+      this.clearAllErrors()
+      this.pushEvent('finish', `${prefix}・全部 ${this.totalRounds} 輪結束，進入結算！`, who)
       return { ok: true, finished: true, roundChanged: false }
+    }
+    // 最後一輪失誤後開始收尾，不讓先手多一次得分機會
+    if (this.round >= this.totalRounds) this.closing = true
+    // 接著上一棒輪下去；若每輪另選起始玩家，有人會多輪到好幾次
+    const finished = this.moveOn()
+    if (this.closing) {
+      this.pushEvent(finished ? 'finish' : reason, `${prefix}・${this.closingText()}`, who)
+      return { ok: true, finished, roundChanged: false }
     }
 
     this.round += 1
@@ -497,19 +573,7 @@ export class WordChainEngine {
     this.category = this.drawNextCategory(this.category.id)
     this.roundWords = []
     this.usedNormalized.clear()
-    this.remainingSec = this.turnSeconds
-    this.timerExpired = false
-
-    if (!this.isSoloHost) {
-      this.roundStartIdx = this.findNextOnlineIdx(this.roundStartIdx)
-      this.currentIdx = this.roundStartIdx
-    }
-
-    this.pushEvent(
-      reason,
-      `${prefix}記 1 次失誤！進入第 ${this.round} 輪：${this.category.title}`,
-      { playerId: current.id, playerName: current.name },
-    )
+    this.pushEvent(reason, `${prefix}記 1 次失誤！進入第 ${this.round} 輪：${this.category.title}`, who)
     return { ok: true, finished: false, roundChanged: true }
   }
 
@@ -546,12 +610,11 @@ export class WordChainEngine {
     const state = this.stateById.get(playerId)
     if (!state || state.online === online) return false
     state.online = online
-    if (!online && this.phase === 'playing' && !this.isSoloHost && this.currentPlayerId === playerId && this.anyOnline()) {
-      this.currentIdx = this.findNextOnlineIdx(this.currentIdx)
-      this.remainingSec = this.turnSeconds
-      this.timerExpired = false
-      const next = this.getCurrentPlayer()
-      this.pushEvent('disconnect', `${state.player.name} 暫時離線，輪到 ${next.name}`)
+    // 輪到的人離線就換人；全員離線後有人回來，也不停在離線的人身上
+    const current = this.getCurrentPlayer()
+    if (this.phase === 'playing' && !this.isSoloHost && !this.stateById.get(current.id)?.online && this.anyOnline()) {
+      const finished = this.moveOn()
+      this.pushEvent(finished ? 'finish' : 'disconnect', `${current.name} 暫時離線，${this.closingText() || `輪到 ${this.getCurrentPlayer().name}`}`)
       return true
     }
     return false
@@ -593,6 +656,7 @@ export class WordChainEngine {
       turnSeconds: this.turnSeconds,
       remainingSec: Math.round(this.remainingSec * 10) / 10,
       timerExpired: this.timerExpired,
+      closing: this.closing,
       category: this.category,
       currentPlayerId: current.id,
       currentPlayerName: current.name,
@@ -621,6 +685,7 @@ export class WordChainEngine {
       turnSeconds: this.turnSeconds,
       remainingSec: Math.round(this.remainingSec * 10) / 10,
       timerExpired: this.timerExpired,
+      closing: this.closing,
       category: this.category,
       currentPlayerId: current.id,
       currentPlayerName: current.name,
@@ -653,7 +718,7 @@ export class WordChainEngine {
       scores[p.id] = score
       details[p.id] = this.isSoloHost
         ? `接詞 ${passes} 棒・失誤 ${misses} 次・最高連勝 ${maxStreak}・共 ${this.topicsPlayed} 主題`
-        : `接詞 ${passes} 次・失誤 ${misses} 次・最高連勝 ${maxStreak}`
+        : `出棒 ${s?.turns ?? 0} 次・接詞 ${passes} 次・失誤 ${misses} 次・最高連勝 ${maxStreak}`
     }
     return { scores, details }
   }

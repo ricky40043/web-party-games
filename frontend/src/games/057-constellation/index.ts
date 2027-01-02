@@ -278,6 +278,11 @@ return {kind:'stars',aspect:FIELD_ASPECT,title:pz.shape.name,points:pz.stars.map
       return
     }
 
+    // 驗收機器人用：每人下一顆要點的星星（只在主畫面，不會送到手機）
+    this.engine.canvas.dataset.previewStars = JSON.stringify(this.logic.ids.map((id) => {
+      const { stars, order } = this.logic.puzzle
+      return this.logic.phase === 'playing' && !this.logic.hasFinished(id) ? stars[order[this.logic.progress.get(id)!]] ?? null : null
+    }))
     if (this.started) {
       const ev = this.logic.advance(now)
       if (ev === 'reveal') {
@@ -590,8 +595,9 @@ return {kind:'stars',aspect:FIELD_ASPECT,title:pz.shape.name,points:pz.stars.map
         ? QUESTION_TIME - (this.now - L.phaseStart)
         : REVEAL_TIME - (this.now - L.phaseStart)
     const timerText = L.phase === 'playing' ? `本題剩 ${Math.max(0, Math.ceil(realSeconds(left, this.ctx.timeScale)))} 秒` : '✨ 答案揭曉！'
-    draw.roundRect(g, width - 298, 22, 270, 52, 26, 'rgba(15, 23, 42, 0.78)', L.phase === 'playing' ? 'rgba(147, 197, 253, 0.65)' : '#facc15', 2.5)
-    draw.text(g, timerText, width - 163, 49, 27, L.phase === 'playing' ? '#ffffff' : '#fde047')
+    const right = draw.safeRight(22, 74)
+    draw.roundRect(g, right - 270, 22, 270, 52, 26, 'rgba(15, 23, 42, 0.78)', L.phase === 'playing' ? 'rgba(147, 197, 253, 0.65)' : '#facc15', 2.5)
+    draw.text(g, timerText, right - 135, 49, 27, L.phase === 'playing' ? '#ffffff' : '#fde047')
 
     // 2. 左側半透明星圖面板（目標星座形狀 + 每位玩家即時連線進度，不遮擋中右側 3D 星盤）
     const lx = 28
@@ -624,11 +630,12 @@ return {kind:'stars',aspect:FIELD_ASPECT,title:pz.shape.name,points:pz.stars.map
       const rankIdx = fin.indexOf(p.id)
 
       draw.roundRect(g, lx + 18, ry + 2, lw - 36, rowH - 6, 12, 'rgba(255, 255, 255, 0.07)', p.hex, 2)
-      draw.text(g, p.name.slice(0, 5), lx + 32, ry + rowH / 2 - 1, Math.min(20, rowH * 0.52), '#ffffff', 'left')
+      // 進度小條與右側結果保持淨空，名字依剩餘寬度縮字省略
+      const barX = lx + 178
+      const barW = Math.min(120, Math.max(88, lw - 332))
+      const nameMaxW = Math.max(48, barX - (lx + 32) - 10)
+      draw.text(g, p.name, lx + 32, ry + rowH / 2 - 1, Math.min(20, rowH * 0.52), '#ffffff', 'left', 800, nameMaxW)
 
-      // 進度小條
-      const barX = lx + 152
-      const barW = 148
       const barH = Math.max(10, Math.min(14, rowH * 0.34))
       const barY = ry + (rowH - barH) / 2 - 1
       draw.roundRect(g, barX, barY, barW, barH, barH / 2, 'rgba(255,255,255,0.14)')

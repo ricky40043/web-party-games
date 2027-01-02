@@ -608,7 +608,7 @@ export class MemoryLightsScene {
             : 'rgba(15, 23, 42, 0.72)'
         draw.roundRect(g, x, y, cardW, cardH, 18, bg, out ? '#64748b' : p.hex, 3.5)
 
-        draw.text(g, p.name.slice(0, 5), x + 18, y + cardH * 0.34, 26, out ? '#94a3b8' : '#ffffff', 'left')
+        draw.text(g, p.name, x + 18, y + cardH * 0.34, 26, out ? '#94a3b8' : '#ffffff', 'left', 800, cardW - 150)
         const icon = out ? '❌ 出局' : passed ? '✅ 過關' : `${best} 顆`
         draw.text(g, icon, x + cardW - 18, y + cardH * 0.34, 24, passed ? '#4ade80' : out ? '#f87171' : '#fde047', 'right')
 

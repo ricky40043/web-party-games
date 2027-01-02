@@ -16,11 +16,13 @@ export {
 export {
   PodiumRig,
   buildShowStage,
+  showStageCameraZ,
   createBalloonPost,
   createTree,
   drawHudRankBar,
   drawPodiumHud,
   rankByScores,
+  rankTeams,
   type RankItem,
   type ShowStageRefs,
 } from './stage'

@@ -13,6 +13,9 @@ export type TwoTypesPhase = 'answering' | 'reveal' | 'finished'
 
 export const TWO_TYPES_QUESTIONS: TwoTypesQuestion[] = questionsData as TwoTypesQuestion[]
 
+/** 猜中的基本分，另加最多 50 分速度加成 */
+export const BASE_POINTS = 100
+
 export interface TwoTypesOptions {
   questionCount: number
   answerSeconds: number
@@ -35,7 +38,10 @@ export interface TwoTypesRevealSummary {
   pctA: number
   pctB: number
   correctIds: string[]
-  subjectBonusLabel: string
+  /** 有作答的猜題者人數；主角拿他們的平均分 */
+  guesserCount: number
+  /** 這題用兩人局規則：主角不得分 */
+  duel: boolean
   subjectBonus: number
 }
 
@@ -43,6 +49,8 @@ export interface TwoTypesPlayerView {
   phase: TwoTypesPhase
   round: number
   totalRounds: number
+  /** 這題用兩人局規則：主角不得分 */
+  duel: boolean
   isSubject: boolean
   subjectId: string
   subjectName: string
@@ -129,14 +137,24 @@ export class TwoTypesEngine {
 
   phase: TwoTypesPhase = 'answering'
   round = 0
+  /** 實際題數；兩人局為了讓猜題次數相同，可能比設定多 1 題 */
+  totalRounds = 0
+  /** 這題開始時在場不超過 2 人，整題都用兩人局規則 */
+  duel = false
   currentQuestion: TwoTypesQuestion
   subjectId = ''
   rerollsLeft = 0
   remainingSec = 0
   answers = new Map<string, TwoTypesChoice>()
+  /** 每人作答當下的剩餘秒數；兩人局的速度加成用 */
+  private answeredAt = new Map<string, number>()
   online = new Set<string>()
   stats = new Map<string, TwoTypesPlayerStat>()
   lastReveal: TwoTypesRevealSummary | null = null
+
+  /** 目前這兩人對戰以來各當過幾次主角；換了對手就重算 */
+  private duelPair = ''
+  private duelSubjects = new Map<string, number>()
 
   private deck: number[] = []
   private deckPos = 0
@@ -191,19 +209,36 @@ export class TwoTypesEngine {
     }
     this.round = roundNumber
     this.phase = 'answering'
+    // 以題目開始時的在場人數決定規則，中途斷線或重連都到下一題才改變
+    const present = this.players.map((p) => p.id).filter((id) => this.online.has(id))
+    this.duel = present.length <= 2
+    const pair = present.length === 2
+    if (pair && this.duelPair !== present.join()) {
+      this.duelPair = present.join()
+      this.duelSubjects = new Map(present.map((id) => [id, 0]))
+    }
     this.subjectId = pickNextSubject(
       this.players.map((p) => p.id),
-      subjectCounts,
+      pair ? this.duelSubjects : subjectCounts,
       this.online,
       this.rng,
       prevSubject,
     )
     const subjectStat = this.stats.get(this.subjectId)
     if (subjectStat) subjectStat.subjectCount += 1
+    this.totalRounds = Math.max(this.round, this.opts.questionCount)
+    if (pair) {
+      this.duelSubjects.set(this.subjectId, this.duelSubjects.get(this.subjectId)! + 1)
+      // 剩下的題目輪完後若差一次，補 1 題讓兩人猜題次數相同；最多只補 1 題
+      const [a, b] = [...this.duelSubjects.values()]
+      const uneven = (Math.abs(a - b) + this.totalRounds - this.round) % 2
+      this.totalRounds = Math.min(this.opts.questionCount + 1, this.totalRounds + uneven)
+    }
     this.currentQuestion = this.drawQuestion()
     this.rerollsLeft = this.opts.maxRerolls
     this.remainingSec = this.opts.answerSeconds
     this.answers.clear()
+    this.answeredAt.clear()
     this.lastReveal = null
     for (const s of this.stats.values()) {
       s.lastEarned = 0
@@ -225,6 +260,7 @@ export class TwoTypesEngine {
     if (choice !== 'A' && choice !== 'B') return false
     if (this.answers.has(playerId)) return false
     this.answers.set(playerId, choice)
+    this.answeredAt.set(playerId, this.remainingSec)
     if (this.allActiveAnswered()) {
       this.reveal()
     }
@@ -238,6 +274,7 @@ export class TwoTypesEngine {
     this.rerollsLeft -= 1
     this.currentQuestion = this.drawQuestion()
     this.answers.clear()
+    this.answeredAt.clear()
     this.remainingSec = this.opts.answerSeconds
     return true
   }
@@ -251,6 +288,7 @@ export class TwoTypesEngine {
       if (!this.answers.has(p.id)) {
         const pick: TwoTypesChoice = this.rng() < 0.5 ? 'A' : 'B'
         this.answers.set(p.id, pick)
+        this.answeredAt.set(p.id, this.remainingSec)
         filled++
       }
     }
@@ -293,14 +331,17 @@ export class TwoTypesEngine {
 
     const guessers = this.players.filter((p) => p.id !== this.subjectId)
     const correctIds: string[] = []
-    const speedBonus = Math.round((this.remainingSec / Math.max(1, this.opts.answerSeconds)) * 50)
+    // 兩人局以猜題者自己的作答時間算速度加成，主角故意拖延也不會讓對手少得分；
+    // 3 人以上以揭曉時的剩餘時間計
+    const speedBonus = (id: string) =>
+      Math.round(((this.duel ? this.answeredAt.get(id) ?? 0 : this.remainingSec) / Math.max(1, this.opts.answerSeconds)) * 50)
 
     if (subjectChoice) {
       for (const p of guessers) {
         const stat = this.stats.get(p.id)!
         const pick = this.answers.get(p.id)
         if (pick === subjectChoice) {
-          const pts = 100 + speedBonus
+          const pts = BASE_POINTS + speedBonus(p.id)
           stat.score += pts
           stat.correctCount += 1
           stat.lastEarned = pts
@@ -312,15 +353,13 @@ export class TwoTypesEngine {
         }
       }
       const subjectStat = this.stats.get(this.subjectId)
-      let subjectBonus = 15
-      let subjectBonusLabel = '完成作答'
-      if (guessers.length > 0 && correctIds.length === 0) {
-        subjectBonus = 30
-        subjectBonusLabel = '最難猜'
-      } else if (guessers.length > 0 && correctIds.length * 2 >= guessers.length) {
-        subjectBonus = 30
-        subjectBonusLabel = '默契王'
-      }
+      // 主角得有作答的猜題者平均分（猜錯算 0 分，沒作答不列入），四捨五入到整數；沒人作答得 0 分。
+      // 主角與猜題者的期望分數相同，所以當主角次數不同也不吃虧。
+      const answered = guessers.filter((p) => this.answers.has(p.id))
+      // 兩人局的平均就是對手的分數，主角照拿會永遠同分，所以主角不得分。
+      const subjectBonus = answered.length && !this.duel
+        ? Math.round(answered.reduce((sum, p) => sum + this.stats.get(p.id)!.lastEarned, 0) / answered.length)
+        : 0
       if (subjectStat) {
         subjectStat.score += subjectBonus
         subjectStat.lastEarned = subjectBonus
@@ -334,7 +373,8 @@ export class TwoTypesEngine {
         pctA,
         pctB,
         correctIds,
-        subjectBonusLabel,
+        guesserCount: answered.length,
+        duel: this.duel,
         subjectBonus,
       }
     } else {
@@ -342,6 +382,15 @@ export class TwoTypesEngine {
         const stat = this.stats.get(p.id)!
         stat.lastEarned = 0
         stat.lastCorrect = null
+      }
+      // 兩人局主角沒選（含斷線）：有作答的猜題者直接拿基本分，否則主角不作答就能讓對手 0 分
+      const answered = guessers.filter((p) => this.answers.has(p.id))
+      if (this.duel) {
+        for (const p of answered) {
+          const stat = this.stats.get(p.id)!
+          stat.score += BASE_POINTS
+          stat.lastEarned = BASE_POINTS
+        }
       }
       this.lastReveal = {
         subjectId: this.subjectId,
@@ -351,7 +400,8 @@ export class TwoTypesEngine {
         pctA,
         pctB,
         correctIds: [],
-        subjectBonusLabel: '主角未作答',
+        guesserCount: answered.length,
+        duel: this.duel,
         subjectBonus: 0,
       }
     }
@@ -364,7 +414,7 @@ export class TwoTypesEngine {
       this.reveal()
       return false
     }
-    if (this.round >= this.opts.questionCount) {
+    if (this.round >= this.totalRounds) {
       this.phase = 'finished'
       return true
     }
@@ -384,7 +434,8 @@ export class TwoTypesEngine {
     return {
       phase: this.phase,
       round: this.round,
-      totalRounds: this.opts.questionCount,
+      totalRounds: this.totalRounds,
+      duel: this.duel,
       isSubject: playerId === this.subjectId,
       subjectId: this.subjectId,
       subjectName: subject?.name ?? '主角',

@@ -1,3 +1,4 @@
+import { nearest } from '@/sdk/nearest'
 import { physics } from '@/sdk'
 
 /** 寶藏廣場邏輯座標（1920×1080 畫布內） */
@@ -448,18 +449,12 @@ export class CoinRushLogic {
     // 8. 撿取判定（同幀多人重疊同一金幣/寶石袋，距離最近且未受鎖定者獲勝）
     const remaining: Loot[] = []
     for (const loot of this.loots) {
-      let winner: Collector | null = null
-      let bestDistSq = Infinity
-      for (const p of list) {
-        if (!this.canCollect(p.id, loot, now)) continue
+      const winner = nearest(list, p => {
+        if (!this.canCollect(p.id, loot, now)) return
         if (physics.circlesOverlap(p.body.x, p.body.y, p.body.r, loot.body.x, loot.body.y, loot.body.r)) {
-          const dSq = (p.body.x - loot.body.x) ** 2 + (p.body.y - loot.body.y) ** 2
-          if (dSq < bestDistSq) {
-            bestDistSq = dSq
-            winner = p
-          }
+          return (p.body.x - loot.body.x) ** 2 + (p.body.y - loot.body.y) ** 2
         }
-      }
+      }, this.rng)
       if (winner) {
         winner.score += loot.value
         if (loot.kind === 'gem') winner.gemsCollected++

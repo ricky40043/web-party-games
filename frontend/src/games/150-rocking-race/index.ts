@@ -17,7 +17,7 @@ class Game extends ExpansionRound{
  protected renderGame(_dt:number,now:number){for(const [id,r] of this.rigs){const p=this.logic.players[id],q=pose(p.distance,r.lane);r.root.position.set(q.x,.04,q.z);r.root.rotation.y=q.angle;r.horse.rotation.x=Math.sin(now*(4+p.speed))*.12*Math.min(1,p.speed/4);r.meter.scale.x=Math.max(.025,p.stamina/100);(r.meter.material as THREE.MeshStandardMaterial).color.setHex(p.exhausted?0xef4444:0x86efac);const c=this.chars.get(id)!;c.setAnimation(p.exhausted?'hit':'idle');c.pin({...barPins(r.grip,.24),hips:pinOn(r.horse,{x:0,y:1.1,z:-.14}).at,leftFoot:pinOn(r.horse,{x:.36,y:.62,z:.12}),rightFoot:pinOn(r.horse,{x:-.36,y:.62,z:.12})})}
  this.engine.canvas.dataset.previewRock=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
  protected scores(){return this.logic.scores()}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.players[p.id].distance.toFixed(1)+' m']))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.players[p.id].distance.toFixed(2)+' m']))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=.8}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'橙色加速｜藍色減速｜注意體力')}
 }

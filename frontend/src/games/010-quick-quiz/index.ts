@@ -643,11 +643,13 @@ class QuickQuiz implements MiniGame {
         .sort((x, y) => x[1].atMs - y[1].atMs)
       if (winners.length > 0) {
         const medals = ['🥇', '🥈', '🥉']
-        const summary = winners
-          .slice(0, 3)
+        const top = winners.slice(0, 3)
+        const measure = draw.canvasMeasure(g, 900)
+        const share = (1030 - measure('⚡ 最快答對：', 24) - measure('　', 24) * (top.length - 1)) / top.length
+        const summary = top
           .map(([id, a], idx) => {
-            const name = this.ctx.player(id)?.name.slice(0, 5) ?? ''
-            return `${medals[idx]}${name} +${a.points}`
+            const name = this.ctx.player(id)?.name ?? ''
+            return draw.fitNameLine(measure, name, (n) => `${medals[idx]}${n} +${a.points}`, share, 24, 24).text
           })
           .join('　')
         draw.roundRect(g, 110, 218, 1060, 42, 21, '#dcfce7', '#22c55e', 2.5)

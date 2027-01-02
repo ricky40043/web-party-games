@@ -73,8 +73,25 @@ function delayForPlayer(index: number): number {
   return 9000 + (index - 3) * 1500
 }
 
+/** 評選階段沒有倒數，要主持人在大螢幕點照片頒名次再確認；第一支手機的機器人順便代按 */
+async function hostJudge(page: Parameters<Bot>[0], host: Parameters<Bot>[2]) {
+  const confirm = host.locator('[data-act="confirm"]')
+  while (!(await roundOver(page))) {
+    if (await confirm.isVisible().catch(() => false)) {
+      await sleep(1500)
+      const cards = host.locator('[data-pick]')
+      const n = Math.min(5, await cards.count().catch(() => 0))
+      for (let i = 0; i < n; i++) await cards.nth(i).locator('.bty-photo-img').click({ timeout: 1500 }).catch(() => {})
+      await sleep(1500)
+      await confirm.click({ timeout: 1500 }).catch(() => {})
+    }
+    await sleep(600)
+  }
+}
+
 /** 今日我最美：產生 320×240 彩色漸層 JPEG 並透過 beauty-gallery-input 走真實 HTTP 上傳 */
-const bot: Bot = async (page, index) => {
+const bot: Bot = async (page, index, host) => {
+  if (index === 0) void hostJudge(page, host)
   let uploadCount = 0
   let uploadedThisCapture = false
 

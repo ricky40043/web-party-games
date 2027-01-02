@@ -14,6 +14,10 @@ export type SpyWinner = 'civilian' | 'spy' | null
 
 export const SPY_WORDS: SpyWordPair[] = wordsData as SpyWordPair[]
 
+/** 連續幾輪完全沒有真人投票就提前結束，判平手 */
+export const NO_VOTE_LIMIT = 2
+export const NO_VOTE_REASON = `連續 ${NO_VOTE_LIMIT} 輪沒有人投票，本局平手，全員並列第 1`
+
 export interface SpyOptions {
   spyCount: number
   blankCount: number
@@ -41,6 +45,8 @@ export interface SpyVoteResult {
   eliminatedRole: SpyRole | null
   isTie: boolean
   forcedBreakTie: boolean
+  /** 場上還有真人，卻沒有任何真人投票（電腦玩家的票不算） */
+  noVotes: boolean
 }
 
 export interface SpyPlayerView {
@@ -60,6 +66,8 @@ export interface SpyPlayerView {
   remainingSec: number
   candidates: { id: string; name: string; hex: string; isAI: boolean }[]
   winner: SpyWinner
+  /** 提前平手的原因；空字串代表沒有平手 */
+  drawReason: string
   civilianWord: string | null
   spyWord: string | null
   lastVoteResult: SpyVoteResult | null
@@ -119,7 +127,10 @@ export class SpyEngine {
   lastVoteResult: SpyVoteResult | null = null
   winner: SpyWinner = null
   remainingSec = 12
+  /** 因連續無人投票而提前平手 */
+  draw = false
   private consecutiveTies = 0
+  private consecutiveNoVotes = 0
 
   constructor(
     players: RosterPlayer[],
@@ -342,8 +353,12 @@ export class SpyEngine {
         this.consecutiveTies = 0
       }
     } else {
-      this.consecutiveTies += 1
+      // 完全無票會中斷連續平票，不能把前後兩次平票合算。
+      this.consecutiveTies = 0
     }
+
+    const noVotes = this.aliveSeats().some((s) => !s.isAI) && ![...this.votes.keys()].some((id) => !this.seat(id)?.isAI)
+    this.consecutiveNoVotes = noVotes ? this.consecutiveNoVotes + 1 : 0
 
     let eliminatedRole: SpyRole | null = null
     if (eliminatedId) {
@@ -362,10 +377,12 @@ export class SpyEngine {
       eliminatedRole,
       isTie,
       forcedBreakTie,
+      noVotes,
     }
     this.phase = 'vote_result'
     this.remainingSec = 6
-    this.checkWinner()
+    // 已經分出勝負就照勝負算，否則才判平手
+    if (!this.checkWinner() && this.consecutiveNoVotes >= NO_VOTE_LIMIT) this.draw = true
     return this.lastVoteResult
   }
 
@@ -385,7 +402,7 @@ export class SpyEngine {
   }
 
   nextRoundOrFinish(): boolean {
-    if (this.winner) {
+    if (this.winner || this.draw) {
       this.phase = 'finished'
       return true
     }
@@ -395,7 +412,7 @@ export class SpyEngine {
   }
 
   forceFinish() {
-    if (!this.winner) {
+    if (!this.winner && !this.draw) {
       // 未分勝負強制結算時，依剩餘反派決定
       const alive = this.aliveSeats()
       const villains = alive.filter((s) => s.role === 'spy' || s.role === 'blank').length
@@ -461,6 +478,7 @@ export class SpyEngine {
       remainingSec: Math.ceil(this.remainingSec),
       candidates,
       winner: isFinished ? this.winner : null,
+      drawReason: this.draw ? NO_VOTE_REASON : '',
       civilianWord: isFinished ? this.civilianWord : null,
       spyWord: isFinished ? this.spyWord : null,
       lastVoteResult: this.phase === 'vote_result' || isFinished ? this.lastVoteResult : null,
@@ -478,7 +496,7 @@ export class SpyEngine {
       const isVillain = s.role === 'spy' || s.role === 'blank'
       const won = (this.winner === 'civilian' && !isVillain) || (this.winner === 'spy' && isVillain)
       scores[p.id] = pts
-      details[p.id] = `${roleText[s.role]}・${won ? '勝' : '敗'}（${s.role === 'blank' ? '無詞' : s.word}）`
+      details[p.id] = `${roleText[s.role]}・${this.draw ? '平手' : won ? '勝' : '敗'}（${s.role === 'blank' ? '無詞' : s.word}）${s.alive ? '存活' : `第 ${s.eliminatedRound ?? this.round} 輪出局`}`
     }
     return { scores, details }
   }

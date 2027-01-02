@@ -23,7 +23,7 @@ const testCatalog = `{"games":[
  {"gameId":"g-b","number":2,"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"done"},
  {"gameId":"g-short","number":3,"minPlayers":2,"maxPlayers":8,"duration":1,"implementationStatus":"done"},
  {"gameId":"g-todo","number":4,"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"planned"},
- {"gameId":"g-beta","number":5,"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"in-progress"}]}`
+ {"gameId":"g-beta","number":5,"minPlayers":2,"maxPlayers":8,"duration":30,"timeLimit":90,"implementationStatus":"in-progress"}]}`
 
 type env struct {
 	srv *httptest.Server
@@ -51,11 +51,16 @@ type msg struct {
 	Data json.RawMessage `json:"data"`
 }
 
+// waitLimit 等不到就算失敗的上限。只是防止測試卡死，不是通過條件，電腦忙時也不該碰到。
+const waitLimit = 15 * time.Second
+
 type tc struct {
-	t    *testing.T
-	conn *websocket.Conn
-	in   chan msg
-	wmu  sync.Mutex
+	t     *testing.T
+	conn  *websocket.Conn
+	in    chan msg
+	wmu   sync.Mutex
+	kept  []msg // fence 途中讀到、還沒被取用的訊息
+	pings int
 	// 從 JOIN_SUCCESS / ROOM_CREATED 取得
 	roomID, playerID, token, hostToken string
 }
@@ -93,63 +98,110 @@ func (c *tc) send(typ string, data any) {
 	}
 }
 
+// next 取下一則訊息；連線已關閉回傳 false
+func (c *tc) next(deadline <-chan time.Time, want string) (msg, bool) {
+	c.t.Helper()
+	if len(c.kept) > 0 {
+		m := c.kept[0]
+		c.kept = c.kept[1:]
+		return m, true
+	}
+	select {
+	case m, ok := <-c.in:
+		return m, ok
+	case <-deadline:
+		c.t.Fatalf("等不到 %s", want)
+		return msg{}, false
+	}
+}
+
+func (m msg) data() map[string]any {
+	var out map[string]any
+	_ = json.Unmarshal(m.Data, &out)
+	return out
+}
+
 // expect 讀到指定類型為止（略過其他訊息）
 func (c *tc) expect(typ string) map[string]any {
 	c.t.Helper()
-	deadline := time.After(3 * time.Second)
+	deadline := time.After(waitLimit)
 	for {
-		select {
-		case m, ok := <-c.in:
-			if !ok {
-				c.t.Fatalf("連線已關閉，等不到 %s", typ)
-			}
-			if m.Type == typ {
-				var out map[string]any
-				_ = json.Unmarshal(m.Data, &out)
-				return out
-			}
-		case <-deadline:
-			c.t.Fatalf("等不到 %s", typ)
+		m, ok := c.next(deadline, typ)
+		if !ok {
+			c.t.Fatalf("連線已關閉，等不到 %s", typ)
+		}
+		if m.Type == typ {
+			return m.data()
 		}
 	}
 }
 
-// none 在 d 之內不應收到指定類型
-func (c *tc) none(typ string, d time.Duration) {
+// fence 送 PING 並讀到對應的 PONG，回傳途中的訊息。伺服器對同一條連線依序處理、依序送出，所以讀到 PONG 時：
+// 這條連線先前送的訊息都已處理並轉送完，伺服器先前排給這條連線的訊息也都收到了。
+// 不靠等待時間：電腦再慢也不會提早下結論。
+func (c *tc) fence() []msg {
 	c.t.Helper()
-	deadline := time.After(d)
+	c.pings++
+	id := float64(c.pings)
+	c.send("PING", map[string]any{"t": id})
+	deadline := time.After(waitLimit)
+	var got []msg
 	for {
-		select {
-		case m, ok := <-c.in:
-			if !ok {
-				return
-			}
-			if m.Type == typ {
-				c.t.Fatalf("不應收到 %s: %s", typ, m.Data)
-			}
-		case <-deadline:
+		m, ok := c.next(deadline, "PONG")
+		if !ok {
+			c.t.Fatal("連線已關閉，等不到 PONG")
+		}
+		if m.Type == "PONG" && m.data()["t"] == id {
+			return got
+		}
+		got = append(got, m)
+	}
+}
+
+// collect 等 senders 先前送出的訊息都處理完，回傳 c 收到的所有指定類型訊息
+func (c *tc) collect(typ string, senders ...*tc) []map[string]any {
+	c.t.Helper()
+	for _, s := range senders {
+		s.kept = s.fence() // 留給之後的 expect
+	}
+	out := []map[string]any{}
+	for _, m := range c.fence() {
+		if m.Type == typ {
+			out = append(out, m.data())
+		}
+	}
+	return out
+}
+
+// none 等 senders 先前送出的訊息都處理完，c 都不應收到指定類型
+func (c *tc) none(typ string, senders ...*tc) {
+	c.t.Helper()
+	if got := c.collect(typ, senders...); len(got) > 0 {
+		c.t.Fatalf("不應收到 %s: %v", typ, got)
+	}
+}
+
+// waitClosed 讀到連線被伺服器關閉為止
+func (c *tc) waitClosed() {
+	c.t.Helper()
+	deadline := time.After(waitLimit)
+	for {
+		if _, ok := c.next(deadline, "連線關閉"); !ok {
 			return
 		}
 	}
 }
 
-// collect 收集 d 時間內所有指定類型的訊息
-func (c *tc) collect(typ string, d time.Duration) []map[string]any {
-	out := []map[string]any{}
-	deadline := time.After(d)
-	for {
-		select {
-		case m, ok := <-c.in:
-			if !ok {
-				return out
-			}
-			if m.Type == typ {
-				var v map[string]any
-				_ = json.Unmarshal(m.Data, &v)
-				out = append(out, v)
-			}
-		case <-deadline:
-			return out
+// waitClients 等到伺服器只剩 n 條連線
+func (e *env) waitClients(t *testing.T, n int) {
+	t.Helper()
+	for end := time.Now().Add(waitLimit); ; time.Sleep(time.Millisecond) {
+		got := e.hub.HealthStats()["clients"]
+		if got == n {
+			return
+		}
+		if time.Now().After(end) {
+			t.Fatalf("伺服器應剩 %d 條連線，實際 %v", n, got)
 		}
 	}
 }
@@ -250,7 +302,7 @@ func TestEightPlayersFullMatch(t *testing.T) {
 		if !got[p.playerID] {
 			t.Fatalf("房主沒收到 %s 的輸入", p.playerID)
 		}
-		p.none("PLAYER_INPUT", 50*time.Millisecond) // 輸入只送房主
+		p.none("PLAYER_INPUT") // 輸入只送房主
 	}
 
 	scores := map[string]any{}
@@ -276,7 +328,7 @@ func TestEightPlayersFullMatch(t *testing.T) {
 		t.Fatal("重複結算應標 duplicate")
 	}
 	players[0].expect("ROUND_SETTLED") // 第一次結算的廣播
-	players[0].none("ROUND_SETTLED", 100*time.Millisecond)
+	players[0].none("ROUND_SETTLED")
 	standings := dup["snapshot"].(map[string]any)["match"].(map[string]any)["standings"].([]any)
 	if top := standings[0].(map[string]any); top["total"].(float64) != 100 {
 		t.Fatalf("重複結算後總分不應改變: %v", top)
@@ -365,7 +417,7 @@ func TestSoloMobileIdleOpponent(t *testing.T) {
 		t.Fatalf("不得偽造對手輸入: %v", d)
 	}
 	h.send("GAME_INPUT", map[string]any{"gameId": gid, "roundId": rid, "sequenceNumber": 2, "inputType": "press", "inputData": map[string]any{}})
-	h.none("PLAYER_INPUT", 100*time.Millisecond)
+	h.none("PLAYER_INPUT")
 	h.send("ROUND_RESULT", map[string]any{"roundId": rid, "scores": map[string]float64{a.playerID: 5, idleOpponentID: 0}})
 	d := h.expect("ROUND_SETTLED")
 	s := d["snapshot"].(map[string]any)
@@ -397,20 +449,20 @@ func TestRoomIsolation(t *testing.T) {
 
 	// 房間 1 的玩家拿房間 2 的 roundId（甚至在 payload 偽造 roomId）也進不去房間 2
 	p1[0].send("GAME_INPUT", map[string]any{"roomId": h2.roomID, "gameId": g2, "roundId": r2, "sequenceNumber": 1, "inputType": "press", "inputData": map[string]any{}})
-	h2.none("PLAYER_INPUT", 150*time.Millisecond)
-	h1.none("PLAYER_INPUT", 10*time.Millisecond)
+	h2.none("PLAYER_INPUT", p1[0])
+	h1.none("PLAYER_INPUT")
 
 	input(p1[0], g1, r1, 2, false, nil)
 	d := h1.expect("PLAYER_INPUT")
 	if d["playerId"] != p1[0].playerID {
 		t.Fatal("房間 1 的輸入應到房間 1")
 	}
-	h2.none("PLAYER_INPUT", 100*time.Millisecond)
+	h2.none("PLAYER_INPUT", p1[0])
 
 	// 房間 2 的廣播不會到房間 1
 	h2.send("ROUND_PAUSE", map[string]any{"roundId": r2})
 	p2[0].expect("ROUND_PAUSED")
-	p1[0].none("ROUND_PAUSED", 100*time.Millisecond)
+	p1[0].none("ROUND_PAUSED", h2)
 
 	// 房主 1 不能操作房間 2 的回合
 	h1.send("ROUND_RESULT", map[string]any{"roundId": r2, "scores": map[string]any{}})
@@ -430,18 +482,18 @@ func TestStaleAndDuplicateInputs(t *testing.T) {
 	input(ps[0], g, r1, 5, false, nil) // 重複
 	input(ps[0], g, r1, 3, false, nil) // 亂序舊的
 	input(ps[0], "g-b", r1, 9, false, nil)
-	h.none("PLAYER_INPUT", 150*time.Millisecond)
+	h.none("PLAYER_INPUT", ps[0])
 
 	h.send("ROUND_RESULT", map[string]any{"roundId": r1, "scores": map[string]any{}})
 	h.expect("ROUND_SETTLED")
 	input(ps[0], g, r1, 10, false, nil) // 已結算
-	h.none("PLAYER_INPUT", 100*time.Millisecond)
+	h.none("PLAYER_INPUT", ps[0])
 
 	h.send("NEXT_ROUND", nil)
 	h.expect("ROUND_NEXT")
 	r2, g2 := beginRound(t, h)
 	input(ps[1], g, r1, 1, false, nil) // 上一回合
-	h.none("PLAYER_INPUT", 100*time.Millisecond)
+	h.none("PLAYER_INPUT", ps[1])
 	input(ps[1], g2, r2, 1, false, nil)
 	h.expect("PLAYER_INPUT")
 
@@ -490,7 +542,9 @@ func TestReconnectAndSessionReplace(t *testing.T) {
 	a3.send("REJOIN_ROOM", map[string]any{"roomId": h.roomID, "playerId": a.playerID, "playerToken": a.token})
 	a3.expect("REJOIN_SUCCESS")
 	a2.expect("SESSION_REPLACED")
-	for _, d := range h.collect("PLAYER_CONNECTION", 300*time.Millisecond) {
+	a2.waitClosed()
+	e.waitClients(t, 4) // 主畫面、b、bad、a3；a2 的斷線已開始處理
+	for _, d := range h.collect("PLAYER_CONNECTION", a3) {
 		if d["connected"] == false {
 			t.Fatal("被取代的舊連線關閉時不應把玩家標成離線")
 		}
@@ -499,7 +553,7 @@ func TestReconnectAndSessionReplace(t *testing.T) {
 	// 被取代的舊連線送的輸入不會被轉送
 	r := snapshotRound(d)
 	input(a2, "g-a", r["roundId"].(string), 100, false, nil)
-	h.none("PLAYER_INPUT", 100*time.Millisecond)
+	h.none("PLAYER_INPUT", a3)
 	input(a3, "g-a", r["roundId"].(string), 101, false, nil)
 	h.expect("PLAYER_INPUT")
 }
@@ -549,13 +603,68 @@ func TestHostReloadRestartsRound(t *testing.T) {
 	}
 	h2.expect("SESSION_REPLACED")
 	// 舊的主畫面分頁被伺服器關掉，不能再操作
-	select {
-	case _, ok := <-h2.in:
-		for ok {
-			_, ok = <-h2.in
+	h2.waitClosed()
+}
+
+// 主畫面斷線時算出的結果：接回身分前送會被拒收，接回後重送才算，重複送只計一次。
+func TestHostResendsResultAfterReconnect(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	a, b := e.player(t, h.roomID), e.player(t, h.roomID)
+	rid, _ := startRound(t, h, []*tc{a, b}, []string{"g-a"})
+	result := map[string]any{"roundId": rid, "scores": map[string]float64{a.playerID: 2, b.playerID: 1}}
+	_ = h.conn.Close()
+	a.expect("ROUND_PAUSED")
+
+	h2 := e.dial(t)
+	h2.send("ROUND_RESULT", result)
+	if d := h2.expect("ERROR"); d["code"] != "NOT_IN_ROOM" {
+		t.Fatalf("接回前不應接受結算: %v", d)
+	}
+	h2.send("REJOIN_ROOM", map[string]any{"roomId": h.roomID, "hostToken": h.hostToken, "liveRoundId": rid})
+	h2.expect("REJOIN_SUCCESS")
+	h2.send("ROUND_RESULT", result)
+	if d := h2.expect("ROUND_SETTLED"); d["duplicate"] == true {
+		t.Fatal("第一次結算不應是重複")
+	}
+	a.expect("ROUND_SETTLED")
+
+	// 確認訊息沒收到又斷線、重整再送，都只會拿回第一次的結果
+	_ = h2.conn.Close()
+	h3 := e.dial(t)
+	h3.send("REJOIN_ROOM", map[string]any{"roomId": h.roomID, "hostToken": h.hostToken})
+	h3.expect("REJOIN_SUCCESS")
+	h3.send("ROUND_RESULT", map[string]any{"roundId": rid, "scores": map[string]float64{b.playerID: 9}})
+	d := h3.expect("ROUND_SETTLED")
+	if d["duplicate"] != true {
+		t.Fatal("重送應標示為重複")
+	}
+	for _, raw := range d["snapshot"].(map[string]any)["players"].([]any) {
+		p := raw.(map[string]any)
+		if want := map[string]float64{a.playerID: 100, b.playerID: 80}[p["id"].(string)]; p["total"] != want {
+			t.Fatalf("累計應為 %v，實際 %v", want, p["total"])
 		}
-	case <-time.After(2 * time.Second):
-		t.Fatal("被取代的主畫面連線應被關閉")
+	}
+	a.none("ROUND_SETTLED", h3)
+}
+
+// 手機換了連線、舊連線還沒斷：主畫面只會收到接回通知，新連線收得到之後的狀態。
+func TestPlayerTakeoverNotifiesHost(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	a, b := e.player(t, h.roomID), e.player(t, h.roomID)
+	rid, _ := startRound(t, h, []*tc{a, b}, []string{"g-a"})
+	h.collect("PLAYER_CONNECTION", a, b)
+	a2 := e.dial(t)
+	a2.send("REJOIN_ROOM", map[string]any{"roomId": h.roomID, "playerId": a.playerID, "playerToken": a.token})
+	a2.expect("REJOIN_SUCCESS")
+	got := h.collect("PLAYER_CONNECTION", a2)
+	if len(got) != 1 || got[0]["playerId"] != a.playerID || got[0]["connected"] != true {
+		t.Fatalf("主畫面應只收到一次接回: %v", got)
+	}
+	h.send("HOST_TO_PLAYERS", map[string]any{"roundId": rid, "targets": []string{a.playerID}, "state": map[string]any{"role": "spy"}})
+	if s := a2.expect("CONTROLLER_STATE")["state"].(map[string]any); s["role"] != "spy" {
+		t.Fatal(s)
 	}
 }
 
@@ -564,7 +673,6 @@ func TestDeadlineAbortsRound(t *testing.T) {
 	h := e.host(t)
 	a, b := e.player(t, h.roomID), e.player(t, h.roomID)
 	roundID, _ := startRound(t, h, []*tc{a, b}, []string{"g-short"})
-	time.Sleep(1300 * time.Millisecond)
 	d := a.expect("ROUND_ABORTED")
 	if d["reason"] != match.ReasonTimeout {
 		t.Fatal(d)
@@ -616,40 +724,54 @@ func TestKickPlayer(t *testing.T) {
 	}
 }
 
+// 灌 1000 則連續輸入：伺服器限速、不崩潰，房主收到的量有上限，而且每一則都有交代；
+// 別人的離散事件一則不少、順序不變。主畫面收得慢時也一樣。
 func TestHighFrequencyInputIsBounded(t *testing.T) {
-	e := newEnv(t)
-	h := e.host(t)
-	ps := []*tc{e.player(t, h.roomID), e.player(t, h.roomID)}
-	roundID, g := startRound(t, h, ps, []string{"g-a"})
+	for _, tt := range []struct {
+		name  string
+		stall time.Duration
+	}{{"正常", 0}, {"主畫面卡住 1.2 秒", 1200 * time.Millisecond}} {
+		t.Run(tt.name, func(t *testing.T) {
+			e, ln := newSlowEnv(t)
+			link := &slowLink{}
+			ln.next.Store(link)
+			h := e.host(t)
+			ps := []*tc{e.player(t, h.roomID), e.player(t, h.roomID)}
+			roundID, g := startRound(t, h, ps, []string{"g-a"})
+			link.stall.Store(time.Now().Add(tt.stall).UnixNano())
 
-	// 一秒內灌 1000 則連續輸入：伺服器限速、不崩潰、房主收到的量有上限
-	start := time.Now()
-	for i := 1; i <= 1000; i++ {
-		input(ps[0], g, roundID, i, true, map[string]any{"x": 0.5, "y": 0})
-	}
-	// 洪水之後的離散事件仍要能（在限速恢復後）送達且保序
-	time.Sleep(300 * time.Millisecond)
-	for i := 1; i <= 5; i++ {
-		input(ps[1], g, roundID, i, false, map[string]any{"n": i})
-	}
-	got := h.collect("PLAYER_INPUT", 800*time.Millisecond)
-	cont, disc := 0, []float64{}
-	for _, d := range got {
-		if d["continuous"] == true {
-			cont++
-		} else {
-			disc = append(disc, d["inputData"].(map[string]any)["n"].(float64))
-		}
-	}
-	elapsed := time.Since(start).Seconds()
-	if limit := int(60 + 40*elapsed + 5); cont > limit {
-		t.Fatalf("連續輸入應被限速：收到 %d 則，上限約 %d", cont, limit)
-	}
-	if e.hub.Stats.RateLimited.Load() == 0 {
-		t.Fatal("應記錄限速")
-	}
-	if fmt.Sprint(disc) != "[1 2 3 4 5]" {
-		t.Fatalf("離散事件應全部到達且保序: %v", disc)
+			const flood = 1000
+			start := time.Now()
+			for i := 1; i <= flood; i++ {
+				input(ps[0], g, roundID, i, true, map[string]any{"x": 0.5, "y": 0})
+			}
+			ps[0].fence()
+			elapsed := time.Since(start).Seconds()
+			for i := 1; i <= 5; i++ {
+				input(ps[1], g, roundID, i, false, map[string]any{"n": i})
+			}
+			cont, disc := 0, []float64{}
+			for _, d := range h.collect("PLAYER_INPUT", ps[1]) {
+				if d["continuous"] == true {
+					cont++
+				} else {
+					disc = append(disc, d["inputData"].(map[string]any)["n"].(float64))
+				}
+			}
+			st := &e.hub.Stats
+			limited, dropped := int(st.RateLimited.Load()), int(st.ContinuousDropped.Load())
+			detail := fmt.Sprintf("收到 %d、限速 %d、塞車丟棄 %d、拒收 %d、斷線 %d、歷時 %.2f 秒",
+				cont, limited, dropped, st.InputsRejected.Load(), st.SlowClientsKilled.Load(), elapsed)
+			if fmt.Sprint(disc) != "[1 2 3 4 5]" {
+				t.Fatalf("離散事件應全部到達且保序: %v（%s）", disc, detail)
+			}
+			if limit := int(60 + 40*elapsed + 1); cont+dropped > limit || limited == 0 {
+				t.Fatalf("連續輸入應被限速，上限約 %d（%s）", limit, detail)
+			}
+			if cont+dropped+limited != flood || st.InputsRejected.Load() != 0 || st.SlowClientsKilled.Load() != 0 {
+				t.Fatalf("%d 則輸入有不明去向（%s）", flood, detail)
+			}
+		})
 	}
 }
 
@@ -736,6 +858,15 @@ func TestBetaGameCanStartOnProduction(t *testing.T) {
 	if gameID != "g-beta" {
 		t.Fatalf("自選測試版應可直接開始，實際 %s", gameID)
 	}
+	r, err := e.hub.rooms.Get(h.roomID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Lock()
+	defer r.Unlock()
+	if d := r.Match.Round.Duration; d != 90 {
+		t.Fatalf("截止時間應依整局上限 90 秒，實際 %v", d)
+	}
 }
 
 func TestJoinSelectedCharacter(t *testing.T) {
@@ -783,7 +914,7 @@ func TestJoinRetryKeepsIdentity(t *testing.T) {
 	if ps := playersOf(b); len(ps) != 1 || ps[0].(map[string]any)["character"] != "fox" {
 		t.Fatalf("重試不應新增或改變玩家: %v", ps)
 	}
-	if n := len(h.collect("PLAYER_CONNECTION", 100*time.Millisecond)); n != 1 {
+	if n := len(h.collect("PLAYER_CONNECTION", p)); n != 1 {
 		t.Fatalf("房主只應看到一次加入，實際 %d", n)
 	}
 
@@ -851,7 +982,7 @@ func TestJoinOtherRoomStillLeavesCurrent(t *testing.T) {
 	p.expect("ROOM_UPDATED")
 	h1.send("UPDATE_SETTINGS", map[string]any{"rounds": 3})
 	h1.expect("ROOM_UPDATED")
-	p.none("ROOM_UPDATED", 100*time.Millisecond) // 不再收到舊房廣播
+	p.none("ROOM_UPDATED", h1) // 不再收到舊房廣播
 	p.send("SET_READY", map[string]any{"ready": true})
 	if d := p.expect("ROOM_UPDATED"); d["snapshot"].(map[string]any)["roomId"] != h2.roomID {
 		t.Fatalf("操作應作用在新房: %v", d)
@@ -883,7 +1014,7 @@ func TestLobbyInputIsolationAndReconnect(t *testing.T) {
 	if pa["x"].(float64) <= -3 || pb["x"].(float64) != 3 {
 		t.Fatal("lobby input must only move authenticated sender")
 	}
-	h.none("PLAYER_INPUT", 50*time.Millisecond)
+	h.none("PLAYER_INPUT", a)
 	a2 := e.dial(t)
 	a2.send("REJOIN_ROOM", map[string]any{"roomId": h.roomID, "playerId": a.playerID, "playerToken": a.token})
 	res := a2.expect("REJOIN_SUCCESS")
@@ -893,8 +1024,12 @@ func TestLobbyInputIsolationAndReconnect(t *testing.T) {
 	}
 	_, _ = startRound(t, h, []*tc{a2, b}, []string{"g-a"})
 	a2.send("LOBBY_INPUT", map[string]any{"action": "move", "x": 1, "z": 0})
-	h.none("LOBBY_STATE", 100*time.Millisecond)
-	h.none("PLAYER_INPUT", 100*time.Millisecond)
+	a2.kept = a2.fence()
+	for _, m := range h.fence() {
+		if m.Type == "LOBBY_STATE" || m.Type == "PLAYER_INPUT" {
+			t.Fatalf("遊戲中不應處理大廳操作: %s", m.Type)
+		}
+	}
 }
 
 func TestRoundOptionsValidatedAndBroadcast(t *testing.T) {
@@ -928,22 +1063,84 @@ func TestRTCSignalStaysInRoomWithServerIdentity(t *testing.T) {
 	if d := h1.expect("RTC_SIGNAL"); d["playerId"] != a.playerID {
 		t.Fatalf("信令身分應由伺服器決定: %v", d)
 	}
-	h2.none("RTC_SIGNAL", 100*time.Millisecond)
-	b.none("RTC_SIGNAL", 10*time.Millisecond)
+	h2.none("RTC_SIGNAL", a)
+	b.none("RTC_SIGNAL")
 
 	// 房主只能回給自己房間的那位玩家
 	h1.send("RTC_SIGNAL", map[string]any{"playerId": x.playerID, "signal": map[string]any{"sid": "s1"}})
-	x.none("RTC_SIGNAL", 100*time.Millisecond)
+	x.none("RTC_SIGNAL", h1)
 	h1.send("RTC_SIGNAL", map[string]any{"playerId": a.playerID, "signal": map[string]any{"sid": "s2"}})
 	if d := a.expect("RTC_SIGNAL"); d["signal"].(map[string]any)["sid"] != "s2" {
 		t.Fatalf("玩家應收到房主的回覆: %v", d)
 	}
-	b.none("RTC_SIGNAL", 100*time.Millisecond)
+	b.none("RTC_SIGNAL", h1)
 
 	// 被踢的人不能再送；過大的信令丟掉
 	b.send("RTC_SIGNAL", map[string]any{"signal": strings.Repeat("x", maxRTCSignal+1)})
 	h1.send("KICK_PLAYER", map[string]any{"playerId": a.playerID})
 	a.expect("KICKED")
 	a.send("RTC_SIGNAL", map[string]any{"signal": map[string]any{"sid": "s3"}})
-	h1.none("RTC_SIGNAL", 100*time.Millisecond)
+	h1.none("RTC_SIGNAL", a, b)
+}
+
+func TestTeamAverageFromCatalog(t *testing.T) {
+	e := newEnv(t)
+	e.hub.catalog = catalog.MustLoad()
+	h := e.host(t)
+	players := make([]*tc, 5)
+	scores := map[string]float64{}
+	teams := map[string]string{}
+	for i, raw := range []float64{1.0 / 3, 1, 4.0 / 3, 1, 1.0 / 3} {
+		p := e.player(t, h.roomID)
+		players[i] = p
+		scores[p.playerID] = raw
+		teams[p.playerID] = []string{"red", "blue"}[i%2]
+	}
+	rid, _ := startRound(t, h, players, []string{"231-cream-pie-duel"})
+	h.send("ROUND_RESULT", map[string]any{"roundId": rid, "scores": scores, "teams": teams})
+	result := h.expect("ROUND_SETTLED")["result"].(map[string]any)
+	entries := result["entries"].([]any)
+	if len(entries) != 5 {
+		t.Fatalf("結算應含五人: %v", entries)
+	}
+	for _, entry := range entries {
+		if entry.(map[string]any)["teamRank"] != float64(1) {
+			t.Fatalf("兩隊平均命中 2 次應並列: %v", entries)
+		}
+	}
+}
+
+// 主畫面替 8 位玩家逐一更新提示時，不能被一般訊息的限速丟掉，也不能連帶丟掉結算。
+func TestHostStateBurstKeepsEveryUpdateAndResult(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	players := make([]*tc, 8)
+	scores := map[string]float64{}
+	for i := range players {
+		players[i] = e.player(t, h.roomID)
+		scores[players[i].playerID] = float64(i)
+	}
+	rid, _ := startRound(t, h, players, []string{"g-a"})
+	for _, p := range players {
+		p.fence() // 開場的廣播先收完，佇列從空的開始；否則電腦忙時會進入塞車合併，那是另一個測試的範圍
+	}
+	const updates = 25 // 200 則，超過一般訊息的 80 則上限
+	for n := 1; n <= updates; n++ {
+		for _, p := range players {
+			h.send("HOST_TO_PLAYERS", map[string]any{"roundId": rid, "targets": []string{p.playerID}, "state": map[string]any{"n": n}})
+		}
+	}
+	h.send("ROUND_RESULT", map[string]any{"roundId": rid, "scores": scores})
+	for _, p := range players {
+		for n := 1; n <= updates; n++ {
+			got := p.expect("CONTROLLER_STATE")["state"].(map[string]any)["n"]
+			if got != float64(n) {
+				t.Fatalf("第 %d 則更新變成 %v", n, got)
+			}
+		}
+	}
+	h.expect("ROUND_SETTLED")
+	if n := e.hub.Stats.RateLimited.Load(); n != 0 {
+		t.Fatalf("主畫面更新被限速丟掉 %d 則", n)
+	}
 }

@@ -5,7 +5,7 @@ import { BatchStage } from '@/sdk/batch-176-stage'
 import { Logic } from './logic'
 class Game extends BatchStage<Logic>{
  protected logic!:Logic
- constructor(ctx:GameContext){super(ctx,"雙塔砲擊競速","搖桿瞄準積木｜大砲慢、小砲快")}
+ constructor(ctx:GameContext){super(ctx,"雙塔砲擊競速","搖桿瞄準積木｜巨砲打鄰格、小砲打單格")}
  private blocks:THREE.Mesh[][]=[[],[]];private reticles=new Map<string,THREE.Mesh>();private guns=new Map<string,THREE.Group>();private removedAt:number[][]=[Array(24).fill(-1),Array(24).fill(-1)]
  private blockX(side:number,i:number){return (side===0?-4.9:4.9)+(i%6-2.5)*.95}
  private blockY(i:number){return .62+Math.floor(i/6)*.94}
@@ -15,6 +15,11 @@ class Game extends BatchStage<Logic>{
  protected status(id:string){return (id===this.logic.solo?'巨砲｜鄰格爆破':'小砲｜精準單格')+'｜剩 '+this.logic.blocks[this.logic.side(id)].filter(Boolean).length+' 格'}
  protected visual(id:string){const p=this.logic.players[id];return {kind:'grid' as const,title:'塔面瞄準',rows:4,cols:6,cells:[3,2,1,0].flatMap(y=>Array.from({length:6},(_,x)=>{const i=y*6+x;return {text:this.logic.blocks[this.logic.side(id)][i]?'■':'',selected:p.cursor===i,muted:!this.logic.blocks[this.logic.side(id)][i],color:'#8cbcc1'}}))}}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'巨砲拆除 '+this.logic.total(0)+'/24　｜　小砲隊 '+this.logic.total(1)+'/24')}
+ protected details() {
+  const g = this.logic
+  const totals = ['巨砲 ' + g.total(0) + ' 塊', '小砲隊 ' + g.total(1) + ' 塊']
+  return Object.fromEntries(g.ids.map(id => [id, totals[g.side(id)]]))
+ }
  protected teams(){return this.logic.teamOf}
 }
-export default defineGame({gameId:"193-cannon-towers",thumbnail:"🧱",instructions:["兩方各有一座積木塔，用搖桿移動瞄準點，按發射拆除積木。","單人巨砲擊中中心及鄰格，但冷卻較長；多人小砲單格攻擊。","先拆光自己塔的隊伍勝，時間到比較已拆積木數。"],controller:{"type":"joystick","actionButton":"發射"},scoring:{unit:"分"},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"193-cannon-towers",thumbnail:"🧱",instructions: ({ cannonCooldownMs }) => ["兩方各有一座積木塔，用搖桿移動瞄準點，按發射拆除積木。","巨砲打中心和相鄰格，小砲打單格。"+(cannonCooldownMs ? `巨砲冷卻 ${cannonCooldownMs/1000} 秒。` : ""),"先拆光自己塔的隊伍勝，時間到比較已拆積木數。"],controller:{"type":"joystick","actionButton":"發射"},scoring:{unit:"分"},create:ctx=>new Game(ctx)})

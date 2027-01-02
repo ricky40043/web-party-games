@@ -1,3 +1,4 @@
+import { shuffle } from '@/sdk/random'
 import { resolveTrack3D, type Track3DDefinition } from './tracks'
 
 export type KartItemType = 'water_fly' | 'water_bomb' | 'banana' | 'nitro' | 'shield' | 'magnet'
@@ -201,9 +202,14 @@ export class BubbleKart3DLogic {
     const samples = this.track.samples
     const n = samples.length
 
-    participants.slice(0, 8).forEach((entry, idx) => {
-      const row = Math.floor(idx / 2)
-      const col = idx % 2 === 0 ? -1 : 1
+    const racers = participants.slice(0, 8)
+    // 前後排會影響名次，起跑格用本局亂數抽籤，不照名單順序
+    const grid = shuffle(racers.map((_, i) => i), random)
+
+    racers.forEach((entry, idx) => {
+      const slot = grid[idx]!
+      const row = Math.floor(slot / 2)
+      const col = slot % 2 === 0 ? -1 : 1
       const backStep = (n - ((row * 2 + 2) % n)) % n
       const sp = samples[backStep]!
       const lateral = col * 4.5
@@ -212,7 +218,7 @@ export class BubbleKart3DLogic {
       this.players.push({
         id: entry.id,
         isBot: entry.isBot,
-        slot: idx,
+        slot,
         x: sp.x + sp.rx * lateral,
         y: sp.y,
         z: sp.z + sp.rz * lateral,
@@ -239,7 +245,7 @@ export class BubbleKart3DLogic {
         item: null,
         lap: 0,
         sampleIndex: 0,
-        progress: -row * 2 - idx * 0.1,
+        progress: -row * 2 - slot * 0.1,
         finished: false,
         finishTime: null,
         hitsDealt: 0,
@@ -909,13 +915,15 @@ export class BubbleKart3DLogic {
 
   details(): Record<string, string> {
     const out: Record<string, string> = {}
+    const scores = this.scores()
     const ranked = this.getRankedPlayers()
     for (const id of this.humanIds) {
       const p = this.getPlayer(id)
       if (!p) continue
-      const rank = ranked.findIndex((r) => r.id === id) + 1
+      // 分數相同會並列得獎，說明文字也要寫同一個名次
+      const rank = ranked.findIndex((r) => r.id === id || scores[r.id] === scores[id]) + 1
       if (p.finished && p.finishTime !== null) {
-        out[id] = `第 ${rank} 名｜完賽 ${p.finishTime.toFixed(1)}s`
+        out[id] = `第 ${rank} 名｜完賽 ${p.finishTime.toFixed(2)}s`
       } else {
         out[id] = `第 ${rank} 名｜第 ${Math.min(this.lapCount, p.lap + 1)}/${this.lapCount} 圈`
       }

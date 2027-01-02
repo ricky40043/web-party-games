@@ -13,10 +13,10 @@ class Game extends ExpansionRound{
  protected play(i:PlayerInput){if(this.finishAt!==null)return;if(i.inputType==='axis')this.logic.move(i.playerId,Number(i.inputData?.x),this.now);if(i.inputType==='press'&&this.logic.boost(i.playerId,this.now)){this.ctx.audio.tick();this.prompt(i.playerId,'速度 '+this.logic.players[i.playerId].gear+' / 6')}}
  protected simulate(dt:number,now:number){if(this.finishAt!==null)return;for(const id of this.logic.step(dt,now)){this.ctx.audio.fail();const p=this.logic.players[id],r=this.rigs.get(id)!;this.spark(id,r.root.position.x+(p.lane-1)*1.5,r.root.position.y+.5,r.root.position.z+2.8,0xe0f2fe,9);this.prompt(id,'撞擊！速度重置')}if(this.logic.over(now)){this.finishAt=now;this.ctx.sendToPlayers({locked:true,prompt:'比賽結束'})}}
  protected renderGame(dt:number,now:number){for(const [id,r] of this.rigs){const p=this.logic.players[id];r.craft.position.x=THREE.MathUtils.lerp(r.craft.position.x,(p.lane-1)*1.5,Math.min(1,dt*15));r.craft.position.z=2.8;r.craft.position.y=.06+Math.sin(now*8)*.06;r.craft.rotation.y=now<p.stunUntil?now*16:0;this.chars.get(id)!.setAnimation(now<p.stunUntil?'hit':'idle')
- this.logic.obstacles.forEach((o,i)=>{const g=r.obstacles[i],d=o.distance-p.distance;g.visible=d>=-2&&d<26;g.position.set((o.lane-1)*1.5,.04,2.8-d*.27)});r.gears.forEach((g,i)=>(g.material as THREE.MeshStandardMaterial).color.setHex(i<p.gear?0x86efac:0x334155))}
+ this.logic.obstacles.forEach((o,i)=>{const g=r.obstacles[i],d=o.distance-p.distance;g.visible=o.distance<=this.logic.finish&&d>=-2&&d<26;g.position.set((o.lane-1)*1.5,.04,2.8-d*.27)});r.gears.forEach((g,i)=>(g.material as THREE.MeshStandardMaterial).color.setHex(i<p.gear?0x86efac:0x334155))}
  this.engine.canvas.dataset.previewRiver=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),obstacles:this.logic.obstacles,now})}
  protected scores(){return this.logic.scores()}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.players[p.id].finishAt!==null?'完賽':this.logic.players[p.id].distance.toFixed(1)+' m']))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.players[p.id].finishAt!==null?'完賽':this.logic.players[p.id].distance.toFixed(2)+' m']))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=.8}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'終點 '+this.logic.finish+' m｜六段速度')}
 }

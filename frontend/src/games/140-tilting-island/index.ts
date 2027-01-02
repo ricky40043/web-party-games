@@ -1,3 +1,4 @@
+import { survivalLabel } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,ball,box,mesh,mat,cylinder} from '@/sdk/expansion-round'
@@ -20,6 +21,9 @@ class Game extends ExpansionRound{
  this.shells.forEach((r,i)=>{const s=this.logic.shells[i];r.root.visible=!!s;if(s){r.root.position.set(s.x,0,s.y);r.ball.position.y=Math.max(.58,(s.at-now)*10);r.shadow.scale.setScalar(.8+.2*Math.sin(now*14))}})
  for(const [id,c] of this.chars){const p=this.logic.players[id],age=p.outAt===null?0:now-p.outAt;c.root.visible=p.outAt===null||age<1.05;c.root.position.set(p.x,p.outAt===null?this.logic.height(p,now):-age*age*4,p.y);if(Math.hypot(p.vx,p.vy)>.1)c.setFacing(Math.atan2(p.vx,p.vy));c.setAnimation(p.outAt!==null?'fall':now<p.stunUntil?'hit':p.jumpAt!==null?'jump':Math.hypot(p.vx,p.vy)>.25?'run':'idle')}
  this.engine.canvas.dataset.previewIsland=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),shells:this.logic.shells,now})}
+ protected details() {
+  return Object.fromEntries(Object.entries(this.logic.players).map(([id, p]) => [id, survivalLabel(p.outAt)]))
+ }
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.1}
  protected disconnect(id:string){this.logic.clear(id)}

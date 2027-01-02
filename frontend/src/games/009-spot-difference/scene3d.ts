@@ -617,7 +617,7 @@ export function renderSpotLedScreen(g: CanvasRenderingContext2D | null, st: Spot
     draw.roundRect(g, x, topY, cardW, cardH, 18, fill, stroke, found ? 4.5 : 3)
 
     draw.avatar(g, p, cx, topY + 34, 22)
-    draw.text(g, p.name.slice(0, compact ? 4 : 6), cx, topY + 74, compact ? 18 : 21, '#ffffff', 'center', 800)
+    draw.text(g, p.name, cx, topY + 74, compact ? 18 : 21, '#ffffff', 'center', 800, cardW - 14)
     draw.text(g, `${st.totalScore(p.id)} 分`, cx, topY + 104, compact ? 20 : 23, '#fde047', 'center', 900)
 
     let statusText = ''

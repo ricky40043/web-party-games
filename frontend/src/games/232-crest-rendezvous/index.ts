@@ -13,6 +13,7 @@ private joinFx=[0,0]
 protected status(id:string){const v=this.logic.carry[id];return this.now<this.logic.stun[id]?'電球暈眩':v>=0?'帶著 '+['金','綠','粉'][v]+'色半片回中央':'去拾取半片'}
 protected visual(id:string){const s=this.logic.teamOf[id],b=this.logic.banks[s];return {kind:'grid' as const,title:this.status(id)+'｜左右半片庫存',rows:2,cols:3,cells:b.flatMap(row=>row.map((n,c)=>({text:String(n),color:'#'+this.palette[c].toString(16)})))}}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+this.logic.points[0]+'｜藍隊 '+this.logic.points[1])}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"232-crest-rendezvous",thumbnail:"🛡️",instructions:["各側拾取半片，帶回中央接合台。","相同色左右半片湊成一枚徽章，單人隊交替走兩側。","避開移動電球，時間到徽章多者勝。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

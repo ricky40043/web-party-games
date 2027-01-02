@@ -1,3 +1,4 @@
+import { duelLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext} from '@/sdk'
 import {box,cylinder,mesh,mat} from '@/sdk/expansion-round'
@@ -13,6 +14,7 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){const front=Math.max(...this.logic.ids.filter(id=>!this.logic.players[id].out).map(id=>this.logic.players[id].z),0),origin=front-8;for(const id of this.logic.ids){const p=this.logic.players[id],age=this.logic.jump[id]-now,y=age>0?Math.sin(Math.min(1,age/.95)*Math.PI)*1.55:.14;this.actor(id,p.x,y,-(p.z-origin)*.8,now);const c=this.chars.get(id)!;c.root.visible=(!p.out||now-p.hit<.45)&&c.root.position.z<12;if(age>0&&!p.out)c.setAnimation('jump');tubePins(c,.52,.37);this.tubes.get(id)!.rotation.z=-p.dx*.16}this.ramps.forEach((m,i)=>{m.position.set(0,.12,-(this.logic.ramps[i]-origin)*.8);m.visible=Math.abs(m.position.z+3)<17});this.stumps.forEach((m,i)=>{const q=this.logic.stumps[i];m.position.set(q.x,0,-(q.at-origin)*.8);m.visible=Math.abs(m.position.z+3)<17});this.stripes.forEach((m,i)=>m.position.z=((i*2.1+origin*.8)%33.6)-19);this.trees.forEach((m,i)=>m.position.z=((i%9*3.8+origin*.8)%34)-20);this.snapshot(now,{solo:this.logic.solo,ramps:this.logic.ramps,stumps:this.logic.stumps,jump:this.logic.jump})}
  protected status(id:string){const p=this.logic.players[id];return p.out?'雪輪已破':(id===this.logic.solo?'刺輪｜追上對手':'逃生｜躲避刺輪')+'｜'+Math.floor(p.z)+'/'+this.logic.finishDistance+'m'}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'剩餘普通雪輪 '+this.logic.crew.filter(id=>!this.logic.players[id].out).length+'　｜　跳台空中免碰撞',27)}
+ protected details() { return duelLabels(this.logic, '刺輪', '逃生隊') }
  protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"209-snow-tube-chase",thumbnail:"🛷",instructions:["所有人沿雪坡前進，搖桿上推加速、下推減速，左右轉向。","單人刺輪靠近對手可刺破雪輪；跳台騰空時不會碰撞。","避開樹樁，任一普通雪輪到終點即逃生隊勝。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

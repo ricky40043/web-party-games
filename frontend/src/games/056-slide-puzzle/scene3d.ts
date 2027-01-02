@@ -349,8 +349,7 @@ export function renderSlideScreen({ g, pic, picSize, players, logic, slide, miss
     draw.text(g, `${i + 1}`, cardX + 16 + ar, headMidY + 1, Math.round(ar * 1.05), '#0f172a')
 
     const fontSize = Math.min(21, Math.max(14, Math.floor(cardW * 0.074)))
-    const maxName = cardW < 250 ? 4 : 6
-    draw.text(g, p.name.slice(0, maxName), cardX + 24 + ar * 2, headMidY, fontSize, '#ffffff', 'left')
+    draw.text(g, p.name, cardX + 24 + ar * 2, headMidY, fontSize, '#ffffff', 'left', 800, cardW - 44 - ar * 2 - fontSize * 5)
 
     const statText = rank !== null ? `🏆#${rank}` : `${correct}/${goalCount}・${s.moves}步`
     draw.text(g, statText, cardX + cardW - 12, headMidY, Math.max(13, fontSize - 1), rank !== null ? '#fde047' : '#7dd3fc', 'right')

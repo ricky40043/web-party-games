@@ -1,3 +1,4 @@
+import { soloLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,mesh,mat,cylinder} from '@/sdk/expansion-round'
@@ -12,6 +13,7 @@ class Game extends ExpansionRound{
  protected simulate(dt:number,now:number){this.logic.step(dt,now)}
  protected disconnect(id:string){this.logic.axis(id,0,0)}
  protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],c=this.chars.get(id)!,h=this.logic.jumpHeight(id, now);c.root.position.set(p.x,h+(id===this.logic.solo?.5:0),-p.y);c.root.visible=!p.out;this.faceMove(c,p.dx,-p.dy);c.setAnimation(h>.05?'jump':Math.hypot(p.dx,p.dy)>.15?'run':'idle')}this.rings.forEach((m,i)=>{const w=this.logic.waves[i];m.visible=!!w;if(w){m.scale.setScalar(w.r);(m.material as THREE.MeshStandardMaterial).color.setHex(w.force>2?0xfde047:0x9cefff)}});this.engine.canvas.dataset.previewWave=JSON.stringify({players:this.logic.ids.map(id=>({...this.logic.players[id],id})),solo:this.logic.solo,waves:this.logic.waves,now,pending:this.logic.pending})}
+ protected details() { return soloLabels(this.logic, this.logic.soloWon(), '船手', '岸邊隊') }
  protected scores(){return this.logic.scores()}protected teams(){return this.logic.teamOf}protected isOver(){return this.logic.over()||super.isOver()}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'船手 '+(this.ctx.player(this.logic.solo)?.name??'')+' ｜ 岸邊剩 '+this.logic.ids.filter(id=>id!==this.logic.solo&&!this.logic.players[id].out).length+' 人')}
 }

@@ -131,5 +131,5 @@ export class DragonLogic {
   }
   isOver(t:number){return this.defeatedAt!==null||t>=this.duration}
   scores(){return Object.fromEntries([...this.heroes].map(([id,h])=>[id,Math.round(h.damage*10)/10+(this.defeatedAt!==null?DEFEAT_BONUS:0)]))}
-  details(){return Object.fromEntries([...this.heroes].map(([id,h])=>[id,'傷害 '+Math.round(h.damage)+(this.defeatedAt!==null?'＋討伐獎勵':'')]))}
+  details(){return Object.fromEntries([...this.heroes].map(([id,h])=>[id,'傷害 '+(Math.round(h.damage*10)/10).toFixed(1)+(this.defeatedAt!==null?'＋討伐獎勵':'')]))}
 }

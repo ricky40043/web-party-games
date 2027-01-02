@@ -88,7 +88,10 @@ class TeamTug implements MiniGame {
       if (rate > 0) draw.roundRect(g, x + 25, y + 70, Math.max(24, 834 * Math.min(1, rate / 20)), 24, 12, t.color)
       t.members.forEach((id, k) => {
         const p = this.ctx.player(id)
-        if (p) draw.text(g, `${p.name.slice(0, 6)} ${(this.logic.power.get(id) ?? 0).toFixed(0)}`, x + (k + 0.5) * 884 / t.members.length, y + 135, 24, '#fff')
+        if (!p) return
+        const power = (this.logic.power.get(id) ?? 0).toFixed(0)
+        const line = draw.fitNameLine(draw.canvasMeasure(g, 800), p.name, (n) => `${n} ${power}`, 884 / t.members.length - 14, 24)
+        draw.text(g, line.text, x + (k + 0.5) * 884 / t.members.length, y + 135, line.size, '#fff')
       })
     })
     const lead = this.logic.position
@@ -166,7 +169,7 @@ class TeamTug implements MiniGame {
         const shook = this.now - (this.shookAt.get(id) ?? -9) < 0.15
         const lean = dir * (shook ? 14 : 6)
         draw.avatar(g, p, x + lean, groundY - 60, 40)
-        draw.text(g, p.name, x, groundY - 125, 24, '#173b17')
+        draw.text(g, p.name, x, groundY - 125, 24, '#173b17', 'center', 800, 76)
         draw.text(g, `${(this.logic.power.get(id) ?? 0).toFixed(0)}`, x, groundY + 40, 22, '#fff')
       })
       // 隊伍資訊卡

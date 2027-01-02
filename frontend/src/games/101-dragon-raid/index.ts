@@ -1,4 +1,4 @@
-import { defineGame,draw,type Canvas2D,type GameContext,type MiniGame,type PlayerInput } from '@/sdk'
+import { defineGame,draw,three,type Canvas2D,type GameContext,type MiniGame,type PlayerInput } from '@/sdk'
 import { ARENA,DragonLogic,FIRE_WARN,FIRE_ZONES,PART_NAME,WEAK_POINTS,DEFEAT_BONUS,inFire } from './logic'
 import { DragonScene } from './scene3d'
 class DragonRaid implements MiniGame {
@@ -89,8 +89,9 @@ class DragonRaid implements MiniGame {
     draw.roundRect(g,620,128,680,48,20,'rgba(15,24,30,.85)')
     draw.text(g,f?'噴火預警！撤出紅區 '+Math.max(0,f.warnAt+FIRE_WARN-this.now).toFixed(1)+'s':'弱點：'+PART_NAME[lit]+' ×3 · '+(this.logic.weakPointSeconds-this.now%this.logic.weakPointSeconds).toFixed(1)+'s',960,152,27,f?'#ff8760':'#ffe36a')
     if(this.scene?.engine.canvas.dataset.dragonAsset==='vinish-shadow-dragon')draw.text(g,'Shadow Dragon · vinish.dev · CC BY 4.0',40,968,16,'#b8acbd','left')
-    const n=this.ctx.players.length
-    this.ctx.players.forEach((p,i)=>{const h=this.logic.heroes.get(p.id)!;const w=1840/n,x=40+w*(i+.5);draw.roundRect(g,x-w/2+5,990,w-10,64,12,'rgba(15,24,30,.85)');draw.text(g,p.name+' · '+Math.round(h.damage),x,1022,Math.min(30,w/8),p.hex)})
+    const scores:Record<string,number>={},stats:Record<string,string>={}
+    this.logic.heroes.forEach((h,id)=>{scores[id]=h.damage;stats[id]='傷害 '+Math.round(h.damage)})
+    three.drawHudRankBar(g,this.ctx.players,three.rankByScores(this.ctx.players,scores,stats),width,height)
     if(this.over)draw.text(g,this.logic.hp===0?'討伐成功！':'時間到',960,230,60,'#ffe36a')
   }
   pause(){for(const id of this.logic.heroes.keys())this.logic.setStick(id,0,0)}

@@ -4,7 +4,6 @@ import {
   CROWN_LIFETIME,
   DEEP_LINE,
   JELLY_OXYGEN_LOSS,
-  OXYGEN_EMPTY_PENALTY,
   OXYGEN_MAX,
   SEA,
   SURFACE_LINE,
@@ -630,7 +629,7 @@ class TreasureDive implements MiniGame {
       const foot = this.toScreen(d.body.x, d.body.y + r + 20)
       const labelW = Math.min(116, Math.max(62, p.name.length * 16 + 20))
       draw.roundRect(g, foot.x - labelW / 2, foot.y - 12, labelW, 24, 12, 'rgba(4,28,56,0.82)', p.hex, 2)
-      draw.text(g, p.name.slice(0, 6), foot.x, foot.y, 16, '#ffffff', 'center', 700)
+      draw.text(g, p.name, foot.x, foot.y, 16, '#ffffff', 'center', 700, labelW - 12)
     }
 
     // 飄浮加減分
@@ -687,9 +686,9 @@ class TreasureDive implements MiniGame {
 export default defineGame({
   gameId: '077-treasure-dive',
   thumbnail: '🤿',
-  instructions: [
+  instructions: ({ oxygenPenalty }) => [
     '用搖桿自由潛入海底世界！中層撿珍珠貝 🐚 (+15)，深海沉船搶寶箱 💎 (+35) 與限時黃金皇冠 👑 (+60)',
-    `注意頭頂氧氣條！深海耗氧較快，記得游回頂部水面補氣；氧氣歸零會緊急上浮並扣 ${OXYGEN_EMPTY_PENALTY}（預設） 分`,
+    `注意頭頂氧氣條！深海耗氧較快，記得游回頂部水面補氣；氧氣歸零會緊急上浮${oxygenPenalty === undefined ? '並可能扣分' : oxygenPenalty ? `並扣 ${oxygenPenalty} 分` : '，但不扣分'}`,
     `小心慢速飄動的發光水母 🪼（碰到扣 ${JELLY_OXYGEN_LOSS}% 氧氣並震退），50 秒內最高分獲勝！`,
   ],
   controller: { type: 'joystick' },

@@ -77,7 +77,7 @@ describe('010 極速搶答 計分', () => {
     expect(g.answer('b', 0, 1600)).toBe('ok')
     g.tick(1, 2000)
     expect(g.scores()).toEqual({ a: -20, b: 100 })
-    expect(g.details()).toEqual({ a: '答對 0 題', b: '答對 1 題' })
+    expect(g.details()).toEqual({ a: '答對 0 題・-20 分', b: '答對 1 題・100 分' })
   })
 
   it('重複作答、非法選項、名單外玩家、公布後或上一題的晚到輸入都忽略', () => {
@@ -133,7 +133,7 @@ describe('010 極速搶答 流程', () => {
     expect(g.tick(1 + REVEAL_SEC, 3000)).toBe('end')
     expect(g.isOver()).toBe(true)
     expect(g.scores()).toEqual({ a: 100, b: 70 })
-    expect(g.details()).toEqual({ a: '答對 1 題', b: '答對 1 題' })
+    expect(g.details()).toEqual({ a: '答對 1 題・100 分', b: '答對 1 題・70 分' })
   })
 
   it('時間到就結束，作答中的題目照樣結算，之後不再收答案', () => {

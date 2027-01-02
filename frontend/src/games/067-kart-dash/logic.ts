@@ -584,14 +584,19 @@ export class KartDashLogic {
     return out
   }
 
+  /** 計分以 0.05 秒為一格；顯示的完賽時間也用同一格，並列的人才不會寫著不同秒數 */
+  shownFinish(finishedAt: number) {
+    return this.duration - Math.round(Math.max(0, this.duration - finishedAt) * 20) / 20
+  }
+
   details(): Record<string, string> {
     const out: Record<string, string> = {}
     for (const id of this.order) {
       const k = this.karts.get(id)!
       if (k.finishedAt !== null) {
-        out[id] = `🏁 ${this.lapCount} 圈（${k.finishedAt.toFixed(1)}s）`
+        out[id] = `🏁 ${this.lapCount} 圈（${this.shownFinish(k.finishedAt).toFixed(2)}s）`
       } else {
-        out[id] = `第 ${k.laps}/${this.lapCount} 圈（${Math.round(k.lapProgress * 100)}%）`
+        out[id] = `第 ${k.laps}/${this.lapCount} 圈（${(k.lapProgress * 100).toFixed(1)}%）`
       }
     }
     return out

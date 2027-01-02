@@ -1,3 +1,4 @@
+import { duelLabels } from '../result-labels'
 import * as THREE from 'three'
 import { defineGame,draw,type GameContext } from '@/sdk'
 import { box,ball,cylinder } from '@/sdk/expansion-round'
@@ -12,6 +13,7 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){this.crab.position.x=this.logic.crabX;this.arms.forEach((a,i)=>{const hit=this.logic.pending.find(q=>q.side===i),age=hit?hit.at-now:0;a.rotation.x=hit?-.15-Math.max(0,age)*1.5:0;const w=this.warnings[i];w.visible=!!hit;if(hit){w.position.x=hit.x;w.scale.setScalar(.9+.12*Math.sin(now*18))}});for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,id===this.logic.solo?.27:1.55,p.z,now)}this.snapshot(now,{solo:this.logic.solo,crew:this.logic.crew,crabX:this.logic.crabX,pending:this.logic.pending})}
  protected status(id:string){if(id===this.logic.solo)return '守方｜左右閃避';const i=this.logic.crew.indexOf(id);return (i===0?'攻方｜移動機械蟹':'攻方')+(this.logic.hammer(id)>=0?'｜'+(this.logic.crew.length===1?'搖桿左右選槌':this.logic.hammer(id)===0?'左槌':'右槌'):'')}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'守方：黃色落點預警｜攻方：移動＋分工槌擊',27)}
+ protected details() { return duelLabels(this.logic, '守方', '攻方') }
  protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"190-crab-hammers",thumbnail:"🦀",instructions:["單人沿碼頭左右移動，躲開機械蟹的左右槌。","攻方手機會顯示移動或槌擊職責；槌擊有落點預警及冷卻。","任一槌命中守方即攻方獲勝；30秒內閃過所有攻擊則守方勝。"],controller:{"type":"joystick","actionButton":"揮槌"},scoring:{unit:"分"},create:ctx=>new Game(ctx)})

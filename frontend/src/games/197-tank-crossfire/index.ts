@@ -11,6 +11,11 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){this.chars.forEach(c=>c.stepUp(0.48,0.55));for(const id of this.logic.ids){const p=this.logic.players[id],t=this.tanks.get(id)!;t.position.set(p.x,0,p.z);t.rotation.y=Math.atan2(p.fx,p.fz);t.visible=!p.out||now-p.hit<.5;t.scale.setScalar(p.out?Math.max(.05,1-(now-p.hit)*2):1);if(now-p.hit<.12)this.spark(id,p.x,.8,p.z,0xff8255,6);this.chars.get(id)!.setAnimation(p.out?'fall':now-p.last<.2?'attack':'idle')}this.bullets.forEach((m,i)=>{const q=this.logic.shots[i];m.visible=!!q;if(q)m.position.set(q.x,q.lob?.4+Math.sin(Math.min(1,q.age/.8)*Math.PI)*2.8:.63,q.z)});this.snapshot(now,{shots:this.logic.shots,pillars:this.logic.pillars})}
  protected status(id:string){const p=this.logic.players[id];return p.out?'已淘汰':p.hp+' 命｜'+(Math.hypot(p.dx,p.dz)<.12?'拋射':'直射')}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'移動直射｜停下拋射｜兩次受擊淘汰',27)}
- 
+ protected details() {
+  return Object.fromEntries(this.logic.ids.map(id => {
+   const p = this.logic.players[id]
+   return [id, p.out ? '存活 ' + p.hit.toFixed(3) + ' 秒' : '剩 ' + p.hp + ' 命']
+  }))
+ }
 }
-export default defineGame({gameId:"197-tank-crossfire",thumbnail:"🚜",instructions:["移動並面向對手時按射擊，炮彈直線前進。","放開搖桿後按射擊，沿最後面向拋射越過柱形掩體。","兩次中彈淘汰，最後存活者獲勝；直射彈能互相抵消。"],controller:{"type":"joystick","actionButton":"射擊"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"197-tank-crossfire",thumbnail:"🚜",instructions: ({ startingHealth }) => ["移動並面向對手時按射擊，炮彈直線前進。","放開搖桿後按射擊，沿最後面向拋射越過柱形掩體。",(startingHealth ? `中彈 ${startingHealth} 次` : "生命用完")+"就淘汰，最後存活者贏。直射彈能互相抵消。"],controller:{"type":"joystick","actionButton":"射擊"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

@@ -222,7 +222,7 @@ class BingoCannon implements MiniGame {
         if (!p) return
         const y = 400 + i * rowH + rowH / 2
         draw.avatar(g, p, px + 60, y, Math.min(32, rowH * 0.38))
-        draw.text(g, p.name, px + 110, y, Math.min(32, rowH * 0.42), '#2a1d5c', 'left')
+        draw.text(g, p.name, px + 110, y, Math.min(32, rowH * 0.42), '#2a1d5c', 'left', 800, 215)
         draw.text(g, `${L.captured.get(m) ?? 0} 格｜${L.lineJoins.get(m) ?? 0} 線`, px + 490, y, Math.min(28, rowH * 0.38), '#2a1d5c', 'right')
       })
       if(!active3d){

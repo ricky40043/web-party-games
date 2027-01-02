@@ -1,3 +1,4 @@
+import { sceneCleanup } from './scene-cleanup'
 import * as THREE from 'three'
 import { audienceYaw } from './audience'
 import type { RosterPlayer } from '../types'
@@ -137,28 +138,74 @@ export class PartyCharacter {
   private groundSpeed = 0
   private animTime = 0
   private animSpeed = 1
+  private labelRequested = true
   private labelSprite: THREE.Sprite | null = null
   private labelZoom = 1
   private model: AnimatedCharacterModel | null = null
   private attemptedModel = false
+  private retries = 0
+  private retryIn: number | null = null
+  private marker?: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>
+  private modelLoadDeferred = false
   private modelGeneration = 0
   modelQuality: ModelQuality = 'fallback'
+
+  /** 延後觸發非同步 GLB 模型載入（如 8 人總頒獎分幀掛載，避免同幀並發解壓）。 */
+  deferModelLoad() {
+    if (!this.attemptedModel) this.modelLoadDeferred = true
+  }
+
+  /** 解除延後限制並於已掛入場景時立即啟動模型載入。 */
+  beginModelLoad() {
+    this.modelLoadDeferred = false
+    this.tryApprovedModel()
+  }
 
   // Scene-local audit marker. Read only by opt-in QA on the actual rendered game canvas.
   private auditModel() {
     this.root.userData.partyCharacterAudit = { character: this.player.character, quality: this.modelQuality, animation: this.anim, action: this.action, motion: this.motion?.state ?? null, motionFallback: this.motion && !this.motion.usable ? this.motion.reason : null }
   }
 
+  private clearMarker() {
+    if (!this.marker) return
+    sceneCleanup.delete(this.marker)
+    if (this.labelSprite) this.labelSprite.visible = this.labelRequested
+    this.marker.removeFromParent()
+    this.marker.geometry.dispose()
+    this.marker.material.dispose()
+    this.marker = undefined
+  }
+
+  private modelFailed() {
+    this.bodyPivot.visible = false
+    if (!this.marker) {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(.4,.57,32), new THREE.MeshBasicMaterial({
+        color: this.player.hex, side: THREE.DoubleSide, transparent: true, depthWrite: false, depthTest: false,
+      }))
+      ring.name = 'model-fallback-ring'
+      ring.rotation.x = -Math.PI / 2
+      ring.position.y = .05
+      ring.renderOrder = 100
+      this.root.add(ring)
+      this.marker = ring
+      if (this.labelSprite) this.labelSprite.visible = true
+      sceneCleanup.set(ring, () => this.disposeModel())
+    }
+    if (this.retries < 2) this.retryIn = .5 * ++this.retries
+    else this.modelQuality = 'fallback'
+    this.auditModel()
+  }
+
   private tryApprovedModel() {
-    if (this.attemptedModel || !this.root.parent || !hasPlayableModel(this.player.character)) return
+    if (this.modelLoadDeferred || this.attemptedModel || !this.root.parent || !hasPlayableModel(this.player.character)) return
     this.attemptedModel = true
     this.modelQuality = 'loading'
     this.auditModel()
     const generation = this.modelGeneration
-    const attached = () => { let node: THREE.Object3D | null = this.root; while (node) { if (node instanceof THREE.Scene) return true; node = node.parent } return false }
+    const attached = () => { let node: THREE.Object3D | null = this.root; while (node) { if (node instanceof THREE.Scene) return !node.userData.partyEngineDisposed; node = node.parent } return false }
     void loadCharacterModel(this.player.character).then(model => {
       if (generation !== this.modelGeneration || !attached()) { model?.dispose(); return }
-      if (!model) { this.modelQuality = 'fallback'; this.auditModel(); return }
+      if (!model) { this.modelFailed(); return }
       this.model = model
       this.handBone = undefined
       this.modelQuality = 'glb'
@@ -174,19 +221,27 @@ export class PartyCharacter {
       this.bodyPivot.rotation.z = 0
       // Reveal only after the selected model is attached and its animation initialized.
       model.update(this.anim, this.animSpeed, 0.016)
+      this.clearMarker()
       this.bodyPivot.visible = true
       this.auditModel()
     }).catch(() => {
-      if (generation !== this.modelGeneration) return
-      this.modelQuality = 'fallback'
-      this.bodyPivot.visible = false
-      this.auditModel()
+      if (generation !== this.modelGeneration || !attached()) return
+      this.motion?.dispose()
+      this.motion = null
+      this.model?.root.removeFromParent()
+      this.model?.dispose()
+      this.model = null
+      this.modelQuality = 'loading'
+      this.modelFailed()
     })
   }
 
   /** Called by scene owners when removing a character, including pending loads. */
   disposeModel() {
     this.modelGeneration++
+    this.retryIn = null
+    this.attemptedModel = true
+    this.clearMarker()
     if (hasPlayableModel(this.player.character)) this.bodyPivot.visible = false
     this.motion?.dispose()
     this.motion = null
@@ -525,8 +580,10 @@ export class PartyCharacter {
     return this.gearGroup
   }
   private gearGroup: THREE.Group | null = null
+  /** 只藏身體、留著名牌：無敵閃爍時仍認得出是誰。不動 visible，那個由模型載入流程管理。 */
+  setBodyHidden(hidden: boolean) { this.bodyPivot.scale.setScalar(hidden ? 1e-4 : 1) }
   /** Hides everything the game mounted on this character (board, tube, pack), leaving the body and the name tag. */
-  undress() { for (const o of this.root.children) if (o !== this.bodyPivot && o !== this.labelSprite) o.visible = false }
+  undress() { for (const o of this.root.children) if (o !== this.bodyPivot && o !== this.labelSprite && o !== this.marker) o.visible = false }
   private readonly straps: { prop: THREE.Object3D; at: 'back' | 'face'; offset: THREE.Vector3 }[] = []
   /**
    * Ties a prop to the back or the face, so that it leans and lies down with the body. `offset` and the prop's own
@@ -663,16 +720,29 @@ export class PartyCharacter {
     if (this.labelSprite) this.labelSprite.position.y = LABEL_Y + by / Math.max(0.01, this.root.getWorldScale(new THREE.Vector3()).y)
   }
 
+  /** Shifts the name plate horizontally in world units (x, z) so dense crowds fan out cleanly. */
+  shiftLabel(dx: number, dz = 0) {
+    if (!this.labelSprite) return
+    const scale = this.root.getWorldScale(new THREE.Vector3())
+    const invQuat = new THREE.Quaternion().copy(this.root.getWorldQuaternion(new THREE.Quaternion())).invert()
+    const local = new THREE.Vector3(dx, 0, dz).applyQuaternion(invQuat)
+    this.labelSprite.position.x = local.x / Math.max(0.01, scale.x)
+    this.labelSprite.position.z = local.z / Math.max(0.01, scale.z)
+  }
+
   /** Number on the name plate: the seat number while playing, the rank (ties share one) on a podium. */
   setLabelNumber(n: number) {
     if (!this.labelSprite) return
+    const next = createNameplate(this.player.name, this.player.hex, n)
     const old = this.labelSprite.material
-    this.labelSprite.material = createNameplate(this.player.name, this.player.hex, n).material
+    this.labelSprite.material = next.material
+    this.labelSprite.scale.set(next.scale.x * this.labelZoom, next.scale.y * this.labelZoom, 1)
     old.map?.dispose(); old.dispose()
   }
 
   setLabelVisible(visible: boolean) {
-    if (this.labelSprite) this.labelSprite.visible = visible
+    this.labelRequested = visible
+    if (this.labelSprite) this.labelSprite.visible = visible || !!this.marker
   }
 
   get currentAnim() {
@@ -685,6 +755,11 @@ export class PartyCharacter {
 
   update(dt: number) {
     if (this.gearGroup) this.gearGroup.rotation.y = this.bodyPivot.rotation.y
+    // 只隨場景更新倒數，暫停或銷毀後沒有獨立計時器。
+    if (this.retryIn !== null && (this.retryIn -= Math.max(0, dt)) <= 0) {
+      this.retryIn = null
+      this.attemptedModel = false
+    }
     this.tryApprovedModel()
     this.animTime += dt * this.animSpeed
     const t = this.animTime
@@ -937,17 +1012,119 @@ const _podiumQ = new THREE.Quaternion()
 const _podiumF = new THREE.Vector3()
 const CHEER_ACTIONS = new Set<string>(['victory', 'cheer', 'superhero'])
 
+export const NAMEPLATE_BASE_FONT_PX = 26
+export const NAMEPLATE_MIN_FONT_PX = 18
+export const NAMEPLATE_MIN_WIDTH = 112
+export const NAMEPLATE_MAX_WIDTH = 262
+export const NAMEPLATE_TEXT_X = 60
+export const NAMEPLATE_RIGHT_PAD = 14
+export const NAMEPLATE_MAX_TEXT_WIDTH = NAMEPLATE_MAX_WIDTH - NAMEPLATE_TEXT_X - NAMEPLATE_RIGHT_PAD
+const NAMEPLATE_FONT_FAMILY = '"PingFang TC", "Noto Sans TC", system-ui, sans-serif'
+const NAMEPLATE_CANVAS_SCALE = 2
+
+export interface NameplateLayout {
+  text: string
+  fontPx: number
+  textWidth: number
+  width: number
+  truncated: boolean
+}
+
+export function estimateNameplateTextWidth(text: string, fontPx: number): number {
+  let width = 0
+  for (const ch of text) {
+    width += ch.charCodeAt(0) > 127 ? fontPx : fontPx * 0.58
+  }
+  return width
+}
+
+/**
+ * 計算 3D 頭上名牌的文字、字級與膠囊寬度：
+ * - 先以預設字級（26px）嘗試完整顯示；
+ * - 放不下時逐步縮小字級（最低 18px，確保電視距離清晰可讀）讓系統自動長名字也能完整呈現，且不顯著放寬膠囊；
+ * - 降到 18px 仍超出（玩家自訂超長名）才依 code point 從尾端截斷並加上「…」。
+ */
+export function layoutNameplate(
+  name: string,
+  measure: (text: string, fontPx: number) => number = estimateNameplateTextWidth,
+): NameplateLayout {
+  const clean = name.trim()
+  const chars = Array.from(clean)
+  if (!chars.length) {
+    return { text: '', fontPx: NAMEPLATE_BASE_FONT_PX, textWidth: 0, width: NAMEPLATE_MIN_WIDTH, truncated: false }
+  }
+
+  const baseW = measure(clean, NAMEPLATE_BASE_FONT_PX)
+  if (baseW <= NAMEPLATE_MAX_TEXT_WIDTH) {
+    return {
+      text: clean,
+      fontPx: NAMEPLATE_BASE_FONT_PX,
+      textWidth: baseW,
+      width: Math.round(Math.min(NAMEPLATE_MAX_WIDTH, Math.max(NAMEPLATE_MIN_WIDTH, NAMEPLATE_TEXT_X + baseW + NAMEPLATE_RIGHT_PAD))),
+      truncated: false,
+    }
+  }
+
+  let fontPx = Math.min(
+    NAMEPLATE_BASE_FONT_PX - 1,
+    Math.max(NAMEPLATE_MIN_FONT_PX, Math.floor(NAMEPLATE_BASE_FONT_PX * (NAMEPLATE_MAX_TEXT_WIDTH / Math.max(1, baseW)))),
+  )
+  while (fontPx >= NAMEPLATE_MIN_FONT_PX) {
+    const w = measure(clean, fontPx)
+    if (w <= NAMEPLATE_MAX_TEXT_WIDTH) {
+      return {
+        text: clean,
+        fontPx,
+        textWidth: w,
+        width: Math.round(Math.min(NAMEPLATE_MAX_WIDTH, Math.max(NAMEPLATE_MIN_WIDTH, NAMEPLATE_TEXT_X + w + NAMEPLATE_RIGHT_PAD))),
+        truncated: false,
+      }
+    }
+    fontPx--
+  }
+
+  const ellipsis = '…'
+  for (let len = chars.length - 1; len >= 1; len--) {
+    const candidate = `${chars.slice(0, len).join('')}${ellipsis}`
+    const w = measure(candidate, NAMEPLATE_MIN_FONT_PX)
+    if (w <= NAMEPLATE_MAX_TEXT_WIDTH) {
+      return {
+        text: candidate,
+        fontPx: NAMEPLATE_MIN_FONT_PX,
+        textWidth: w,
+        width: Math.round(Math.min(NAMEPLATE_MAX_WIDTH, Math.max(NAMEPLATE_MIN_WIDTH, NAMEPLATE_TEXT_X + w + NAMEPLATE_RIGHT_PAD))),
+        truncated: true,
+      }
+    }
+  }
+
+  const ew = measure(ellipsis, NAMEPLATE_MIN_FONT_PX)
+  return {
+    text: ellipsis,
+    fontPx: NAMEPLATE_MIN_FONT_PX,
+    textWidth: ew,
+    width: Math.round(Math.min(NAMEPLATE_MAX_WIDTH, Math.max(NAMEPLATE_MIN_WIDTH, NAMEPLATE_TEXT_X + ew + NAMEPLATE_RIGHT_PAD))),
+    truncated: true,
+  }
+}
+
 function createNameplate(name: string, hex: string, num: number): THREE.Sprite {
   const canvas = document.createElement('canvas')
-  const text = name.slice(0, 6), font = '800 26px "PingFang TC", "Noto Sans TC", system-ui, sans-serif'
-  let g = canvas.getContext('2d')
-  // Only as wide as the name, so the plate covers no more of the players behind it than it has to.
-  if (g) g.font = font
-  const width = Math.round(Math.min(256, Math.max(112, 66 + (g?.measureText?.(text)?.width ?? 156) + 28)))
-  canvas.width = width
-  canvas.height = 72
-  g = canvas.getContext('2d')
+  const measureCtx = canvas.getContext('2d')
+  const measure = (text: string, fontPx: number) => {
+    if (!measureCtx) return estimateNameplateTextWidth(text, fontPx)
+    measureCtx.font = `800 ${fontPx}px ${NAMEPLATE_FONT_FAMILY}`
+    const measured = measureCtx.measureText?.(text)?.width
+    return typeof measured === 'number' && Number.isFinite(measured) ? measured : estimateNameplateTextWidth(text, fontPx)
+  }
+  const layout = layoutNameplate(name, measure)
+  const width = layout.width
+  // 2x 超取樣讓縮小的系統長名字在 1080p 電視上維持銳利
+  canvas.width = width * NAMEPLATE_CANVAS_SCALE
+  canvas.height = 72 * NAMEPLATE_CANVAS_SCALE
+  const g = canvas.getContext('2d')
   if (g) {
+    g.scale(NAMEPLATE_CANVAS_SCALE, NAMEPLATE_CANVAS_SCALE)
     g.clearRect(0, 0, width, 72)
     g.fillStyle = 'rgba(15, 23, 42, 0.78)'
     g.strokeStyle = hex
@@ -960,19 +1137,19 @@ function createNameplate(name: string, hex: string, num: number): THREE.Sprite {
     // 編號圓點
     g.fillStyle = hex
     g.beginPath()
-    g.arc(38, 36, 18, 0, Math.PI * 2)
+    g.arc(35, 36, 17, 0, Math.PI * 2)
     g.fill()
     g.fillStyle = '#0f172a'
     g.font = '900 22px system-ui, sans-serif'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.fillText(`${num}`, 38, 37)
+    g.fillText(`${num}`, 35, 37)
 
     // 名字
     g.fillStyle = '#ffffff'
-    g.font = font
+    g.font = `800 ${layout.fontPx}px ${NAMEPLATE_FONT_FAMILY}`
     g.textAlign = 'left'
-    g.fillText(text, 66, 37)
+    g.fillText(layout.text, NAMEPLATE_TEXT_X, 37)
   }
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace

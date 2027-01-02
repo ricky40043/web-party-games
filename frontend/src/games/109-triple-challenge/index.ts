@@ -324,7 +324,7 @@ class TripleChallenge implements MiniGame {
       const cx = x0 + slotW * i + slotW / 2
       draw.roundRect(g, cx - slotW / 2 + 8, y - 110, slotW - 16, 200, 22, this.scene?.engine.renderer?'rgba(255,255,255,0.12)':'rgba(255,255,255,0.75)')
       if(!this.scene?.engine.renderer)draw.avatar(g, p, cx, y - 60, 36)
-      draw.text(g, p.name, cx, y - 5, 26, '#2a1d5c')
+      draw.text(g, p.name, cx, y - 5, 26, '#2a1d5c', 'center', 800, slotW - 30)
       draw.text(g, `本關 ${s.points.get(p.id) ?? 0}`, cx, y + 32, 26, '#2a1d5c', 'center', 700)
       draw.text(g, `總分 ${this.logic.totals.get(p.id) ?? 0}`, cx, y + 64, 22, 'rgba(42,29,92,0.7)', 'center', 700)
       // 狀態徽章
@@ -381,7 +381,7 @@ class TripleChallenge implements MiniGame {
       draw.roundRect(g, 360, y, 1200, rowH - 10, 20, k === 0 ? '#fff3b0' : 'rgba(255,255,255,0.8)')
       draw.text(g, `${rank}`, 420, y + (rowH - 10) / 2, 44, '#2a1d5c', 'center', 900)
       draw.avatar(g, p, 500, y + (rowH - 10) / 2, Math.min(34, rowH * 0.36))
-      draw.text(g, p.name, 560, y + (rowH - 10) / 2, 36, '#2a1d5c', 'left')
+      draw.text(g, p.name, 560, y + (rowH - 10) / 2, 36, '#2a1d5c', 'left', 800, 380)
       if (final) {
         const per = this.logic.stageAwards.map((a) => a.get(p.id) ?? 0).join(' + ')
         draw.text(g, `${per} = ${this.logic.totals.get(p.id) ?? 0} 分`, 1530, y + (rowH - 10) / 2, 36, '#2a1d5c', 'right')
