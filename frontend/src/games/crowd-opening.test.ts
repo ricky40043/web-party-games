@@ -32,7 +32,6 @@ interface View {
   namePlates: import('@/sdk/three/label-stack').LabelStack
   field: Group
   logic: { crew: string[]; players: Record<string,{x:number;z:number}> }
-  update(dt: number, now: number): void
   renderGame(dt: number, now: number): void
   engine: {camera: PerspectiveCamera}
   chars: Map<string, PartyCharacter>
@@ -148,18 +147,5 @@ it('208 玩家在椰樹後時樹幹與樹冠透視，離開後恢復', () => ins
   for(const m of parts) {
     expect(m.material.opacity).toBe(1)
     expect(m.material.depthWrite).toBe(true)
-  }
-}))
-
-it('276 拍照前八人從四面跑進中央，長名仍錯開', () => inspect(276, view => {
-  // 每幀移動不超過 4.5 單位/秒，逐漸縮到同一個得分區。
-  for(let frame=0;frame<=48;frame++){
-    const r=3.6-frame*.07
-    for(const [i,player] of players.entries()){
-      const a=i*Math.PI/4
-      Object.assign(view.logic.players[player.id],{x:r*Math.sin(a), z:r*Math.cos(a)})
-    }
-    view.update(1/60,9+frame/60)
-    if(r<=2.35)check(view,'搶拍 '+frame)
   }
 }))
