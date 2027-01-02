@@ -1,0 +1,40 @@
+name: diag lobby timing
+on:
+  push:
+    branches: ['diag/lobby-timing']
+permissions:
+  contents: read
+jobs:
+  t:
+    name: ${{ matrix.tag }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"tag": "old-a", "sha": "08b18af96ce03974b22ea791ebab70bde09253be"}, {"tag": "old-b", "sha": "08b18af96ce03974b22ea791ebab70bde09253be"}, {"tag": "p08", "sha": "6808c845c951360df5725983fad80d6cf7743a70"}, {"tag": "p13", "sha": "281e5324a89da357ab332487573dbbd4c9147114"}, {"tag": "p20", "sha": "ce18b5a6cfeb15892f7ab35883017daa688dfb06"}, {"tag": "p29", "sha": "6e15a71cbdecf535a872dca8ad3762c17fb46f63"}, {"tag": "p38", "sha": "e8b9af63f111a823b70a4f5512d4b42db853ac2d"}, {"tag": "p39", "sha": "16edcb784e373ff148fd6be05b813c68f1dddda1"}, {"tag": "p58", "sha": "ab8542ae57440a72194b37ff87cf981528ca063b"}, {"tag": "p64", "sha": "7de2ba105004310e2f88ec5dfd34140c28cf94ce"}, {"tag": "p79", "sha": "7093615c7b2dd07bb8d7b40dfdaa06db8816fd50"}, {"tag": "new-a", "sha": "9582867f7311910be28f978b6d1b4fcb9ad0b7e4"}, {"tag": "new-b", "sha": "9582867f7311910be28f978b6d1b4fcb9ad0b7e4"}]
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: d}
+      - uses: actions/checkout@v4
+        with: {path: s, ref: '${{ matrix.sha }}'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.23', cache-dependency-path: s/backend/go.sum}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: s/frontend/package-lock.json}
+      - working-directory: s/frontend
+        run: npm ci && npx vite build && npx playwright install --with-deps chromium
+      - run: |
+          cp d/diag/diag.spec.ts d/diag/diag-helpers.ts s/frontend/e2e/ && cp d/diag/diag.config.ts s/frontend/
+          mkdir -p s/backend/static && cp -a s/frontend/dist/. s/backend/static/
+          cd s/backend && go build -o /tmp/srv ./cmd
+          PORT=8082 FRONTEND_URL=http://127.0.0.1:8082 /tmp/srv > /tmp/srv.log 2>&1 &
+          for i in $(seq 40); do curl -fsS http://127.0.0.1:8082/ >/dev/null && break; sleep 1; done
+      - working-directory: s/frontend
+        run: |
+          mkdir -p diag-out
+          for i in 1 2; do TAG=${{ matrix.tag }}-$i npx playwright test -c diag.config.ts -g "3D preview" | tee -a diag-out/log.txt; done
+          grep "^T" diag-out/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'diag-${{ matrix.tag }}', path: s/frontend/diag-out}
