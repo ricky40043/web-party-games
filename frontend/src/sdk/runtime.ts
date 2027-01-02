@@ -1,4 +1,4 @@
-import { liveFrame } from './gpu-pacer'
+import { cueFrame, liveFrame } from './gpu-pacer'
 import { hasPrewarm, prewarmTick } from './three/prewarm'
 import { activeMotionGame, setActiveMotionGame } from '@/animations/actions'
 import { RhythmMusic } from './rhythm-music'
@@ -149,6 +149,7 @@ export class GameRuntime {
         // Keep round UI state for a reconnect, but never replay a player's old hit effect.
         const { feedback: _feedback, ...snapshot } = state
         for (const id of targets?.length ? targets : players.map(p => p.id)) {
+          if (state.prompt && state.prompt !== self.playerState.get(id)?.prompt) cueFrame()
           self.playerState.set(id, { ...self.playerState.get(id), ...snapshot })
         }
         opts.sendToPlayers(state, targets)

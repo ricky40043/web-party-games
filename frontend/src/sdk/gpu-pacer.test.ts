@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { GpuPacer, liveFrame } from './gpu-pacer'
+import { cueFrame, GpuPacer, liveFrame } from './gpu-pacer'
 
 /** 模擬顯示卡：每張要畫 cost 毫秒，一張接一張排隊；關閉畫面要等整排畫完 */
 function setup(cost: number, tick = 16) {
@@ -54,6 +54,18 @@ describe('顯示卡落後時不再累積畫面', () => {
     const g = setup(1000)
     g.run(1600, run => run())
     expect(g.drawn).toBe(100)
+  })
+
+  it('新提示出現的那一格不跳過，就算每格都有新提示也不會累積', () => {
+    const g = setup(1000)
+    g.run(3200)
+    const before = g.drawn
+    cueFrame()
+    g.run(16)
+    expect(g.drawn).toBe(before + 1)
+    g.run(10_000, run => { cueFrame(); liveFrame(run) })
+    expect(g.maxBacklog).toBeLessThanOrEqual(5000)
+    expect(g.backlog).toBeLessThanOrEqual(2000)
   })
 
   it('同一格問兩次答案相同；關閉後清掉追蹤', () => {

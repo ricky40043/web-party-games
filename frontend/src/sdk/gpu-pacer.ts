@@ -10,8 +10,17 @@ const PENDING_MS = 50
 /** 最舊的一張等超過這麼久，代表畫一張就很慢，之後一次只送一張 */
 const SLOW_MS = 250
 
+/** 提示出現那一格一定要送去畫；但排隊最多到這個數，免得又累積起來 */
+const MAX_CUE_PENDING = 2
+
 let frame = 0
 let live = false
+let cue = false
+
+/** 剛發出新提示（例如「拔槍！」）：下一次要畫時不跳過，主畫面才不會比手機慢 */
+export function cueFrame() {
+  cue = true
+}
 
 /** 正式遊戲迴圈的一格。逐格推進（測試、封面擷取）不經過這裡，每一格都會畫。 */
 export function liveFrame(run: () => void) {
@@ -37,7 +46,8 @@ export class GpuPacer {
     if (!live || typeof this.gl.fenceSync !== 'function') return false
     if (this.decidedFrame === frame) return this.decision
     this.decidedFrame = frame
-    this.decision = this.behind()
+    this.decision = this.behind() && !(cue && this.pending.length < MAX_CUE_PENDING)
+    if (!this.decision) cue = false
     return this.decision
   }
 
