@@ -453,6 +453,10 @@ describe('party-render-stable batch 1 (316, 314, 315, 317)', () => {
     expect(standingList.scrollTop).toBe(60)
     expect(hasTvLargeRuleWithoutPaddingRight('rc-stage-styles')).toBe(true)
 
+    // 還有人少一次：先補齊，同一顆按鈕改成立即結束
+    btnFinish.click()
+    expect(btnFinish.textContent).toContain('立即結束')
+    expect(env.getResult()).toBeNull()
     btnFinish.click()
     await Promise.resolve()
     expect(env.getResult()).not.toBeNull()
