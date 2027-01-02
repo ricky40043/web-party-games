@@ -464,7 +464,7 @@ class StompBattleGame implements MiniGame {
       const winners = this.ctx.players.filter((p) => (this.logic.getFighter(p.id)?.score ?? 0) === best)
       const msg = winners.length === 1 ? `🏆 ${winners[0].name} 稱霸跳台！（${best} 分）` : `🏆 並列冠軍！（${best} 分）`
       draw.roundRect(g, 36, 900, 700, 72, 36, 'rgba(15,23,42,0.86)', '#ffd84d', 4)
-      draw.text(g, msg, 386, 936, 32, '#ffffff', 'center', 900)
+      draw.text(g, msg, 386, 936, 32, '#ffffff', 'center', 900, 640)
       return
     }
 
