@@ -45,7 +45,7 @@ export class LabelStack {
   /** size 是名牌的基本倍率；格子小的地圖可以縮小一點，太遠時仍會放大到看得清楚 */
   constructor(private readonly size = 1) {}
 
-  update(camera: THREE.Camera, chars: ReadonlyMap<string, PartyCharacter>, dt: number, snap = false) {
+  update(camera: THREE.Camera, chars: ReadonlyMap<string, PartyCharacter>, dt: number, snap: boolean | "fast" = false) {
     const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize()
     const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize()
     const plates: PlateItem[] = []
@@ -110,7 +110,13 @@ export class LabelStack {
       }
     }
 
-    const alpha = snap ? 1 : Math.min(1, dt * 10)
+    const fast = snap === "fast"
+    const alpha = snap === true ? 1 : Math.min(1, dt * (fast ? 42 : 10))
+    // 密集移動時快速靠近目標；前後排序互換時限制單幀位移，避免名牌跨列閃爍。
+    const ease = (delta: number, perUnit: number) => {
+      const limit = fast ? dt * 1.35 / Math.max(.001, perUnit) : Infinity
+      return THREE.MathUtils.clamp(delta * alpha, -limit, limit)
+    }
     for (const p of plates) {
       let wantZoom = p.baseZoom
       if (p.clusterSize >= CROWD_MIN_COUNT) {
@@ -133,15 +139,18 @@ export class LabelStack {
       p.grown = Math.max(0, (p.baseH * (nextZoom - 1)) / 2)
     }
 
-    plates.sort((a, b) => a.y - b.y || a.x - b.x || a.id.localeCompare(b.id))
+    // 互推時依上一幀名牌高度排隊，避免只因角色換了前後順序就交換整列。
+    const orderY = (p: PlateItem) => p.y + (fast ? (this.lift.get(p.id) ?? 0) * p.perUnitY : 0)
+    plates.sort((a, b) => orderY(a) - orderY(b) || a.x - b.x || a.id.localeCompare(b.id))
     const placed: { x: number; y: number; w: number; h: number }[] = []
 
+    const gapX = fast ? 0.54 : OVERLAP_X
     const resolveY = (candX: number, startY: number, w: number, h: number): number => {
       let y = startY
       for (let iter = 0; iter < placed.length + 2; iter++) {
         let bumped = false
         for (const o of placed) {
-          if (Math.abs(o.x - candX) < (o.w + w) * OVERLAP_X && Math.abs(o.y - y) < (o.h + h) * OVERLAP_Y) {
+          if (Math.abs(o.x - candX) < (o.w + w) * gapX && Math.abs(o.y - y) < (o.h + h) * OVERLAP_Y) {
             // 保留遠小於一個像素的間隙，避免浮點誤差讓剛分開的名牌下一次又被判重疊。
             y = o.y + (o.h + h) * OVERLAP_Y + 1e-6
             bumped = true
@@ -169,7 +178,7 @@ export class LabelStack {
     for (const p of plates) {
       const base = p.y
       const startY = base + p.grown
-      const canShift = p.clusterSize >= CROWD_MIN_COUNT && typeof (p.ch as { shiftLabel?: unknown }).shiftLabel === 'function'
+      const canShift = !fast && p.clusterSize >= CROWD_MIN_COUNT && typeof (p.ch as { shiftLabel?: unknown }).shiftLabel === 'function'
       let bestDx = 0
       let bestY = resolveY(p.x, startY, p.w, p.h)
 
@@ -208,18 +217,23 @@ export class LabelStack {
         }
       }
 
-      placed.push({ x: p.x + bestDx, y: bestY, w: p.w, h: p.h })
+
 
       const wantLift = p.perUnitY > 0.001 ? Math.max(0, (bestY - base) / p.perUnitY) : 0
       const curLift = this.lift.get(p.id) ?? wantLift
-      const nextLift = curLift + (wantLift - curLift) * alpha
+      let nextLift = curLift + ease(wantLift - curLift, p.perUnitY)
+      if (fast && p.perUnitY > .001) {
+        bestY = resolveY(p.x, base + nextLift * p.perUnitY, p.w, p.h)
+        nextLift = (bestY - base) / p.perUnitY
+      }
+      placed.push({ x: p.x + bestDx, y: bestY, w: p.w, h: p.h })
       this.lift.set(p.id, nextLift)
       p.ch.liftLabel(nextLift)
 
       if (typeof (p.ch as { shiftLabel?: unknown }).shiftLabel === 'function') {
         const wantShift = p.perUnitX > 0.001 ? bestDx / p.perUnitX : 0
         const curShift = this.shift.get(p.id) ?? wantShift
-        const nextShift = curShift + (wantShift - curShift) * alpha
+        const nextShift = curShift + ease(wantShift - curShift, p.perUnitX * 16/9)
         this.shift.set(p.id, nextShift)
         p.ch.shiftLabel(right.x * nextShift, right.z * nextShift)
       }
