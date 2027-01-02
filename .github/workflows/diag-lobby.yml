@@ -1,0 +1,43 @@
+name: diag quickdraw
+on:
+  push:
+    branches: ['diag/quickshow']
+permissions:
+  contents: read
+jobs:
+  t:
+    name: r${{ matrix.r }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix: {r: [1,2,3,4]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: d}
+      - uses: actions/checkout@v4
+        with: {path: s, ref: '1f015502ff7f079fbd9bd3fd34a4b87be0a0c2c8'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.23', cache-dependency-path: s/backend/go.sum}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: s/frontend/package-lock.json}
+      - working-directory: s/frontend
+        run: npm ci && npx playwright install --with-deps chromium && grep -m1 'model name' /proc/cpuinfo
+      - working-directory: s
+        run: |
+          for v in new=6e25c69e53465556feb73fe96c05aff445f0c103 pr=3d59a3afea93ffb4b43757ba0720c75fabff61a8 intro=05a309f21f4e5357a60f304842594db6c75ef69d cue=1f015502ff7f079fbd9bd3fd34a4b87be0a0c2c8; do t=${v%%=*}; x=${v#*=}; c=${x%@*}; git fetch -q --depth 1 origin $c; git checkout -qf $c
+          case $x in *@norock) sed -i '/closeRockShell(gltf.scene)/d' frontend/src/sdk/three/asset-system.ts;; esac
+          (cd frontend && sed -i "s/build: {/build: { copyPublicDir: false,/" vite.config.ts && grep -q copyPublicDir vite.config.ts && npx vite build --outDir /tmp/v-$t/static --emptyOutDir); cp -aln frontend/public/. /tmp/v-$t/static/ 2>/dev/null || cp -a frontend/public/. /tmp/v-$t/static/
+          (cd backend && go build -o /tmp/v-$t/srv ./cmd); git checkout -qf .; done
+          cp ../d/diag/diag.spec.ts ../d/diag/diag-helpers.ts frontend/e2e/ && cp ../d/diag/diag.config.ts frontend/
+      - working-directory: s/frontend
+        run: |
+          mkdir -p diag-out
+          for i in 1 2 3; do for v in new pr intro cue; do
+            (cd /tmp/v-$v && PORT=8082 FRONTEND_URL=http://127.0.0.1:8082 exec ./srv > srv.log 2>&1) & p=$!
+            for k in $(seq 40); do curl -fsS http://127.0.0.1:8082/ >/dev/null && break; sleep 1; done
+            TAG=$v npx playwright test -c diag.config.ts  | tee -a diag-out/log.txt || true; kill $p; pkill -f ./srv || true; sleep 1
+          done; done; grep -E "^T |[✓✘]" diag-out/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'diag-r${{ matrix.r }}', path: s/frontend/diag-out}
